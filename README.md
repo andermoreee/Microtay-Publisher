@@ -12,10 +12,10 @@ A Hebrew-first, RTL-native desktop publishing application for Windows. It aims t
 
 | Path | Contents |
 |---|---|
-| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), Phase 4 status ([`phase4_document_engine_status.md`](docs/phase4_document_engine_status.md)), Phase 5 status ([`phase5_pub_compatibility_status.md`](docs/phase5_pub_compatibility_status.md)
-- [Phase 6: Windows integration status](docs/phase6_windows_integration_status.md)), compatibility matrix, progress report |
+| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), Phase 4 status ([`phase4_document_engine_status.md`](docs/phase4_document_engine_status.md)), Phase 5 status ([`phase5_pub_compatibility_status.md`](docs/phase5_pub_compatibility_status.md)), Phase 6 status ([`phase6_windows_integration_status.md`](docs/phase6_windows_integration_status.md)), compatibility matrix, progress report |
 | `docs/adr/` | Architecture decision records |
 | `src/` | Application source (.NET) |
+| `installer/` | Inno Setup script for the Windows installer |
 | `native/` | C/C++ bridge to libmspub |
 | `spikes/` | Phase 2 technical experiments and their results |
 | `tests/` | Automated tests and the .pub test corpus |
