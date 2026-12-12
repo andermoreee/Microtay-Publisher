@@ -57,10 +57,25 @@ public sealed class FrameText
     public bool Overflows { get; set; }
     /// <summary>Number of lines placed in this frame.</summary>
     public int Lines { get; set; }
+    /// <summary>True if a word did not fit the line width and was broken inside (Best Fit avoids this).</summary>
+    public bool BrokeWord { get; set; }
 }
 
 /// <summary>Where a story may be placed: one frame, split into columns. Rect is the frame's inner area (inside its margins) in page points, unrotated.</summary>
-public sealed record TextArea(ObjectId FrameId, SKRect Inner, int Columns, float ColumnGap, VerticalTextAlignment VerticalAlignment);
+public sealed record TextArea(ObjectId FrameId, SKRect Inner, int Columns, float ColumnGap, VerticalTextAlignment VerticalAlignment)
+{
+    /// <summary>1-based number of the page the area is on, for page-number fields; 0 when not on a page (shown as #).</summary>
+    public int PageNumber { get; init; }
+    public int PageCount { get; init; }
+    /// <summary>Objects the text wraps around, in the same coordinates as Inner.</summary>
+    public IReadOnlyList<WrapObstacle> Obstacles { get; init; } = [];
+
+    public bool SameAs(TextArea o) => FrameId == o.FrameId && Inner == o.Inner && Columns == o.Columns && ColumnGap == o.ColumnGap
+        && VerticalAlignment == o.VerticalAlignment && PageNumber == o.PageNumber && PageCount == o.PageCount && Obstacles.SequenceEqual(o.Obstacles);
+}
+
+/// <summary>An area text keeps out of: beside it (square wrap), or above and below only (top and bottom).</summary>
+public readonly record struct WrapObstacle(SKRect Rect, bool TopAndBottom);
 
 /// <summary>
 /// Basic text layout (Phase 3 scope of ADR-0006): bidi per UAX #9 via ICU, font choice by script with per-character
@@ -94,9 +109,16 @@ public static class TextLayoutEngine
         public required float[] Advance;
         public required int[] SegmentOf;
         public float EmptyAscent, EmptyDescent, EmptyGap;
+        public int Page, PageCount;
     }
 
-    public static Dictionary<ObjectId, FrameText> Layout(Publication doc, Story story, IReadOnlyList<TextArea> areas, FontCache fonts)
+    /// <summary>Lines narrower than this are not used beside a wrapped object (points).</summary>
+    const float MinWrapWidth = 18;
+
+    /// <summary>
+    /// Lays out a story through its areas. <paramref name="scale"/> multiplies font sizes and spacing (text fit).
+    /// </summary>
+    public static Dictionary<ObjectId, FrameText> Layout(Publication doc, Story story, IReadOnlyList<TextArea> areas, FontCache fonts, float scale = 1)
     {
         var result = areas.ToDictionary(a => a.FrameId, _ => new FrameText());
         if (areas.Count == 0) return result;
@@ -114,6 +136,8 @@ public static class TextLayoutEngine
 
         int box = 0;
         float y = boxes[0].Rect.Top;
+        (float Top, float Height)? pendingBand = null; // a wrapped band with free parts not yet filled
+        var bandUsed = new List<SKRect>();
         bool boxEmpty = true;
         var boxRuns = boxes.Select(_ => new List<LaidOutRun>()).ToList();
         var boxLines = boxes.Select(_ => new List<TextLine>()).ToList();
@@ -122,29 +146,35 @@ public static class TextLayoutEngine
         for (int paraIndex = 0; paraIndex < story.Paragraphs.Count; paraIndex++)
         {
             var para = story.Paragraphs[paraIndex];
-            var p = Prepare(doc, para, fonts);
-            float spaceBefore = (float)p.Format.SpaceBefore.ToPoints();
+            var p = Prepare(doc, para, fonts, scale, boxes[box].Area.PageNumber, boxes[box].Area.PageCount);
+            float spaceBefore = (float)p.Format.SpaceBefore.ToPoints() * scale;
             if (!boxEmpty) y += spaceBefore;
             int pos = 0;
             bool firstLine = true;
             do
             {
-                var rect = boxes[box].Rect;
+                var column = boxes[box].Rect;
                 float startIndent = (float)p.Format.StartIndent.ToPoints(), endIndent = (float)p.Format.EndIndent.ToPoints();
                 float fli = firstLine ? (float)p.Format.FirstLineIndent.ToPoints() : 0;
-                float avail = Math.Max(1, rect.Width - startIndent - endIndent - fli);
-                int end = p.Text.Length == 0 ? 0 : BreakLine(p, pos, avail);
-                var (asc, desc, gap) = Metrics(p, pos, end);
-                float single = asc + desc + gap;
-                float height = p.Format.ExactLineSpacing is { } exact ? (float)exact.ToPoints() : single * (float)p.Format.LineSpacingMultiple;
-                if (y + height > rect.Bottom + 0.01f && !boxEmpty)
+
+                // Wrapping: the band of this line minus the objects in it. The line height is estimated from a
+                // break at the full column width, then the line is broken again for the space it gets.
+                var (rect, height, end, forced, skipTo) = FitLine(p, pos, column, boxes[box].Area.Obstacles, y, startIndent, endIndent, fli, scale);
+                if (skipTo is { } next)
                 {
-                    boxBottom[box] = y;
+                    if (next < column.Bottom) { y = next; continue; }
+                    y = column.Bottom + 1; // nothing free below the object in this column: next column or frame
+                }
+                float desc = Metrics(p, pos, end).Descent;
+                if (y + height > column.Bottom + 0.01f && !boxEmpty || y > column.Bottom)
+                {
+                    boxBottom[box] = Math.Min(y, column.Bottom);
                     if (++box >= boxes.Count) { MarkOverflow(); return Finish(); }
                     y = boxes[box].Rect.Top;
                     boxEmpty = true;
                     continue; // re-break for the new column's width
                 }
+                if (forced) result[boxes[box].Area.FrameId].BrokeWord = true;
                 float baseline = y + height - desc; // extra line spacing goes above the text
                 bool lastLineOfParagraph = end >= p.Text.Length || p.Text[end - 1] == '\u2028';
                 var line = PlaceLine(p, pos, end, rect, startIndent, endIndent, fli, baseline, lastLineOfParagraph, fonts, boxRuns[box]);
@@ -154,17 +184,88 @@ public static class TextLayoutEngine
                     Rtl = p.Rtl, EmptyCaretX = line.EmptyCaretX, Column = rect, Boxes = line.Boxes, LastOfParagraph = end >= p.Text.Length,
                 });
                 result[boxes[box].Area.FrameId].Lines++;
-                y += height;
+                // Another free part of the same band (text on both sides of an object) takes the next line.
+                if (rect.Right < column.Right - 0.5f || rect.Left > column.Left + 0.5f)
+                {
+                    pendingBand ??= (y, height);
+                    bandUsed.Add(rect);
+                }
+                if (pendingBand is null || !MoreRoomInBand(column, boxes[box].Area.Obstacles, pendingBand.Value.Top, pendingBand.Value.Height))
+                {
+                    y = (pendingBand?.Top ?? y) + (pendingBand?.Height ?? height);
+                    pendingBand = null;
+                    bandUsed.Clear();
+                }
                 boxEmpty = false;
                 pos = end;
                 firstLine = false;
             } while (pos < p.Text.Length);
-            y += (float)p.Format.SpaceAfter.ToPoints();
+            if (pendingBand is { } band) { y = band.Top + band.Height; pendingBand = null; bandUsed.Clear(); }
+            y += (float)p.Format.SpaceAfter.ToPoints() * scale;
         }
         boxBottom[box] = y;
         return Finish();
 
         void MarkOverflow() => result[boxes[^1].Area.FrameId].Overflows = true;
+
+        // The free parts of a band [top, top+height) of a column, in reading order, minus the parts already used.
+        List<SKRect> FreeParts(SKRect column, IReadOnlyList<WrapObstacle> obstacles, float top, float height)
+        {
+            var parts = new List<(float L, float R)> { (column.Left, column.Right) };
+            bool hit = false;
+            foreach (var o in obstacles)
+            {
+                if (o.Rect.Bottom <= top || o.Rect.Top >= top + height || o.Rect.Right <= column.Left || o.Rect.Left >= column.Right) continue;
+                hit = true;
+                if (o.TopAndBottom) return [];
+                parts = parts.SelectMany(pt => new[] { (pt.L, Math.Min(pt.R, o.Rect.Left)), (Math.Max(pt.L, o.Rect.Right), pt.R) }).Where(pt => pt.Item2 - pt.Item1 > 0.01f).ToList();
+            }
+            if (!hit) return bandUsed.Count == 0 ? [new SKRect(column.Left, top, column.Right, top + height)] : [];
+            var rects = parts.Where(pt => pt.R - pt.L >= MinWrapWidth)
+                .Select(pt => new SKRect(pt.L, top, pt.R, top + height))
+                .Where(r => !bandUsed.Any(u => Math.Abs(u.Left - r.Left) < 0.01f && Math.Abs(u.Right - r.Right) < 0.01f)).ToList();
+            if (storyRtl) rects.Reverse();
+            return rects;
+        }
+
+        bool MoreRoomInBand(SKRect column, IReadOnlyList<WrapObstacle> obstacles, float top, float height) =>
+            obstacles.Count > 0 && FreeParts(column, obstacles, top, height).Count > 0;
+
+        // Where the next line goes: its rectangle, height, end and whether a word was broken; or a y to skip to
+        // when the band is blocked (top-and-bottom wrap, or no part wide enough).
+        (SKRect Rect, float Height, int End, bool Forced, float? SkipTo) FitLine(Prepared p, int pos, SKRect column, IReadOnlyList<WrapObstacle> obstacles,
+            float top, float startIndent, float endIndent, float fli, float scale)
+        {
+            float LineHeight(int e)
+            {
+                var (asc, desc, gap) = Metrics(p, pos, e);
+                return p.Format.ExactLineSpacing is { } exact ? (float)exact.ToPoints() * scale : (asc + desc + gap) * (float)p.Format.LineSpacingMultiple;
+            }
+            (int End, bool Forced) Break(SKRect r)
+            {
+                float avail = Math.Max(1, r.Width - startIndent - endIndent - fli);
+                if (p.Text.Length == 0) return (0, false);
+                int e = BreakLine(p, pos, avail, out bool f);
+                return (e, f);
+            }
+            var full = Break(column);
+            float h = LineHeight(full.End);
+            if (pendingBand is { } band) { top = band.Top; h = band.Height; }
+            if (obstacles.Count == 0) return (column with { Top = top, Bottom = top + h }, h, full.End, full.Forced, null);
+            var parts = FreeParts(column, obstacles, top, h);
+            if (parts.Count == 0)
+            {
+                // Blocked: move below the lowest object in the band.
+                float next = obstacles.Where(o => o.Rect.Bottom > top && o.Rect.Top < top + h && o.Rect.Right > column.Left && o.Rect.Left < column.Right)
+                    .Select(o => o.Rect.Bottom).DefaultIfEmpty(top + h).Max();
+                pendingBand = null; bandUsed.Clear();
+                return (column, h, pos, false, Math.Max(next, top + 0.5f));
+            }
+            var part = parts[0];
+            var b = Break(part);
+            float h2 = pendingBand is not null ? h : LineHeight(b.End);
+            return (part, h2, b.End, b.Forced, null);
+        }
 
         Dictionary<ObjectId, FrameText> Finish()
         {
@@ -197,7 +298,18 @@ public static class TextLayoutEngine
 
     static bool IsComplexScript(int cp) => cp is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF;
 
-    static Prepared Prepare(Publication doc, Paragraph para, FontCache fonts)
+    /// <summary>What a field character shows.</summary>
+    static string FieldText(char c, int page, int count) => c == StoryText.PageNumberField
+        ? (page > 0 ? page.ToString(CultureInfo.InvariantCulture) : "#")
+        : (count > 0 ? count.ToString(CultureInfo.InvariantCulture) : "#");
+
+    /// <summary>Shapes a piece of text; a field (always a piece of its own) is shaped as the number it shows.</summary>
+    static ShapedText ShapePiece(FontCache fonts, Segment seg, Prepared? p, string text, bool rtl, int page, int count) =>
+        text.Length == 1 && StoryText.IsField(text[0])
+            ? fonts.Shaper(seg.Typeface).Shape(FieldText(text[0], page, count), seg.Size, false, seg.Language)
+            : fonts.Shaper(seg.Typeface).Shape(text, seg.Size, rtl, seg.Language);
+
+    static Prepared Prepare(Publication doc, Paragraph para, FontCache fonts, float scale = 1, int page = 0, int count = 0)
     {
         bool rtl = EditorActions.IsRtl(para, doc);
         var formats = new List<CharacterFormat>();
@@ -239,11 +351,12 @@ public static class TextLayoutEngine
                 tf = complex ? fonts.Resolve(f.ComplexScriptFont, f.ComplexScriptBold, f.ComplexScriptItalic, true)
                              : fonts.Resolve(f.LatinFont, f.Bold, f.Italic, false);
                 tf = fonts.ForCharacter(tf, cp);
-                size = (float)(complex ? f.ComplexScriptSizePoints : f.SizePoints) * (f.Superscript != 0 ? SuperscriptScale : 1);
+                size = (float)(complex ? f.ComplexScriptSizePoints : f.SizePoints) * (f.Superscript != 0 ? SuperscriptScale : 1) * scale;
             }
             prevTf = tf;
             var last = segments.Count > 0 ? segments[^1] : null;
-            if (last is not null && ReferenceEquals(last.Format, f) && last.Rtl == levels[i] && last.Typeface == tf && last.Size == size)
+            if (last is not null && ReferenceEquals(last.Format, f) && last.Rtl == levels[i] && last.Typeface == tf && last.Size == size
+                && !StoryText.IsField(text[i]) && !StoryText.IsField(text[last.Start]))
                 last.Length++;
             else
             {
@@ -253,7 +366,7 @@ public static class TextLayoutEngine
                 {
                     Start = i, Length = 1, Typeface = tf, Size = size, Format = f, Rtl = levels[i],
                     Ascent = -m.Ascent, Descent = m.Descent, Gap = m.Leading,
-                    BaselineShift = f.Superscript > 0 ? -(float)(f.ComplexScriptSizePoints * f.Superscript) : f.Superscript < 0 ? (float)(f.SizePoints * -f.Superscript) : 0,
+                    BaselineShift = (f.Superscript > 0 ? -(float)(f.ComplexScriptSizePoints * f.Superscript) : f.Superscript < 0 ? (float)(f.SizePoints * -f.Superscript) : 0) * scale,
                     Language = f.Language,
                 });
             }
@@ -264,17 +377,19 @@ public static class TextLayoutEngine
         var advance = new float[text.Length];
         foreach (var s in segments)
         {
-            var shaped = fonts.Shaper(s.Typeface).Shape(text.Substring(s.Start, s.Length), s.Size, s.Rtl, s.Language);
+            var piece = text.Substring(s.Start, s.Length);
+            var shaped = ShapePiece(fonts, s, null, piece, s.Rtl, page, count);
+            if (piece.Length == 1 && StoryText.IsField(piece[0])) { advance[s.Start] = shaped.Advance; continue; }
             for (int g = 0; g < shaped.Glyphs.Length; g++)
                 advance[s.Start + shaped.CharIndex[g]] += shaped.PenAdvances[g]; // a cluster's width goes to its first character
         }
 
-        var p = new Prepared { Text = text, Rtl = rtl, Format = para.Format, Segments = segments, Advance = advance, SegmentOf = segOf };
+        var p = new Prepared { Text = text, Rtl = rtl, Format = para.Format, Segments = segments, Advance = advance, SegmentOf = segOf, Page = page, PageCount = count };
         if (text.Length == 0)
         {
             var f = para.Runs.FirstOrDefault()?.Format ?? EditorActions.DefaultCharacterFormat(doc);
             var tf = rtl ? fonts.Resolve(f.ComplexScriptFont, f.ComplexScriptBold, f.ComplexScriptItalic, true) : fonts.Resolve(f.LatinFont, f.Bold, f.Italic, false);
-            using var font = new SKFont(tf, (float)(rtl ? f.ComplexScriptSizePoints : f.SizePoints));
+            using var font = new SKFont(tf, (float)(rtl ? f.ComplexScriptSizePoints : f.SizePoints) * scale);
             p.EmptyAscent = -font.Metrics.Ascent; p.EmptyDescent = font.Metrics.Descent; p.EmptyGap = font.Metrics.Leading;
         }
         return p;
@@ -285,8 +400,9 @@ public static class TextLayoutEngine
     static bool IsSpace(char c) => c is ' ' or ' ' or ' ' or '　';
 
     /// <summary>Greedy break: the longest prefix from <paramref name="start"/> that fits (trailing spaces don't count).</summary>
-    static int BreakLine(Prepared p, int start, float avail)
+    static int BreakLine(Prepared p, int start, float avail, out bool forced)
     {
+        forced = false;
         var t = p.Text;
         float w = 0;
         int lastBreak = -1;
@@ -298,6 +414,7 @@ public static class TextLayoutEngine
             if (!IsSpace(t[i]) && w > avail + 0.01f)
             {
                 if (lastBreak > start) return lastBreak;
+                forced = true;
                 return Math.Max(i, start + 1); // a word longer than the line: break inside it
             }
             if (breakAfter) lastBreak = i + 1;
@@ -358,7 +475,8 @@ public static class TextLayoutEngine
             pieces.AddRange(parts);
         }
 
-        var shaped = pieces.Select(x => (x.Seg, Shaped: fonts.Shaper(x.Seg.Typeface).Shape(p.Text[x.Start..x.End], x.Seg.Size, x.Rtl, x.Seg.Language), x.Start)).ToList();
+        var shaped = pieces.Select(x => (x.Seg, Shaped: ShapePiece(fonts, x.Seg, p, p.Text[x.Start..x.End], x.Rtl, p.Page, p.PageCount), x.Start,
+            Field: x.End - x.Start == 1 && StoryText.IsField(p.Text[x.Start]))).ToList();
         float width = shaped.Sum(x => x.Shaped.Advance);
         float avail = col.Width - startIndent - endIndent - firstIndent;
         var align = p.Format.Alignment;
@@ -380,9 +498,11 @@ public static class TextLayoutEngine
 
         float shift = 0;
         float textLeft = x;
-        foreach (var (seg, sh, pieceStart) in shaped)
+        foreach (var (seg, sh, pieceStart, field) in shaped)
         {
             // Character boxes: each cluster spans its glyphs' advances (plus justification space).
+            if (field) boxes[pieceStart - start] = new CharBox(x + shift, x + shift + sh.Advance, seg.Rtl);
+            else
             {
                 var starts = sh.CharIndex.Distinct().Order().ToArray();
                 float pen = x + shift;

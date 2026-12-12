@@ -51,7 +51,7 @@ public static class EditorActions
 
     public static PictureFrame InsertPicturePlaceholder(EditorSession s, EmuRect bounds)
     {
-        var p = new PictureFrame(s.Document.Ids.Next(), bounds, null);
+        var p = new PictureFrame(s.Document.Ids.Next(), bounds, null) { Wrap = TextWrap.Square };
         s.Execute(new AddShapeCommand(s.ActivePage.Shapes, p));
         return p;
     }
@@ -70,7 +70,8 @@ public static class EditorActions
         double k = Math.Min(1, Math.Min(maxW / w, maxH / h));
         long fw = (long)(w * k), fh = (long)(h * k);
         var bounds = new EmuRect(new((doc.PageSetup.Width.Value - fw) / 2), new((doc.PageSetup.Height.Value - fh) / 2), new(fw), new(fh));
-        var frame = new PictureFrame(doc.Ids.Next(), bounds, assetId);
+        // New pictures wrap text square, as in Publisher.
+        var frame = new PictureFrame(doc.Ids.Next(), bounds, assetId) { Wrap = TextWrap.Square };
         using (s.History.BeginTransaction("הוספת תמונה"))
         {
             if (!doc.Assets.ContainsKey(assetId)) s.Execute(new AddAssetCommand(assetId, imageBytes));
@@ -432,6 +433,61 @@ public static class EditorActions
 
     public static void SetMargins(EditorSession s, Margins m) =>
         s.Execute(new SetMarginsCommand(s.Document.Pages.Select(p => p.Id).ToList(), m));
+
+    // ---------------------------------------------------------------- text fit, wrapping, fields
+
+    public static bool SetAutoFit(EditorSession s, AutoFit fit)
+    {
+        var ids = s.SelectedShapes.OfType<TextFrame>().Select(f => f.Id).ToList();
+        if (ids.Count == 0) return false;
+        // The bounds are part of the change: undoing Grow Text Box to Fit gives the box its old height back.
+        s.Execute(new SetShapePropertyCommand<(AutoFit, EmuRect)>(ids, "התאמת טקסט",
+            x => (((TextFrame)x).AutoFit, x.Bounds), (x, v) => { ((TextFrame)x).AutoFit = v.Item1; x.Bounds = v.Item2; }, v => (fit, v.Item2)));
+        return true;
+    }
+
+    /// <summary>Text fit shared by the selected text boxes; null if they differ or none is selected.</summary>
+    public static AutoFit? CurrentAutoFit(EditorSession s)
+    {
+        var fits = s.SelectedShapes.OfType<TextFrame>().Select(f => f.AutoFit).Distinct().ToList();
+        return fits.Count == 1 ? fits[0] : null;
+    }
+
+    /// <summary>
+    /// Grow Text Box to Fit: the height of such a box follows its text (top edge fixed). The height is derived from
+    /// the text, so it is set here after every change rather than recorded as a command of its own.
+    /// Only boxes not linked to others and not rotated are fitted.
+    /// </summary>
+    public static void ApplyGrowToFit(EditorSession s)
+    {
+        if (s.TextGeometry is not { } g) return;
+        foreach (var f in s.Document.Pages.SelectMany(p => p.Shapes).Concat(s.Document.ScratchArea).SelectMany(ShapeOps.SelfAndDescendants).OfType<TextFrame>())
+        {
+            if (f.AutoFit != AutoFit.GrowBox || f.Rotation != 0) continue;
+            if (s.Document.Stories.TryGetValue(f.StoryId, out var story) && story.FrameChain.Count > 1) continue;
+            var h = g.FitHeight(f);
+            if (h.Value < Emu.FromPoints(6).Value) h = Emu.FromPoints(6);
+            if (Math.Abs(h.Value - f.Bounds.Height.Value) > 100) f.Bounds = f.Bounds with { Height = h };
+        }
+    }
+
+    public static bool SetWrap(EditorSession s, TextWrap wrap)
+    {
+        var ids = s.Selection.ToList();
+        if (ids.Count == 0) return false;
+        s.Execute(new SetShapePropertyCommand<TextWrap>(ids, "גלישת טקסט", x => x.Wrap, (x, v) => x.Wrap = v, _ => wrap));
+        return true;
+    }
+
+    public static TextWrap? CurrentWrap(EditorSession s)
+    {
+        var w = s.SelectedShapes.Select(x => x.Wrap).Distinct().ToList();
+        return w.Count == 1 ? w[0] : null;
+    }
+
+    /// <summary>Inserts a page-number (or page-count) field at the caret.</summary>
+    public static bool InsertField(EditorSession s, char field) =>
+        s.TextEdit is not null && StoryText.IsField(field) && TextEditor.Type(s, field.ToString());
 }
 
 /// <summary>Adds an image or font to the publication's asset store.</summary>
@@ -472,4 +528,5 @@ public static class EditorClipboard
     }
 
     public static void Clear() => Content = null;
+
 }

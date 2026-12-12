@@ -27,7 +27,17 @@ public abstract class Shape
     public string? AlternativeText { get; set; }
     public Fill Fill { get; set; } = Fill.None;
     public LineStyle Line { get; set; } = LineStyle.None;
+    /// <summary>How text in text boxes behind this object flows around it.</summary>
+    public TextWrap Wrap { get; set; }
+    /// <summary>Space kept between the object and wrapped text, on every side.</summary>
+    public Emu WrapDistance { get; set; } = Emu.FromInches(0.04);
 }
+
+/// <summary>
+/// Text wrapping. Publisher also has Tight and Through (around the object's outline) and edited wrap points;
+/// those are not implemented yet and are not offered.
+/// </summary>
+public enum TextWrap { None, Square, TopAndBottom }
 
 public enum VerticalTextAlignment { Top, Middle, Bottom }
 public enum AutoFit { None, ShrinkOnOverflow, BestFit, GrowBox }

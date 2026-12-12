@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**105 of 158 commands implemented.**
+**108 of 158 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -65,7 +65,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `InsertPictureDialog` | תמונות | implemented |  |
 | `TableInsertGallery` | טבלה | implemented |  |
 | `ShapesInsertGallery` | צורות | implemented |  |
-| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
 | `ObjectAlignMenu` | יישור | implemented |  |
@@ -100,7 +100,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `BookmarkInsertPublisher` | סימניה | planned (שלב 4 (מנוע המסמך)) |  |
 | `HeaderInsertPublisher` | כותרת עליונה | planned (שלב 4 (מנוע המסמך)) |  |
 | `FooterInsertPublisher` | כותרת תחתונה | planned (שלב 4 (מנוע המסמך)) |  |
-| `PageNumbersGalleryPublisher` | מספרי עמודים | planned (שלב 4 (מנוע המסמך)) |  |
+| `PageNumbersGalleryPublisher` | מספרי עמודים | implemented | Alt+Shift+P |
 
 ## עיצוב עמוד
 
@@ -167,7 +167,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
-| `TextFitMenu` | התאמת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextFitMenu` | התאמת טקסט | implemented |  |
 | `TextDirectionRightToLeft` | טקסט מימין לשמאל | implemented |  |
 | `TextDirectionLeftToRight` | טקסט משמאל לימין | implemented |  |
 | `MtpEditText` | עריכת טקסט | implemented | F2 |
@@ -178,7 +178,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `MtpTextBoxMargins` | שולי תיבת טקסט | implemented |  |
 | `TableColumnsGallery` | עמודות | implemented |  |
 | `TextBoxLinkCreate` | יצירת קישור בין תיבות טקסט | planned (שלב 4 (מנוע המסמך)) |  |
-| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
 | `ObjectAlignMenu` | יישור | implemented |  |
@@ -198,7 +198,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `OutlineColorPicker` | קו מתאר | implemented |  |
 | `OutlineWeightGallery` | עובי קו | implemented |  |
 | `ShapeEffectsGallery` | אפקטים לצורה | planned (שלב 4 (מנוע המסמך)) |  |
-| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
 | `ObjectAlignMenu` | יישור | implemented |  |
@@ -217,7 +217,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `PictureStylesGallery` | סגנונות תמונה | planned (שלב 4 (מנוע המסמך)) |  |
 | `OutlineColorPicker` | קו מתאר | implemented |  |
 | `OutlineWeightGallery` | עובי קו | implemented |  |
-| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
 | `ObjectAlignMenu` | יישור | implemented |  |
@@ -235,7 +235,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `TableFillColorPicker` | מילוי תאים | implemented |  |
 | `OutlineColorPicker` | קו מתאר | implemented |  |
 | `OutlineWeightGallery` | עובי קו | implemented |  |
-| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
 | `ObjectAlignMenu` | יישור | implemented |  |

@@ -26,6 +26,8 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         if (documentRevision == revision) return;
         revision = documentRevision;
         textCache.Clear();
+        cachedAreas.Clear();
+        pageIndex = null;
         foreach (var key in images.Keys.Where(k => !doc.Assets.ContainsKey(k)).ToList()) { images[key]?.Dispose(); images.Remove(key); }
     }
 
@@ -128,7 +130,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
     {
         if (!doc.Stories.TryGetValue(frame.StoryId, out var story)) return null;
         var chain = story.FrameChain.Count > 0 ? story.FrameChain : [frame.Id];
-        var areas = chain.Select(id => doc.FindShape(id)?.Shape).OfType<TextFrame>().Select(AreaOf).ToList();
+        var areas = chain.Select(id => doc.FindShape(id)?.Shape).OfType<TextFrame>().Select(f => AreaOf(f)).ToList();
         if (areas.All(a => a.FrameId != frame.Id)) areas = [AreaOf(frame)];
         return TextFor(frame.StoryId, areas).GetValueOrDefault(frame.Id);
     }
@@ -148,7 +150,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
             var frames = story.FrameChain.Select(id => doc.FindShape(id)?.Shape).OfType<TextFrame>().ToList();
             if (frames.Count > 0)
             {
-                var laid = TextFor(storyId, frames.Select(AreaOf).ToList());
+                var laid = TextFor(storyId, frames.Select(f => AreaOf(f)).ToList());
                 return frames.Where(f => laid.ContainsKey(f.Id)).Select(f => ((Shape)f, laid[f.Id])).ToList();
             }
         }
@@ -164,22 +166,99 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         };
     }
 
-    static TextArea AreaOf(TextFrame f)
+    TextArea AreaOf(TextFrame f, float? height = null)
     {
         var r = Pt(f.Bounds);
         var inner = new SKRect(r.Left + Pt(f.MarginLeft), r.Top + Pt(f.MarginTop), r.Right - Pt(f.MarginRight), r.Bottom - Pt(f.MarginBottom));
+        if (height is { } h) inner.Bottom = inner.Top + h;
         if (inner.Width < 1) inner.Right = inner.Left + 1;
         if (inner.Height < 1) inner.Bottom = inner.Top + 1;
-        return new TextArea(f.Id, inner, f.Columns, Pt(f.ColumnGap), f.VerticalAlignment);
+        var (page, top) = PageOf(f.Id);
+        return new TextArea(f.Id, inner, f.Columns, Pt(f.ColumnGap), f.VerticalAlignment)
+        {
+            PageNumber = page + 1, PageCount = doc.Pages.Count,
+            // Wrapping applies to text boxes that are not rotated, around objects in front of them on the same page.
+            Obstacles = page >= 0 && f.Rotation == 0 ? ObstaclesFor(f, doc.Pages[page], top) : [],
+        };
+    }
+
+    /// <summary>Page index (-1 when not on a page) and the index of the top-level shape that holds a shape.</summary>
+    (int Page, int TopIndex) PageOf(ObjectId id)
+    {
+        pageIndex ??= BuildPageIndex();
+        return pageIndex.TryGetValue(id, out var v) ? v : (-1, -1);
+    }
+    Dictionary<ObjectId, (int, int)>? pageIndex;
+
+    Dictionary<ObjectId, (int, int)> BuildPageIndex()
+    {
+        var map = new Dictionary<ObjectId, (int, int)>();
+        for (int p = 0; p < doc.Pages.Count; p++)
+            for (int i = 0; i < doc.Pages[p].Shapes.Count; i++)
+                foreach (var x in ShapeOps.SelfAndDescendants(doc.Pages[p].Shapes[i])) map[x.Id] = (p, i);
+        return map;
+    }
+
+    List<WrapObstacle> ObstaclesFor(TextFrame frame, Page page, int frameTop)
+    {
+        var list = new List<WrapObstacle>();
+        for (int i = frameTop + 1; i < page.Shapes.Count; i++)
+        {
+            var o = page.Shapes[i];
+            if (o.Wrap == TextWrap.None || o is TextFrame t && t.StoryId == frame.StoryId) continue;
+            var r = Pt(ShapeOps.RotatedBounds(o));
+            float d = Pt(o.WrapDistance);
+            list.Add(new WrapObstacle(new SKRect(r.Left - d, r.Top - d, r.Right + d, r.Bottom + d), o.Wrap == TextWrap.TopAndBottom));
+        }
+        return list;
     }
 
     Dictionary<ObjectId, FrameText> TextFor(ObjectId storyId, IReadOnlyList<TextArea> areas)
     {
-        if (textCache.TryGetValue(storyId, out var cached) && areas.All(a => cached.ContainsKey(a.FrameId))) return cached;
+        // A cached layout is used only for the same areas (a frame resized, moved or wrapped differently is laid out again).
+        if (textCache.TryGetValue(storyId, out var cached) && cachedAreas.TryGetValue(storyId, out var ca)
+            && areas.All(a => cached.ContainsKey(a.FrameId) && ca.FirstOrDefault(x => x.FrameId == a.FrameId) is { } old && old.SameAs(a)))
+            return cached;
         var story = doc.Stories.GetValueOrDefault(storyId) ?? new Story(storyId);
-        var laid = TextLayoutEngine.Layout(doc, story, areas, fonts);
+        var laid = TextLayoutEngine.Layout(doc, story, areas, fonts, FitScale(story, areas));
         textCache[storyId] = laid;
+        cachedAreas[storyId] = areas;
         return laid;
+    }
+    readonly Dictionary<ObjectId, IReadOnlyList<TextArea>> cachedAreas = new();
+
+    /// <summary>
+    /// Text fit of a text box not linked to others: Best Fit scales the text up or down to fill the box (without
+    /// breaking words); Shrink On Overflow scales it down only as far as needed. Found by bisection on the scale.
+    /// </summary>
+    float FitScale(Story story, IReadOnlyList<TextArea> areas)
+    {
+        if (areas.Count != 1 || doc.FindShape(areas[0].FrameId)?.Shape is not TextFrame { AutoFit: AutoFit.BestFit or AutoFit.ShrinkOnOverflow } frame
+            || story.Paragraphs.All(p => p.PlainText.Length == 0)) return 1;
+        bool Fits(float scale)
+        {
+            var t = TextLayoutEngine.Layout(doc, story, areas, fonts, scale)[frame.Id];
+            return !t.Overflows && (frame.AutoFit == AutoFit.ShrinkOnOverflow || !t.BrokeWord);
+        }
+        float lo = 0.05f, hi = frame.AutoFit == AutoFit.BestFit ? 20f : 1f;
+        if (Fits(hi)) return hi;
+        if (!Fits(lo)) return lo;
+        for (int i = 0; i < 14; i++)
+        {
+            float mid = (lo + hi) / 2;
+            if (Fits(mid)) lo = mid; else hi = mid;
+        }
+        return lo;
+    }
+
+    /// <summary>Height of a text box that shows all its text (Grow Text Box to Fit): text height plus margins.</summary>
+    public Emu FitHeight(TextFrame f)
+    {
+        var story = doc.Stories.GetValueOrDefault(f.StoryId) ?? new Story(f.StoryId);
+        var area = AreaOf(f, height: 100_000);
+        var text = TextLayoutEngine.Layout(doc, story, [area], fonts)[f.Id];
+        float used = text.TextLines.Count == 0 ? 0 : text.TextLines.Max(l => l.Bottom) - area.Inner.Top;
+        return Emu.FromPoints(used) + f.MarginTop + f.MarginBottom;
     }
 
     void DrawText(SKCanvas c, FrameText text, Shape frame, bool screen)

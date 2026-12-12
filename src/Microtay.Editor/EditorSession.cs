@@ -60,7 +60,7 @@ public sealed class EditorSession
         else SourcePath = path;
         ImportReport = importReport;
         History = new HistoryStack(doc);
-        History.Changed += (_, _) => { ClampActivePage(); PruneSelection(); TextEditor.Validate(this); OnChanged(); };
+        History.Changed += (_, _) => { ClampActivePage(); PruneSelection(); TextEditor.Validate(this); EditorActions.ApplyGrowToFit(this); OnChanged(); };
         if (doc.Pages.Count == 0) doc.AddPage();
     }
 

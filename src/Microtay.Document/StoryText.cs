@@ -19,6 +19,13 @@ public readonly record struct TextPosition(int Paragraph, int Offset) : ICompara
 /// </summary>
 public static class StoryText
 {
+    /// <summary>
+    /// Field characters: shown as the number of the page the text is on, or the number of pages. They are Unicode
+    /// noncharacters (U+FDD0, U+FDD1), which are reserved for internal use and never occur in interchanged text.
+    /// </summary>
+    public const char PageNumberField = '\uFDD0', PageCountField = '\uFDD1';
+    public static bool IsField(char c) => c is PageNumberField or PageCountField;
+
     public const char LineBreak = '\u2028';
 
     public static TextPosition Start => new(0, 0);

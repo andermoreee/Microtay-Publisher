@@ -17,6 +17,12 @@ public sealed class TextGeometry(PageRenderer pages, EditorSession session) : IT
         return pages.StoryLayout(storyId);
     }
 
+    public Emu FitHeight(TextFrame frame)
+    {
+        pages.Sync(session.History.Version);
+        return pages.FitHeight(frame);
+    }
+
     static Emu E(float pt) => new((long)Math.Round(pt * PageRenderer.EmuPerPoint));
     static float P(Emu e) => PageRenderer.Pt(e);
 

@@ -26,7 +26,7 @@ public static class Icons
         "print", "painter", "case", "spacing", "bullets", "numbering", "pilcrow", "distribute", "styles", "textboxvertical",
         "table", "online", "wrap", "replace", "find", "guides", "spelling", "masterview", "link", "crop",
         "rowabove", "rowbelow", "colleft", "colright", "rowdelete", "coldelete", "tabledelete", "mergecells", "splitcells",
-        "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl",
+        "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl", "textfit", "pagenumber",
     ];
 
     public static bool Has(string? key) => key is not null && Known.Contains(key);
@@ -226,6 +226,11 @@ public static class Icons
             case "masterview": Sheet(c, 1.5f, 1.5f, 10.5f, 12.5f); Sheet(c, 5.5f, 3.5f, 14.5f, 14.5f); c.DrawRect(7, 5, 6, 2, accentFill); break;
             case "link": using (var p = Stroke(Accent, 1.6f)) { c.DrawRoundRect(1.5f, 5.5f, 8, 5, 2.5f, 2.5f, p); c.DrawRoundRect(6.5f, 5.5f, 8, 5, 2.5f, 2.5f, p); } break;
             case "crop": using (var p = Stroke(Ink, 1.6f)) { c.DrawLine(4.5f, 1.5f, 4.5f, 11.5f, p); c.DrawLine(4.5f, 11.5f, 14.5f, 11.5f, p); c.DrawLine(1.5f, 4.5f, 11.5f, 4.5f, p); c.DrawLine(11.5f, 4.5f, 11.5f, 14.5f, p); } break;
+            case "textfit":
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(1.5f, 1.5f, 13, 13, p);
+                Letter(c, "A", 3, 12, 10, Accent, bold: true); Letter(c, "a", 9.5f, 12, 6, Ink);
+                break;
+            case "pagenumber": Sheet(c); Letter(c, "1", 6, 13, 7, Accent, bold: true); break;
             case "rowabove": SmallGrid(c, 1.5f, 6.5f); c.DrawRect(1.5f, 1.5f, 13, 4, accentFill); break;
             case "rowbelow": SmallGrid(c, 1.5f, 1.5f); c.DrawRect(1.5f, 10.5f, 13, 4, accentFill); break;
             case "colleft": SmallGrid(c, 6.5f, 1.5f, 8); c.DrawRect(1.5f, 1.5f, 4, 13, accentFill); break;

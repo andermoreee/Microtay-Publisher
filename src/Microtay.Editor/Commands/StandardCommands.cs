@@ -202,7 +202,11 @@ public static class StandardCommands
             Execute = (a, arg) => TableActions.FillCells(S(a), Catalogs.ParseColor(arg) is { } c ? Fill.Solid(c) : Fill.None) });
 
         // ---------------------------------------------------------------- Arrange
-        Planned("TextWrappingGallery", "גלישת טקסט", Phase4, ControlKind.Gallery, "wrap");
+        Add(new() { Id = "TextWrappingGallery", Label = "גלישת טקסט", Kind = ControlKind.Gallery, Icon = "wrap", CanExecute = HasSelection,
+            Description = "איך טקסט בתיבות טקסט שמאחורי האובייקט זורם סביבו. (\"צמוד\", \"דרך\" ועריכת נקודות גלישה עדיין לא מומשו.)",
+            Choices = _ => [new("None", "ללא"), new("Square", "ריבוע"), new("TopAndBottom", "למעלה ולמטה")],
+            CurrentValue = a => EditorActions.CurrentWrap(S(a))?.ToString(),
+            Execute = (a, arg) => EditorActions.SetWrap(S(a), Enum.TryParse<TextWrap>(arg, out var w) ? w : TextWrap.None) });
         Add(new() { Id = "ObjectBringForwardMenu", Label = "הבאה קדימה", Kind = ControlKind.Menu, Icon = "bringforward", CanExecute = HasSelection,
             Choices = _ => [new("forward", "הבאה קדימה"), new("front", "הבאה לחזית")],
             Execute = (a, arg) => ChangeZOrder(S(a), arg == "front" ? ZOrderChange.BringToFront : ZOrderChange.BringForward) });
@@ -249,8 +253,16 @@ public static class StandardCommands
             Planned(id, label, "שלב 6 (תבניות ואבני בניין)", ControlKind.Gallery);
         foreach (var (id, label) in new[] { ("BusinessInfoGallery", "פרטי עסק"), ("WordArtInsertGallery", "WordArt"), ("TextFromFileInsert", "הוספת קובץ"),
                      ("SymbolInsertGallery", "סמל"), ("DateAndTimeInsert", "תאריך ושעה"), ("HyperlinkInsert", "קישור"), ("BookmarkInsertPublisher", "סימניה"),
-                     ("HeaderInsertPublisher", "כותרת עליונה"), ("FooterInsertPublisher", "כותרת תחתונה"), ("PageNumbersGalleryPublisher", "מספרי עמודים") })
+                     ("HeaderInsertPublisher", "כותרת עליונה"), ("FooterInsertPublisher", "כותרת תחתונה") })
             Planned(id, label, Phase4);
+
+        // Page numbers go into the text box being edited. (Publisher's positions put them on the master page;
+        // master pages are not shown yet, so those choices are not offered.)
+        Add(new() { Id = "PageNumbersGalleryPublisher", Label = "מספרי עמודים", Kind = ControlKind.Menu, Icon = "pagenumber", Shortcut = "Alt+Shift+P",
+            Description = "הוספת שדה מספר עמוד במקום הסמן, בתיבת הטקסט שבעריכה. המספר מתעדכן לבד כשעמודים נוספים או זזים.",
+            CanExecute = a => S(a).TextEdit is not null,
+            Choices = _ => [new("page", "מספר העמוד"), new("count", "מספר העמודים בפרסום")],
+            Execute = (a, arg) => EditorActions.InsertField(S(a), arg == "count" ? StoryText.PageCountField : StoryText.PageNumberField) });
 
         // ---------------------------------------------------------------- Page Design
         Planned("TemplateChange", "שינוי תבנית", "שלב 6 (תבניות ואבני בניין)");
@@ -363,7 +375,12 @@ public static class StandardCommands
             Execute = (a, arg) => S(a).Execute(new SetShapePropertyCommand<VerticalTextAlignment>([S(a).Selection[0]], "יישור אנכי",
                 x => ((TextFrame)x).VerticalAlignment, (x, v) => ((TextFrame)x).VerticalAlignment = v, _ => Enum.Parse<VerticalTextAlignment>(arg ?? "Top"))) });
         Planned("TextBoxLinkCreate", "יצירת קישור בין תיבות טקסט", Phase4, icon: "link");
-        Planned("TextFitMenu", "התאמת טקסט", Phase4);
+        Add(new() { Id = "TextFitMenu", Label = "התאמת טקסט", Kind = ControlKind.Menu, Icon = "textfit",
+            CanExecute = a => S(a).SelectedShapes.Any(x => x is TextFrame),
+            Description = "התאמה מיטבית: הגופן גדל או קטן כך שהטקסט ימלא את התיבה. כיווץ בגלישה: הגופן קטן רק כשהטקסט חורג. הגדלת התיבה: גובה התיבה גדל עם הטקסט.",
+            Choices = _ => [new("BestFit", "התאמה מיטבית"), new("ShrinkOnOverflow", "כיווץ טקסט בגלישה"), new("GrowBox", "הגדלת תיבת הטקסט כדי להתאים"), new("None", "ללא התאמה אוטומטית")],
+            CurrentValue = a => EditorActions.CurrentAutoFit(S(a))?.ToString(),
+            Execute = (a, arg) => EditorActions.SetAutoFit(S(a), Enum.TryParse<AutoFit>(arg, out var f) ? f : AutoFit.None) });
         Add(new() { Id = "ShapeFillColorPicker", Label = "מילוי צורה", Kind = ControlKind.Gallery, Icon = "fill", CanExecute = HasSelection,
             Choices = _ => Catalogs.Colors(includeNone: true),
             Execute = (a, arg) => SetFill(S(a), Catalogs.ParseColor(arg) is { } c ? Fill.Solid(c) : Fill.None) });

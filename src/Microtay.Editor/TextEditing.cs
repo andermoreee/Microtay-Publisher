@@ -22,6 +22,8 @@ public interface ITextGeometry
     TextPosition? Vertical(ObjectId storyId, TextPosition pos, int direction, Emu x);
     /// <summary>Highlight rectangles of a range, per host shape.</summary>
     IReadOnlyList<(ObjectId HostId, EmuRect Rect)> SelectionRects(ObjectId storyId, TextPosition from, TextPosition to);
+    /// <summary>Height a text box needs to show all its text (Grow Text Box to Fit).</summary>
+    Emu FitHeight(TextFrame frame);
 }
 
 /// <summary>In-place text editing state: which story, which shape shows the caret, caret and selection anchor.</summary>

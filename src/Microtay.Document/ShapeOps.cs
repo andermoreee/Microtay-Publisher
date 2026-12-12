@@ -3,6 +3,16 @@ namespace Microtay.Document;
 /// <summary>Geometry and copy operations shared by commands, the editor and importers.</summary>
 public static class ShapeOps
 {
+    /// <summary>Axis-aligned box around a shape as drawn (its bounds turned by its rotation about the centre).</summary>
+    public static EmuRect RotatedBounds(Shape s)
+    {
+        var b = s.Bounds;
+        if (s.Rotation % 180 == 0) return b;
+        double a = s.Rotation * Math.PI / 180, c = Math.Abs(Math.Cos(a)), sn = Math.Abs(Math.Sin(a));
+        double w = b.Width.Value * c + b.Height.Value * sn, h = b.Width.Value * sn + b.Height.Value * c;
+        return new EmuRect(new((long)(b.CenterX.Value - w / 2)), new((long)(b.CenterY.Value - h / 2)), new((long)w), new((long)h));
+    }
+
     /// <summary>
     /// Sets a shape's bounds. Group children are stored in page coordinates, so they are moved and scaled
     /// with the group.
@@ -59,7 +69,7 @@ public static class ShapeOps
             _ => throw new NotSupportedException(s.GetType().Name),
         };
         copy.Rotation = s.Rotation; copy.FlipHorizontal = s.FlipHorizontal; copy.FlipVertical = s.FlipVertical;
-        copy.Name = s.Name; copy.AlternativeText = s.AlternativeText; copy.Fill = s.Fill; copy.Line = s.Line;
+        copy.Name = s.Name; copy.AlternativeText = s.AlternativeText; copy.Fill = s.Fill; copy.Line = s.Line; copy.Wrap = s.Wrap; copy.WrapDistance = s.WrapDistance;
         if (copy is TextFrame tf) newStories.Single(x => x.Id == tf.StoryId).FrameChain.Add(tf.Id);
         return copy;
 

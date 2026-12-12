@@ -131,6 +131,9 @@ public static class PubImporter
                 continue;
             }
             if (c < (char)32 && c != (char)9) continue;
+            // U+FDD0–U+FDEF are Unicode noncharacters: never valid in interchanged text, and used internally for
+            // page-number fields. One arriving from a file is shown as the replacement character, not as a field.
+            if (c is >= '\uFDD0' and <= '\uFDEF') { sb.Append('\uFFFD'); continue; }
             sb.Append(c);
         }
     }
