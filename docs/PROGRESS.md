@@ -224,3 +224,15 @@
 - 100-page performance test (all operations under 1.5 s; typing in a 200-box story takes 0.43 s per key: known issue).
 - Golden-image tests with Linux references and a font fingerprint.
 - 322 tests pass. Details: `docs/phase7_qa_status.md`.
+
+### 2026-12-12: Phase 8 (release deliverables): version 0.6.0 preview
+- Printing through the Windows print dialog (300 DPI pages, actual size or reduced to fit); commands that were "planned for Phase 6" relabelled "future version".
+- Documents: Hebrew user guide (`user_guide_he.md`), `BUILDING.md`, `test_report.md`, `RELEASE_NOTES.md`, final compatibility matrix, README status.
+- Fixed a test race (a test changed the global .pub worker while others ran); the importer now takes the worker as a parameter.
+- 324 tests pass; Release build 0 warnings.
+
+## What needs the project owner (cannot be done from here)
+1. **Run the Windows build** (CI artifact `MicrotayPublisher-win-x64` or the installer) and look at the smoke-test screenshots (`smoke-test-windows`). Report what looks wrong.
+2. **Paired test files from real Microsoft Publisher** (milestone R1): the same publication saved by Publisher as .pub and printed to PDF, ideally with Hebrew text. These settle the UNKNOWN items (paragraph direction, linked-box order, text wrap) and allow a .pub writer.
+3. **Choose a licence**, and buy a **code-signing certificate** if the program will be distributed.
+4. Fix the CI token (or check the Actions page) so that CI results can be read.

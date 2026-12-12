@@ -1,4 +1,4 @@
-# Compatibility matrix (updated at Phase 5)
+# Compatibility matrix (final for 0.6.0, Phase 8)
 
 This tracks every major feature through four layers:
 1. **Publisher**: does Publisher have it, and where?
@@ -6,7 +6,7 @@ This tracks every major feature through four layers:
 3. **libmspub reads**: does today's open-source reader handle it? ✔ / ◐ / ✖
 4. **Microtay plan**: Import / Edit / Save as native / Save as .PUB / PDF
 
-The Microtay columns were updated at the end of Phase 5 (2026-12-12) and give what is **built and tested**, not plans. "corpus" means measured on the public .pub corpus (docs/test_corpus_manifest.md); "synthetic test" means tested with libmspub events written by hand, because no corpus file has the feature. ✔ done, ◐ partly (the note says how), ✖ not done. **No Microtay column is checked against real Microsoft Publisher yet**: that needs the paired files of milestone R1. The .PUB save column is ✖ throughout: no .pub writer exists (Phase 5 item 5 needs R1 to verify its output). In every case the original .pub bytes are kept unchanged inside the .mtp.
+The Microtay columns were updated at the end of Phase 5 and checked again for release 0.6.0 (2026-12-12) and give what is **built and tested**, not plans. "corpus" means measured on the public .pub corpus (docs/test_corpus_manifest.md); "synthetic test" means tested with libmspub events written by hand, because no corpus file has the feature. ✔ done, ◐ partly (the note says how), ✖ not done. **No Microtay column is checked against real Microsoft Publisher yet**: that needs the paired files of milestone R1. The .PUB save column is ✖ throughout: no .pub writer exists (Phase 5 item 5 needs R1 to verify its output). In every case the original .pub bytes are kept unchanged inside the .mtp.
 
 | Feature | Publisher location | In .PUB | libmspub reads | Microtay import | Edit | Native save | .PUB save | PDF |
 |---|---|---|---|---|---|---|---|---|
@@ -81,6 +81,7 @@ The Microtay columns were updated at the end of Phase 5 (2026-12-12) and give wh
 | Business information sets | Insert › Business Info | ✖ | ✖ | ✖ | ✔ (per publication) | ✔ | ✖ | — |
 | Mail merge data source / fields | Mailings | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
 | Print settings, layout type (booklet…) | File › Print, Page Setup | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
+| Printing (Windows print dialog) | File › Print | n/a | n/a | n/a | ◐ prints at 300 DPI as pictures; no marks, booklet or colour management (Windows not yet verified) | — | — | — |
 | Web publications, form controls | Web tab | ✖ | ✖ | ✖ (original kept) | ✖ | ✔ original | ✖ | — |
 | OLE objects (Excel charts, etc.) | Insert › Object | ◐ (preview picture) | ◐ | ◐ preview picture if libmspub draws one | ✖ | ✔ original | ✖ | ◐ |
 | Alt text | Format › Alt Text | ✖ | ✖ | ✖ | ✖ | ✔ | ✖ | ✖ |

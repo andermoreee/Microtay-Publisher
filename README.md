@@ -4,7 +4,13 @@
 
 **Microtay's Publisher** היא תוכנת הוצאה לאור שולחנית עברית, שנועדה לפתוח, לערוך וליצור פרסומים שנוצרו ב-Microsoft Publisher, שהתמיכה בה הסתיימה באוקטובר 2026.
 
-מצב הפרויקט: **שלב 4, מנוע המסמכים**. יש עריכת טקסט במקום, סגנונות, טבלאות, שמירה אוטומטית לשחזור, התאמת טקסט, גלישת טקסט ומספרי עמודים. הכול נבדק בבדיקות אוטומטיות, אבל התוכנה עדיין לא הופעלה על Windows. עדיין אין גרסה שמישה.
+מצב הפרויקט: **גרסה 0.6.0, תצוגה מקדימה** (כל שמונת השלבים). יש פתיחת קובצי Publisher, עריכה, שמירה, ייצוא והדפסה, תוכנית התקנה וגרסה ניידת. הכול נבדק ב-324 בדיקות אוטומטיות. **החלון עצמו עדיין לא הופעל על Windows, והייבוא עוד לא הושווה ל-Publisher עצמה**, ולכן זו גרסה לבדיקה ולא לעבודה שוטפת.
+
+- [מדריך למשתמש](docs/user_guide_he.md)
+- [הערות גרסה](docs/RELEASE_NOTES.md)
+- [דוח בדיקות](docs/test_report.md)
+- [טבלת תאימות](docs/compatibility_matrix.md)
+- [הוראות בנייה](docs/BUILDING.md)
 
 </div>
 
@@ -22,6 +28,8 @@ A Hebrew-first, RTL-native desktop publishing application for Windows. It aims t
 | `tools/research/` | Format-inspection scripts |
 
 ## Build
+
+Full instructions, including the installer, the portable zip and the smoke test: [`docs/BUILDING.md`](docs/BUILDING.md).
 
 ```bash
 native/build-native.sh        # pinned + patched libmspub and the pubbridge library
