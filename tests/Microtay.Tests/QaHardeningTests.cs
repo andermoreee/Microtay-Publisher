@@ -55,22 +55,15 @@ public class QaHardeningTests
     }
 
     [Fact]
-    public void ImporterUsesTheWorkerWhenSet()
+    public void ImporterUsesTheWorkerItIsGiven()
     {
         var bytes = Corpus("SampleNewsletter.pub");
-        var (direct, _) = PubImporter.Import(bytes);
-        var old = PubImporter.Worker;
-        try
-        {
-            PubImporter.Worker = Worker();
-            var (isolated, report) = PubImporter.Import(bytes);
-            Assert.Equal(direct.Pages.Count, isolated.Pages.Count);
-            Assert.Equal(direct.Stories.Count, isolated.Stories.Count);
-            Assert.Empty(report.NotImported);
-            PubImporter.Worker = Worker(null, "--crash");
-            Assert.Throws<InvalidDataException>(() => PubImporter.Import(bytes));
-        }
-        finally { PubImporter.Worker = old; }
+        var (direct, _) = PubImporter.Import(bytes, null);
+        var (isolated, report) = PubImporter.Import(bytes, Worker());
+        Assert.Equal(direct.Pages.Count, isolated.Pages.Count);
+        Assert.Equal(direct.Stories.Count, isolated.Stories.Count);
+        Assert.Empty(report.NotImported);
+        Assert.Throws<InvalidDataException>(() => PubImporter.Import(bytes, Worker(null, "--crash")));
     }
 
     [Fact]

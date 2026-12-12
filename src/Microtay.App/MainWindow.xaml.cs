@@ -40,6 +40,7 @@ public partial class MainWindow : RibbonWindow
     {
         InitializeComponent();
         app = new EditorApp(new WpfHost(this)) { PdfExporter = ExportPdf, ImageExporter = ExportImage };
+        app.Printer = a => Printing.Print(a, this);
         Catalogs.Fonts = InstalledFonts();
         ribbon = new RibbonBuilder(() => app, registry, Run);
         ribbon.Build(Ribbon);

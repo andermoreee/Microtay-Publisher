@@ -1,4 +1,5 @@
 using Microtay.Editor;
+using Microtay.Editor.Commands;
 
 namespace Microtay.Tests;
 
@@ -109,5 +110,38 @@ public class WindowsIntegrationTests
         Assert.Matches(@"Name: ""assocpub"";[^\r\n]*Flags: unchecked", iss);
         Assert.Contains("OpenWithProgids", iss);
         Assert.Contains("uninsdeletevalue", iss);
+    }
+
+    [Fact]
+    public void PrintFitsPagesAtActualSizeOrReducedAndClampsTheRange()
+    {
+        // A4 (794×1123 at 96/in) on a printable area that fits it: actual size, centred.
+        var a = PrintLayout.Fit(794, 1123, 800, 1130);
+        Assert.False(a.Reduced);
+        Assert.Equal((3, 3.5, 794, 1123), (a.X, a.Y, a.Width, a.Height));
+        // A3 on the same area: reduced, aspect kept, never enlarged.
+        var b = PrintLayout.Fit(1123, 1587, 800, 1130);
+        Assert.True(b.Reduced);
+        Assert.Equal(1123 / 1587.0, b.Width / b.Height, 6);
+        Assert.True(b.Width <= 800 && b.Height <= 1130);
+        Assert.Equal((0, 0, 0, 0, false), PrintLayout.Fit(0, 1, 1, 1));
+
+        Assert.Equal([0, 1, 2], PrintLayout.Pages(null, 3));
+        Assert.Equal([1, 2], PrintLayout.Pages((2, 9), 3));
+        Assert.Equal([0, 1], PrintLayout.Pages((2, 1), 3));
+        Assert.Empty(PrintLayout.Pages(null, 0));
+    }
+
+    [Fact]
+    public void PrintWithoutAPrinterLayerSaysSoAndAFailureIsReported()
+    {
+        var host = new FakeHost();
+        var app = new EditorApp(host);
+        Assert.False(app.Print());
+        Assert.Contains(host.Messages, m => m.Contains("הדפסה"));
+        app.Printer = _ => throw new InvalidOperationException("no printer");
+        Assert.False(app.Print());
+        Assert.Contains(host.Messages, m => m.Contains("no printer"));
+        Assert.True(StandardCommands.Create()["FilePrint"].Implemented);
     }
 }

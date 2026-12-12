@@ -68,11 +68,14 @@ public static class PubImporter
     /// </summary>
     public static PubWorkerCommand? Worker { get; set; }
 
-    public static (Publication Doc, PubImportReport Report) Import(byte[] pubFile)
+    public static (Publication Doc, PubImportReport Report) Import(byte[] pubFile) => Import(pubFile, Worker);
+
+    /// <summary>Imports with an explicit worker (null = in this process).</summary>
+    public static (Publication Doc, PubImportReport Report) Import(byte[] pubFile, PubWorkerCommand? worker)
     {
         var report = new PubImportReport();
         PubBridgeStatus status;
-        var json = Worker is { } w ? w.ToJson(pubFile, out status) : PubBridge.ToJson(pubFile, out status);
+        var json = worker is { } w ? w.ToJson(pubFile, out status) : PubBridge.ToJson(pubFile, out status);
         report.BridgeStatus = status;
         if (json is null)
             throw new InvalidDataException(status == PubBridgeStatus.Unsupported

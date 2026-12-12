@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**147 of 163 commands implemented.**
+**148 of 163 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -16,7 +16,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `FileSaveAs` | שמירה בשם | implemented | F12 |
 | `MtpExportPdf` | ייצוא ל-PDF (טיוטה) | implemented |  |
 | `MtpExportImage` | שמירה כתמונה | implemented |  |
-| `FilePrint` | הדפסה | planned (שלב 6 (שילוב ב-Windows)) |  |
+| `FilePrint` | הדפסה | implemented | Ctrl+P |
 | `MtpImportReport` | דוח תאימות | implemented |  |
 | `Undo` | ביטול | implemented | Ctrl+Z |
 | `Redo` | ביצוע חוזר | implemented | Ctrl+Y |
@@ -87,10 +87,10 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ClipArtInsertDialog` | תמונות מקוונות | planned (גרסה עתידית; לא יכלול תוכן של Microsoft) |  |
 | `ShapesInsertGallery` | צורות | implemented |  |
 | `EmptyPictureInsert` | מציין מיקום לתמונה | implemented |  |
-| `PagePartsGallery` | חלקי עמוד | planned (שלב 6 (תבניות ואבני בניין)) |  |
-| `CalendarsGallery` | לוחות שנה | planned (שלב 6 (תבניות ואבני בניין)) |  |
-| `DesignAccentsGallery` | גבולות והדגשות | planned (שלב 6 (תבניות ואבני בניין)) |  |
-| `AdvertisementGallery` | פרסומות | planned (שלב 6 (תבניות ואבני בניין)) |  |
+| `PagePartsGallery` | חלקי עמוד | planned (גרסה עתידית (תבניות ואבני בניין)) |  |
+| `CalendarsGallery` | לוחות שנה | planned (גרסה עתידית (תבניות ואבני בניין)) |  |
+| `DesignAccentsGallery` | גבולות והדגשות | planned (גרסה עתידית (תבניות ואבני בניין)) |  |
+| `AdvertisementGallery` | פרסומות | planned (גרסה עתידית (תבניות ואבני בניין)) |  |
 | `TextBoxInsert` | תיבת טקסט | implemented |  |
 | `BusinessInfoGallery` | פרטי עסק | implemented |  |
 | `WordArtInsertGallery` | WordArt | implemented |  |
@@ -107,7 +107,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
-| `TemplateChange` | שינוי תבנית | planned (שלב 6 (תבניות ואבני בניין)) |  |
+| `TemplateChange` | שינוי תבנית | planned (גרסה עתידית (תבניות ואבני בניין)) |  |
 | `PageMarginsGallery` | שוליים | implemented |  |
 | `PageOrientationGallery` | כיוון הדף | implemented |  |
 | `PageSizeGallery` | גודל | implemented |  |
@@ -128,19 +128,19 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
-| `MailMergeStartMailMergeMenu` | מיזוג דואר | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `MailMergeStartEmailMergeMenu` | מיזוג דואר אלקטרוני | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `MailMergeSelectRecipients` | בחירת נמענים | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `MailMergeFieldInsertGallery` | הוספת שדה מיזוג | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `MailMergeResultsPreview` | תצוגה מקדימה של התוצאות | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `MailMergeFinishAndMergeMenu` | סיום ומיזוג | planned (שלב 6 (שילוב ב-Windows)) |  |
+| `MailMergeStartMailMergeMenu` | מיזוג דואר | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `MailMergeStartEmailMergeMenu` | מיזוג דואר אלקטרוני | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `MailMergeSelectRecipients` | בחירת נמענים | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `MailMergeFieldInsertGallery` | הוספת שדה מיזוג | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `MailMergeResultsPreview` | תצוגה מקדימה של התוצאות | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `MailMergeFinishAndMergeMenu` | סיום ומיזוג | planned (גרסה עתידית (לא בגרסה זו)) |  |
 
 ## סקירה
 
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
-| `Spelling` | בדיקת איות | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `Thesaurus` | אוצר מילים | planned (שלב 6 (שילוב ב-Windows)) |  |
+| `Spelling` | בדיקת איות | planned (גרסה עתידית (לא בגרסה זו)) |  |
+| `Thesaurus` | אוצר מילים | planned (גרסה עתידית (לא בגרסה זו)) |  |
 | `SetLanguage` | שפה | implemented |  |
 
 ## תצוגה
@@ -153,7 +153,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ViewTwoPages` | שני עמודים | implemented |  |
 | `BoundariesShowHide` | גבולות | implemented |  |
 | `GuidesShowHide` | קווים מנחים | implemented |  |
-| `FieldsShowHidePublisher` | שדות | planned (שלב 6 (שילוב ב-Windows)) |  |
+| `FieldsShowHidePublisher` | שדות | planned (גרסה עתידית (לא בגרסה זו)) |  |
 | `ViewRulerPowerPoint` | סרגלים | implemented |  |
 | `PageNavigationShowHide` | ניווט בעמודים | implemented |  |
 | `ScratchAreaShowHide` | אזור עבודה | implemented |  |

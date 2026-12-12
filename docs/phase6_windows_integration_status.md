@@ -16,6 +16,7 @@ The Windows CI job (`.github/workflows/ci.yml`) is set up to run it. Its results
 | Taskbar jump list: "new publication" + 10 recent files | `Microtay.App/TaskbarJumpList.cs` | compiled; unverified on Windows |
 | Installer: per-user, Hebrew (RTL) wizard with English, file types opt-in | `installer/MicrotayPublisher.iss` | written; **not compiled** (needs Inno Setup on Windows; CI builds it) |
 | Portable zip | CI step | written; unverified |
+| Printing: Windows print dialog (printer, pages, copies); pages rendered at 300 DPI, actual size or reduced to fit | `Microtay.App/Printing.cs`, `Microtay.Editor/PrintLayout.cs` | layout arithmetic ✔ tested; printing itself unverified on Windows |
 | Unattended smoke test: starts the real window, opens a .pub, saves screenshots and a report | `Microtay.App/SmokeTest.cs`, CI step | compiled; unverified |
 
 ## File types
@@ -49,4 +50,11 @@ CI uploads the results as the `smoke-test-windows` artifact. These will be the f
 - **Code signing:** needs a certificate the project owner must buy. Without it, Windows SmartScreen warns on first run.
 - **MSIX package:** not made. The installer is Inno Setup, chosen because it supports a per-user install without admin rights and has an official Hebrew translation.
 - **Explorer thumbnails and preview for `.mtp`:** needs a COM shell extension. Not started.
-- **Printing through the Windows print dialog:** belongs to the print path (PDF export exists). Not started.
+
+## Printing (added in Phase 8)
+
+- File → Print (Ctrl+P) opens the Windows print dialog. The paper's orientation follows the publication.
+- Each page is rendered by the same renderer as the screen and PDF, at 300 DPI. It prints at actual size, or reduced and centred when larger than the printable area (the user is told).
+- Pages are sent as pictures, not vector text: sharp on paper, but large print jobs.
+- Not done: printer marks (crop marks, bleed), duplex booklet imposition, and colour management.
+- The commands that were labelled "planned for Phase 6" (mail merge, spelling, thesaurus, field codes) are now labelled "future version". They were not done in Phase 6.

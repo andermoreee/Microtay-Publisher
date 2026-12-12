@@ -359,6 +359,20 @@ public sealed class EditorApp(IEditorHost host)
         }
     }
 
+    /// <summary>Shows the system print dialog and prints. Set by the UI layer; returns false if cancelled or failed.</summary>
+    public Func<EditorApp, bool>? Printer { get; set; }
+
+    public bool Print()
+    {
+        if (Printer is null) { Host.ShowMessage("הדפסה", "הדפסה אינה זמינה בגרסה זו.", isError: true); return false; }
+        try { return Printer(this); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Host.ShowMessage("הדפסה", $"ההדפסה נכשלה.\n{Message(e)}", isError: true);
+            return false;
+        }
+    }
+
     public bool ExportPdf()
     {
         if (PdfExporter is null) { Host.ShowMessage("ייצוא ל-PDF", "ייצוא PDF אינו זמין בגרסה זו.", isError: true); return false; }

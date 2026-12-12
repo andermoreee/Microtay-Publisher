@@ -10,8 +10,7 @@ namespace Microtay.Editor.Commands;
 /// </summary>
 public static class StandardCommands
 {
-    const string Phase5 = "שלב 5 (תאימות Publisher)";
-    const string Phase6 = "שלב 6 (שילוב ב-Windows)";
+    const string Later = "גרסה עתידית (לא בגרסה זו)";
 
     static EditorSession S(EditorApp a) => a.Session;
     static bool HasTextOrEditing(EditorApp a) => S(a).TextEdit is not null || EditorActions.HasText(S(a));
@@ -70,7 +69,9 @@ public static class StandardCommands
             Execute = (a, _) => a.ExportPdf() });
         Add(new() { Id = "MtpExportImage", Label = "שמירה כתמונה", Icon = "picture",
             Description = "שמירת העמוד הנוכחי או כל העמודים כקובצי PNG או JPEG.", Execute = (a, _) => a.ExportImages() });
-        Planned("FilePrint", "הדפסה", Phase6, icon: "print");
+        Add(new() { Id = "FilePrint", Label = "הדפסה", Shortcut = "Ctrl+P", Icon = "print",
+            Description = "הדפסה דרך תיבת ההדפסה של Windows: בחירת מדפסת, עמודים ועותקים. העמודים מודפסים כתמונה ב-300 DPI; עמוד גדול מהנייר מוקטן כדי להיכנס.",
+            Execute = (a, _) => a.Print() });
         Add(new() { Id = "MtpImportReport", Label = "דוח תאימות", Icon = "report",
             Description = "מה יובא מקובץ ה-Publisher ומה עדיין לא נתמך.",
             CanExecute = a => a.Session.ImportReport is not null, Execute = (a, _) => a.Host.ShowImportReport(a.Session) });
@@ -327,7 +328,7 @@ public static class StandardCommands
             Execute = (a, arg) => InsertPage(S(a), arg != "before") });
         foreach (var (id, label) in new[] { ("PagePartsGallery", "חלקי עמוד"), ("CalendarsGallery", "לוחות שנה"),
                      ("DesignAccentsGallery", "גבולות והדגשות"), ("AdvertisementGallery", "פרסומות") })
-            Planned(id, label, "שלב 6 (תבניות ואבני בניין)", ControlKind.Gallery);
+            Planned(id, label, "גרסה עתידית (תבניות ואבני בניין)", ControlKind.Gallery);
         Add(new() { Id = "BusinessInfoGallery", Label = "פרטי עסק", Kind = ControlKind.Gallery, Icon = "business",
             Description = "פרטי העסק נשמרים בפרסום. בחירת פרט מוסיפה אותו במקום הסמן, או בתיבת טקסט חדשה כשלא עורכים טקסט.",
             Choices = a => InsertTools.BusinessChoices(S(a).Document),
@@ -395,7 +396,7 @@ public static class StandardCommands
             } });
 
         // ---------------------------------------------------------------- Page Design
-        Planned("TemplateChange", "שינוי תבנית", "שלב 6 (תבניות ואבני בניין)");
+        Planned("TemplateChange", "שינוי תבנית", "גרסה עתידית (תבניות ואבני בניין)");
         Add(new() { Id = "PageMarginsGallery", Label = "שוליים", Kind = ControlKind.Gallery, Icon = "margins",
             Choices = _ => Catalogs.MarginPresets.Select(m => new UiChoice(m.Id, m.Label)).ToList(),
             Execute = (a, arg) =>
@@ -479,9 +480,9 @@ public static class StandardCommands
         foreach (var (id, label) in new[] { ("MailMergeStartMailMergeMenu", "מיזוג דואר"), ("MailMergeStartEmailMergeMenu", "מיזוג דואר אלקטרוני"),
                      ("MailMergeSelectRecipients", "בחירת נמענים"), ("MailMergeFieldInsertGallery", "הוספת שדה מיזוג"),
                      ("MailMergeResultsPreview", "תצוגה מקדימה של התוצאות"), ("MailMergeFinishAndMergeMenu", "סיום ומיזוג") })
-            Planned(id, label, Phase6);
-        Planned("Spelling", "בדיקת איות", Phase6, icon: "spelling");
-        Planned("Thesaurus", "אוצר מילים", Phase6);
+            Planned(id, label, Later);
+        Planned("Spelling", "בדיקת איות", Later, icon: "spelling");
+        Planned("Thesaurus", "אוצר מילים", Later);
         Add(new() { Id = "SetLanguage", Label = "שפה", Icon = "spelling", CanExecute = HasTextOrEditing,
             Description = "השפה של הטקסט הנבחר. היא קובעת את כללי העיצוב של הכתב (HarfBuzz). בדיקת איות עדיין לא קיימת.",
             Execute = (a, _) =>
@@ -508,7 +509,7 @@ public static class StandardCommands
         ViewToggle("ViewRulerPowerPoint", "סרגלים", v => v.ShowRulers, (v, x) => v.ShowRulers = x);
         ViewToggle("PageNavigationShowHide", "ניווט בעמודים", v => v.ShowPageNavigation, (v, x) => v.ShowPageNavigation = x);
         ViewToggle("ScratchAreaShowHide", "אזור עבודה", v => v.ShowScratchArea, (v, x) => v.ShowScratchArea = x);
-        Planned("FieldsShowHidePublisher", "שדות", Phase6, ControlKind.CheckBox);
+        Planned("FieldsShowHidePublisher", "שדות", Later, ControlKind.CheckBox);
         ViewToggle("BaselineGuidesShowHide", "קווי בסיס", v => v.ShowBaselineGuides, (v, x) => v.ShowBaselineGuides = x);
         Add(new() { Id = "ZoomCurrent100", Label = "100%", Icon = "zoom100", Execute = (a, _) => SetZoom(S(a), 1) });
         Add(new() { Id = "ZoomOnePage", Label = "עמוד שלם", Shortcut = "Ctrl+Shift+L", Icon = "zoompage",
