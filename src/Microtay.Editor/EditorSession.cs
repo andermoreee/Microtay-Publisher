@@ -144,4 +144,18 @@ public sealed class EditorSession
         SelectedShapes.SelectMany(ShapeOps.StoryIds).Distinct().ToList();
 
     public void Execute(IDocumentCommand command) => History.Execute(command);
+
+    /// <summary>
+    /// The area inside a page's margins, in page coordinates. "Inside" is the margin at the binding: on a spread the
+    /// edge next to the other page; on a single page, the right edge for right-to-left binding (Hebrew), else the left.
+    /// </summary>
+    public EmuRect MarginBox(int pageIndex)
+    {
+        var m = Document.Pages[pageIndex].Margins;
+        var spread = CanvasLayout.SpreadPages(pageIndex, Document.Pages.Count, View.TwoPageSpread, Document.Binding);
+        bool bindingOnLeft = spread.Count == 2 ? spread[1] == pageIndex : Document.Binding == Binding.LeftToRight;
+        var (left, right) = bindingOnLeft ? (m.Inside, m.Outside) : (m.Outside, m.Inside);
+        var size = Document.PageSetup;
+        return new EmuRect(left, m.Top, size.Width - left - right, size.Height - m.Top - m.Bottom);
+    }
 }

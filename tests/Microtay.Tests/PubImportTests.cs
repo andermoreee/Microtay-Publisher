@@ -29,6 +29,27 @@ public class PubImportTests
         Assert.Equal(bytes, original.Bytes);
     }
 
+    [Fact]
+    public void ImportedTextHasNoRawControlCharacters()
+    {
+        foreach (var name in new[] { "SampleNewsletter.pub", "Sample.pub", "Sample2000.pub" })
+        {
+            var (doc, _) = PubImporter.Import(File.ReadAllBytes(Path.Combine(TestPaths.Corpus("public"), name)));
+            var bad = doc.Stories.Values.SelectMany(s => s.Paragraphs).SelectMany(p => p.Runs)
+                .SelectMany(r => r.Text).Where(c => c < (char)32 && c != (char)9).ToList();
+            Assert.Empty(bad);
+        }
+    }
+
+    [Fact]
+    public void AppendTextDropsCrAndMapsLoneLfToLineSeparator()
+    {
+        var sb = new System.Text.StringBuilder();
+        string cr = ((char)13).ToString(), lf = ((char)10).ToString();
+        PubImporter.AppendText(sb, "a" + cr + lf + "b" + lf + "c" + cr + ((char)7) + "\td");
+        Assert.Equal("ab" + (char)0x2028 + "c" + (char)9 + "d", sb.ToString());
+    }
+
     [Theory]
     [InlineData("SampleNewsletter.pub", 4, 8.2677, 11.6929)]
     [InlineData("Sample.pub", 2, 8.2677, 11.6929)]

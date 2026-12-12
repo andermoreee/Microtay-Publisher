@@ -1,0 +1,172 @@
+using Microtay.Document;
+using Microtay.Editor;
+using SkiaSharp;
+
+namespace Microtay.Rendering;
+
+/// <summary>
+/// Draws the editing canvas in device-independent pixels: pasteboard, the page or spread, objects, and on-screen
+/// aids (margin guides, object boundaries, selection handles, rubber band, snap lines, overflow markers).
+/// The UI calls this from its paint handler; tests call it to produce screenshots.
+/// </summary>
+public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
+{
+    public static readonly SKColor Pasteboard = new(0xE4, 0xE4, 0xE4);
+    public static readonly SKColor Guide = new(0xD0, 0x5C, 0xC8);   // margin guides (magenta, as in Publisher)
+    public static readonly SKColor Boundary = new(0x90, 0x90, 0x90);
+    public static readonly SKColor Selection = new(0x1F, 0x6F, 0xC5);
+    public static readonly SKColor Overflow = new(0xC0, 0x30, 0x30);
+
+    public void Draw(SKCanvas c, CanvasInteraction interaction, double viewportWidth, double viewportHeight)
+    {
+        pages.Sync(session.History.Version);
+        var t = interaction.Transform;
+        var layout = interaction.Layout;
+        float pxPerPt = (float)(t.Scale * PageRenderer.EmuPerPoint);
+        c.Clear(Pasteboard);
+
+        foreach (var pl in layout.Pages)
+        {
+            var page = session.Document.Pages[pl.PageIndex];
+            var (sx, sy) = t.ToScreen(pl.X, pl.Y);
+            var rect = SKRect.Create((float)sx, (float)sy, PageRenderer.Pt(layout.PageWidth) * pxPerPt, PageRenderer.Pt(layout.PageHeight) * pxPerPt);
+            using (var shadow = new SKPaint { Color = new SKColor(0, 0, 0, 50), MaskFilter = SKMaskFilter.CreateBlur(SKBlurStyle.Normal, 3) })
+                c.DrawRect(rect.Left + 2, rect.Top + 2, rect.Width, rect.Height, shadow);
+            int save = c.Save();
+            c.ClipRect(rect);
+            c.Translate(rect.Left, rect.Top);
+            c.Scale(pxPerPt);
+            pages.DrawPage(c, page, screen: true);
+            c.RestoreToCount(save);
+            if (session.View.ShowGuides) DrawMargins(c, page, rect, pxPerPt, pl.PageIndex, layout);
+        }
+
+        // Scratch-area objects and the parts of page objects that stick out beyond the page.
+        var active = layout.Placement(session.ActivePageIndex);
+        var (ax, ay) = t.ToScreen(active.X, active.Y);
+        int s2 = c.Save();
+        c.Translate((float)ax, (float)ay);
+        c.Scale(pxPerPt);
+        if (session.View.ShowScratchArea)
+        {
+            using (var dim = new SKPaint { Color = SKColors.White.WithAlpha(110) })
+            {
+                // Objects outside the page are drawn faded, as on Publisher's scratch area.
+                c.SaveLayer(dim);
+                var pageRect = SKRect.Create(0, 0, PageRenderer.Pt(layout.PageWidth), PageRenderer.Pt(layout.PageHeight));
+                c.ClipRect(pageRect, SKClipOperation.Difference);
+                pages.DrawShapes(c, session.ActivePage.Shapes, screen: true);
+                c.Restore();
+            }
+            pages.DrawShapes(c, session.Document.ScratchArea, screen: true);
+        }
+        c.RestoreToCount(s2);
+
+        // On-screen aids for the active page, in pixels.
+        IEnumerable<Shape> visible = session.ActivePage.Shapes;
+        if (session.View.ShowScratchArea) visible = visible.Concat(session.Document.ScratchArea);
+        if (session.View.ShowBoundaries)
+            foreach (var s in visible) Outline(c, t, active, s, Boundary, dashed: true);
+        foreach (var tf in visible.OfType<TextFrame>())
+            if (pages.LayoutFor(tf) is { Overflows: true }) OverflowMarker(c, t, active, tf);
+
+        DrawSelection(c, interaction, t, active);
+        if (interaction.RubberBand is { } band)
+        {
+            var (x0, y0) = t.ToScreen(band.X, band.Y);
+            var (x1, y1) = t.ToScreen(band.Right, band.Bottom);
+            using var p = new SKPaint { Color = Selection, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 3], 0) };
+            using var f = new SKPaint { Color = Selection.WithAlpha(24) };
+            var r = new SKRect((float)x0, (float)y0, (float)x1, (float)y1);
+            c.DrawRect(r, f); c.DrawRect(r, p);
+        }
+        foreach (var line in interaction.SnapLines)
+        {
+            var pl = layout.Placement(line.PageIndex);
+            using var p = new SKPaint { Color = new SKColor(0xE0, 0x10, 0x90), StrokeWidth = 1 };
+            if (line.IsVertical)
+            {
+                var (x, _) = t.ToScreen(pl.X + line.Position, pl.Y);
+                c.DrawLine((float)x, 0, (float)x, (float)viewportHeight, p);
+            }
+            else
+            {
+                var (_, y) = t.ToScreen(pl.X, pl.Y + line.Position);
+                c.DrawLine(0, (float)y, (float)viewportWidth, (float)y, p);
+            }
+        }
+    }
+
+    void DrawMargins(SKCanvas c, Page page, SKRect pageRect, float pxPerPt, int index, CanvasLayout layout)
+    {
+        var mb = session.MarginBox(index);
+        var r = SKRect.Create(pageRect.Left + PageRenderer.Pt(mb.X) * pxPerPt, pageRect.Top + PageRenderer.Pt(mb.Y) * pxPerPt,
+            PageRenderer.Pt(mb.Width) * pxPerPt, PageRenderer.Pt(mb.Height) * pxPerPt);
+        if (r.Width <= 0 || r.Height <= 0) return;
+        using var p = new SKPaint { Color = Guide, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([3, 3], 0) };
+        c.DrawRect(r, p);
+    }
+
+    static SKPoint[] Corners(ViewTransform t, PagePlacement pl, Shape s)
+    {
+        var b = s.Bounds;
+        long cx = b.CenterX.Value, cy = b.CenterY.Value;
+        return new[] { (b.X.Value, b.Y.Value), (b.Right.Value, b.Y.Value), (b.Right.Value, b.Bottom.Value), (b.X.Value, b.Bottom.Value) }
+            .Select(p => CanvasInteraction.RotatePoint(p.Item1, p.Item2, cx, cy, s.Rotation))
+            .Select(p => t.ToScreen(pl.X + new Emu((long)p.X), pl.Y + new Emu((long)p.Y)))
+            .Select(p => new SKPoint((float)p.X, (float)p.Y)).ToArray();
+    }
+
+    static void Outline(SKCanvas c, ViewTransform t, PagePlacement pl, Shape s, SKColor color, bool dashed)
+    {
+        var pts = Corners(t, pl, s);
+        using var p = new SKPaint { Color = color, Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = true };
+        if (dashed) p.PathEffect = SKPathEffect.CreateDash([2, 2], 0);
+        c.DrawPoints(SKPointMode.Polygon, [.. pts, pts[0]], p);
+    }
+
+    static void OverflowMarker(SKCanvas c, ViewTransform t, PagePlacement pl, TextFrame f)
+    {
+        var pts = Corners(t, pl, f);
+        var br = pts[2];
+        var box = SKRect.Create(br.X - 22, br.Y + 3, 18, 13);
+        using var fill = new SKPaint { Color = SKColors.White };
+        using var border = new SKPaint { Color = Overflow, Style = SKPaintStyle.Stroke, StrokeWidth = 1 };
+        using var dot = new SKPaint { Color = Overflow, IsAntialias = true };
+        c.DrawRect(box, fill); c.DrawRect(box, border);
+        for (int i = 0; i < 3; i++) c.DrawCircle(box.Left + 5 + i * 4, box.MidY + 1, 1.2f, dot); // "…": text doesn't fit
+    }
+
+    void DrawSelection(SKCanvas c, CanvasInteraction interaction, ViewTransform t, PagePlacement pl)
+    {
+        var sel = session.SelectedShapes;
+        if (sel.Count == 0) return;
+        foreach (var s in sel) Outline(c, t, pl, s, Selection, dashed: false);
+        var handles = interaction.HandlePositions().ToList();
+        if (sel.Count > 1)
+        {
+            var u = EmuRect.Union(sel.Select(x => x.Bounds));
+            var (x0, y0) = t.ToScreen(pl.X + u.X, pl.Y + u.Y);
+            var (x1, y1) = t.ToScreen(pl.X + u.Right, pl.Y + u.Bottom);
+            using var p = new SKPaint { Color = Selection, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([4, 2], 0) };
+            c.DrawRect(new SKRect((float)x0, (float)y0, (float)x1, (float)y1), p);
+        }
+        using var fill = new SKPaint { Color = SKColors.White, IsAntialias = true };
+        using var stroke = new SKPaint { Color = Selection, Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = true };
+        float h = (float)CanvasInteraction.HandleSizePx;
+        foreach (var (handle, hx, hy) in handles)
+        {
+            var (x, y) = t.ToScreen(pl.X + hx, pl.Y + hy);
+            if (handle == Handle.Rotate)
+            {
+                using var rot = new SKPaint { Color = new SKColor(0x2E, 0xA0, 0x43), IsAntialias = true };
+                c.DrawCircle((float)x, (float)y, h / 2 + 1, rot);
+                c.DrawCircle((float)x, (float)y, h / 2 + 1, stroke);
+                continue;
+            }
+            var r = SKRect.Create((float)x - h / 2, (float)y - h / 2, h, h);
+            if (handle is Handle.TopLeft or Handle.TopRight or Handle.BottomLeft or Handle.BottomRight) { c.DrawOval(r, fill); c.DrawOval(r, stroke); }
+            else { c.DrawRect(r, fill); c.DrawRect(r, stroke); }
+        }
+    }
+}

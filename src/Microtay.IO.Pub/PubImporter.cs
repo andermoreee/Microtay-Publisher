@@ -99,7 +99,7 @@ public static class PubImporter
                     break;
                 case "openSpan": FlushText(); span = SpanFrom(p); break;
                 case "closeSpan": FlushText(); span = new CharacterFormat(); break;
-                case "insertText": text.Append(e.GetProperty("text").GetString()); break;
+                case "insertText": AppendText(text, e.GetProperty("text").GetString()); break;
                 case "insertSpace": text.Append(' '); break;
                 case "insertTab": text.Append('\t'); break;
                 case "insertLineBreak": text.Append('\u2028'); break;
@@ -110,6 +110,29 @@ public static class PubImporter
         if (report.ParagraphsWithInferredDirection > 0)
             report.Warnings.Add($"כיוון הטקסט (ימין-לשמאל / שמאל-לימין) של {report.ParagraphsWithInferredDirection} פסקאות נקבע לפי התוכן, כי הוא עדיין אינו נקרא מהקובץ.");
         return (doc, report);
+    }
+
+    /// <summary>
+    /// libmspub passes Publisher's raw paragraph terminators through insertText: CR ends a paragraph (paragraphs
+    /// already arrive as open/closeParagraph, so it is dropped) and a lone LF is a soft line break. Other C0
+    /// control characters have no visible meaning and are dropped; tab is kept.
+    /// </summary>
+    public static void AppendText(System.Text.StringBuilder sb, string? s)
+    {
+        if (s is null) return;
+        for (int i = 0; i < s.Length; i++)
+        {
+            char c = s[i];
+            if (c == (char)13) continue;
+            if (c == (char)10)
+            {
+                if (i > 0 && s[i - 1] == (char)13) continue;
+                sb.Append((char)0x2028);
+                continue;
+            }
+            if (c < (char)32 && c != (char)9) continue;
+            sb.Append(c);
+        }
     }
 
     static void Count(PubImportReport r, string op)

@@ -174,11 +174,7 @@ public static class EditorActions
         if (sel.Count == 0) return false;
         bool distribute = a is ObjectAlignment.DistributeHorizontally or ObjectAlignment.DistributeVertically;
         if (distribute && sel.Count < 3) return false;
-        var m = s.ActivePage.Margins;
-        var setup = s.Document.PageSetup;
-        var reference = sel.Count == 1
-            ? new EmuRect(m.Outside, m.Top, setup.Width - m.Outside - m.Inside, setup.Height - m.Top - m.Bottom)
-            : EmuRect.Union(sel.Select(x => x.Bounds));
+        var reference = sel.Count == 1 ? s.MarginBox(s.ActivePageIndex) : EmuRect.Union(sel.Select(x => x.Bounds));
         var result = new Dictionary<ObjectId, EmuRect>();
         if (distribute)
         {

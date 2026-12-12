@@ -6,6 +6,7 @@
     <Project Path="src/Microtay.History/Microtay.History.csproj" />
     <Project Path="src/Microtay.IO.Native/Microtay.IO.Native.csproj" />
     <Project Path="src/Microtay.IO.Pub/Microtay.IO.Pub.csproj" />
+    <Project Path="src/Microtay.Rendering/Microtay.Rendering.csproj" />
     <Project Path="src/Microtay.Text/Microtay.Text.csproj" />
   </Folder>
   <Folder Name="/tests/">

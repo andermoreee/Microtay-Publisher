@@ -399,8 +399,9 @@ public sealed class CanvasInteraction(EditorSession session)
         var pg = session.ActivePage;
         if (session.View.SnapToGuides)
         {
-            xs.AddRange([0, Layout.PageWidth.Value, pg.Margins.Outside.Value, Layout.PageWidth.Value - pg.Margins.Inside.Value, Layout.PageWidth.Value / 2]);
-            ys.AddRange([0, Layout.PageHeight.Value, pg.Margins.Top.Value, Layout.PageHeight.Value - pg.Margins.Bottom.Value, Layout.PageHeight.Value / 2]);
+            var mb = session.MarginBox(session.ActivePageIndex);
+            xs.AddRange([0, Layout.PageWidth.Value, mb.X.Value, mb.Right.Value, Layout.PageWidth.Value / 2]);
+            ys.AddRange([0, Layout.PageHeight.Value, mb.Y.Value, mb.Bottom.Value, Layout.PageHeight.Value / 2]);
         }
         if (session.View.SnapToObjects)
             foreach (var s in pg.Shapes.Where(s => !original.ContainsKey(s.Id)))
