@@ -15,6 +15,20 @@ public static class StandardCommands
     const string Phase6 = "שלב 6 (שילוב ב-Windows)";
 
     static EditorSession S(EditorApp a) => a.Session;
+    static bool HasTextOrEditing(EditorApp a) => S(a).TextEdit is not null || EditorActions.HasText(S(a));
+
+    static void FontDialog(EditorApp a)
+    {
+        var fields = TextTools.FontFields(S(a));
+        if (a.Host.ShowForm("גופן", fields) is { } r) TextTools.ApplyFont(S(a), fields, r);
+    }
+
+    static void ParagraphDialog(EditorApp a)
+    {
+        var fields = TextTools.ParagraphFields(S(a));
+        if (a.Host.ShowForm("פסקה", fields) is { } r) TextTools.ApplyParagraph(S(a), fields, r);
+    }
+
     static readonly (int R, int C)[] TableSizes = [(2, 2), (3, 3), (4, 4), (3, 5), (5, 3), (6, 4), (8, 5), (10, 6)];
 
     /// <summary>"3x4" (also with × or *) → 3 rows, 4 columns.</summary>
@@ -72,7 +86,14 @@ public static class StandardCommands
         Add(new() { Id = "Cut", Label = "גזירה", Shortcut = "Ctrl+X", Icon = "cut", CanExecute = CanCopy, Execute = (a, _) => a.Cut() });
         Add(new() { Id = "Copy", Label = "העתקה", Shortcut = "Ctrl+C", Icon = "copy", CanExecute = CanCopy, Execute = (a, _) => a.Copy() });
         Add(new() { Id = "MtpDuplicate", Label = "שכפול", Shortcut = "Ctrl+D", Icon = "copy", CanExecute = a => a.Session.TextEdit is null && a.Session.HasSelection, Execute = (a, _) => Duplicate(S(a)) });
-        Planned("FormatPainter", "מברשת עיצוב", Phase4, icon: "painter");
+        Add(new() { Id = "FormatPainter", Label = "מברשת עיצוב", Kind = ControlKind.ToggleButton, Icon = "painter", Shortcut = "Ctrl+Shift+C",
+            Description = "העתקת העיצוב של הבחירה. אחר כך בוחרים טקסט או אובייקט, והעיצוב מוחל עליו. לחיצה נוספת מבטלת.",
+            CanExecute = a => S(a).FormatPainter is not null || EditorActions.HasText(S(a)) || S(a).SelectedShapes.Count > 0,
+            IsChecked = a => S(a).FormatPainter is not null,
+            Execute = (a, _) => { if (S(a).FormatPainter is not null) { S(a).FormatPainter = null; } else TextTools.PickUpFormat(S(a)); } });
+        Add(new() { Id = "MtpPasteFormat", Label = "הדבקת עיצוב", Icon = "painter", Shortcut = "Ctrl+Shift+V",
+            Description = "החלת העיצוב שהועתק במברשת העיצוב על הבחירה.",
+            CanExecute = a => S(a).FormatPainter is not null, Execute = (a, _) => TextTools.ApplyPaintedFormat(S(a)) });
         Add(new() { Id = "MtpDelete", Label = "מחיקה", ShortcutText = "Delete", Icon = "delete", CanExecute = CanCopy,
             Execute = (a, _) => { if (S(a).TextEdit is not null) TextEditor.DeleteSelection(S(a)); else DeleteSelection(S(a)); } });
 
@@ -99,15 +120,45 @@ public static class StandardCommands
             CanExecute = HasText, IsChecked = a => AllRuns(S(a), f => f.Superscript < 0), Execute = (a, _) => ToggleSuperscript(S(a), false) });
         Add(new() { Id = "Superscript", Label = "כתב עילי", Kind = ControlKind.ToggleButton, Shortcut = "Ctrl+Shift+OemPlus", ShortcutText = "Ctrl+Shift+=", Icon = "superscript",
             CanExecute = HasText, IsChecked = a => AllRuns(S(a), f => f.Superscript > 0), Execute = (a, _) => ToggleSuperscript(S(a), true) });
-        Planned("ChangeCaseGalleryPublisher", "שינוי רישיות", Phase4, ControlKind.Gallery, "case");
-        Planned("CharacterSpacingGallery", "מרווח תווים", Phase4, ControlKind.Gallery, "spacing");
+        Add(new() { Id = "ChangeCaseGalleryPublisher", Label = "שינוי רישיות", Kind = ControlKind.Menu, Icon = "case", CanExecute = HasTextOrEditing,
+            Description = "לאותיות לטיניות (ולכל כתב שיש בו רישיות). אין השפעה על עברית.",
+            Choices = _ => [new("Sentence", "כמו במשפט."), new("Lower", "אותיות קטנות"), new("Upper", "אותיות רישיות"), new("Title", "רישית בתחילת כל מילה"), new("Toggle", "הפיכת רישיות")],
+            Execute = (a, arg) => TextTools.ChangeCase(S(a), Enum.TryParse<TextCase>(arg, out var c) ? c : TextCase.Sentence) });
+        Add(new() { Id = "CharacterSpacingGallery", Label = "מרווח תווים", Kind = ControlKind.Menu, Icon = "spacing", CanExecute = HasTextOrEditing,
+            Choices = _ => [.. TextTools.SpacingPresets.Select(p => new UiChoice(p.Arg, p.Label)), new UiChoice("more", "אפשרויות נוספות...")],
+            Execute = (a, arg) =>
+            {
+                if (arg == "more") { FontDialog(a); return; }
+                TextTools.SetTracking(S(a), TextTools.SpacingPresets.FirstOrDefault(p => p.Arg == arg).Points);
+            } });
         Add(new() { Id = "FontColorPicker", Label = "צבע גופן", Kind = ControlKind.Gallery, Icon = "fontcolor", CanExecute = HasText,
             Choices = _ => Catalogs.Colors(includeNone: false), Execute = (a, arg) => SetTextColor(S(a), Catalogs.ParseColor(arg ?? "rgb:000000")!) });
-        Planned("FontDialog", "גופן (תיבת דו-שיח)", Phase4);
+        Add(new() { Id = "FontDialog", Label = "גופן (תיבת דו-שיח)", Icon = "fontcolor", Shortcut = "Ctrl+Shift+F", CanExecute = HasTextOrEditing,
+            Description = "כל הגדרות הגופן: גופן עברי ולטיני, גודל, סגנון, קו תחתון, צבע, מיקום, קנה מידה ומרווח תווים.",
+            Execute = (a, _) => FontDialog(a) });
 
         // ---------------------------------------------------------------- Home: paragraph
-        Planned("BulletsGallery", "תבליטים", Phase4, ControlKind.Gallery, "bullets");
-        Planned("NumberingGallery", "מספור", Phase4, ControlKind.Gallery, "numbering");
+        Add(new() { Id = "BulletsGallery", Label = "תבליטים", Kind = ControlKind.Gallery, Icon = "bullets", CanExecute = HasTextOrEditing,
+            Choices = _ => TextTools.BulletChoices.Select(b => new UiChoice(b.Arg, b.Label)).ToList(),
+            IsChecked = a => EditorActions.AllParagraphs(S(a), p => p.Format.List?.Kind == ListKind.Bullet),
+            Execute = (a, arg) => { if (arg is null) TextTools.ToggleBullets(S(a)); else TextTools.SetList(S(a), arg == "none" ? null : new ListFormat(ListKind.Bullet) { Bullet = arg }); } });
+        Add(new() { Id = "NumberingGallery", Label = "מספור", Kind = ControlKind.Gallery, Icon = "numbering", CanExecute = HasTextOrEditing,
+            Choices = _ => [.. TextTools.NumberChoices.Select(n => new UiChoice(n.Arg, n.Label)), new UiChoice("start", "התחלה ממספר..."), new UiChoice("none", "ללא")],
+            IsChecked = a => EditorActions.AllParagraphs(S(a), p => p.Format.List?.Kind == ListKind.Number),
+            Execute = (a, arg) =>
+            {
+                if (arg is null) { TextTools.ToggleNumbering(S(a)); return; }
+                if (arg == "none") { TextTools.SetList(S(a), null); return; }
+                if (arg == "start")
+                {
+                    if (a.Host.Prompt("מספור", "להתחיל מהמספר:", "1") is { } t)
+                        if (int.TryParse(t, out var n) && n is >= 0 and <= 9999) TextTools.SetListStart(S(a), n);
+                        else a.Host.ShowMessage("מספור", "יש לכתוב מספר שלם בין 0 ל-9999.", isError: true);
+                    return;
+                }
+                var c = TextTools.NumberChoices.First(x => x.Arg == arg);
+                TextTools.SetList(S(a), new ListFormat(ListKind.Number) { Style = c.Style, Suffix = c.Suffix });
+            } });
         Add(new() { Id = "OutdentClassic", Label = "הקטנת כניסה", Icon = "outdent", CanExecute = HasText, Execute = (a, _) => Indent(S(a), false) });
         Add(new() { Id = "IndentClassic", Label = "הגדלת כניסה", Icon = "indent", CanExecute = HasText, Execute = (a, _) => Indent(S(a), true) });
         Add(new() { Id = "TextDirectionRightToLeft", Label = "טקסט מימין לשמאל", Kind = ControlKind.ToggleButton, Icon = "rtl", CanExecute = HasText,
@@ -118,7 +169,9 @@ public static class StandardCommands
             CanExecute = Single<TextFrame>, Choices = _ => [new("1", "עמודה אחת"), new("2", "שתי עמודות"), new("3", "שלוש עמודות")],
             Execute = (a, arg) => S(a).Execute(new SetShapePropertyCommand<int>([S(a).Selection[0]], "עמודות",
                 x => ((TextFrame)x).Columns, (x, v) => ((TextFrame)x).Columns = v, _ => int.Parse(arg ?? "1"))) });
-        Planned("ParagraphMarks", "סימני עיצוב", Phase4, ControlKind.ToggleButton, "pilcrow");
+        Add(new() { Id = "ParagraphMarks", Label = "סימני עיצוב", Kind = ControlKind.ToggleButton, Icon = "pilcrow", Shortcut = "Ctrl+Shift+Y",
+            Description = "הצגת סימני פסקה (¶), מעברי שורה (↵) ורווחים (·). הסימנים לא מודפסים.",
+            IsChecked = a => S(a).View.ShowFormattingMarks, Execute = (a, _) => S(a).View.ShowFormattingMarks = !S(a).View.ShowFormattingMarks });
         foreach (var (id, label, align, key, icon) in new[]
                  {
                      ("AlignRight", "יישור לימין", PhysicalAlignment.Right, "Ctrl+R", "alignright"),
@@ -133,8 +186,12 @@ public static class StandardCommands
         Add(new() { Id = "LineSpacingGalleryPowerPoint", Label = "מרווח שורות", Kind = ControlKind.Gallery, Icon = "linespacing", CanExecute = HasText,
             Choices = _ => Catalogs.LineSpacings.Select(v => new UiChoice(Catalogs.Format(v), Catalogs.Format(v))).ToList(),
             Execute = (a, arg) => { if (Catalogs.TryParseNumber(arg, out var v)) SetLineSpacing(S(a), v); } });
-        Planned("ParagraphSpacing", "מרווח פסקאות", Phase4, ControlKind.Gallery);
-        Planned("ParagraphDialog", "פסקה (תיבת דו-שיח)", Phase4);
+        Add(new() { Id = "ParagraphSpacing", Label = "מרווח פסקאות", Kind = ControlKind.Menu, Icon = "linespacing", CanExecute = HasTextOrEditing,
+            Choices = _ => [.. TextTools.ParagraphSpacingChoices.Select(c => new UiChoice(c.Arg, c.Label)), new UiChoice("more", "אפשרויות מרווח נוספות...")],
+            Execute = (a, arg) => { if (arg == "more") ParagraphDialog(a); else TextTools.SetParagraphSpacing(S(a), arg ?? "none"); } });
+        Add(new() { Id = "ParagraphDialog", Label = "פסקה (תיבת דו-שיח)", Icon = "align", CanExecute = HasTextOrEditing,
+            Description = "יישור, כיוון, כניסות, רווחים לפני ואחרי ומרווח שורות.",
+            Execute = (a, _) => ParagraphDialog(a) });
         Add(new() { Id = "ParagraphStylesGallery", Label = "סגנונות", Kind = ControlKind.Gallery, Icon = "styles", CanExecute = a => EditorActions.HasText(S(a)),
             Description = "החלת סגנון על הפסקאות הנבחרות (או על כל הטקסט בתיבות הנבחרות).",
             Choices = a => StyleActions.Available(S(a).Document).Select(st => new UiChoice(st.Name, st.Name)).ToList(),
@@ -329,7 +386,14 @@ public static class StandardCommands
             Planned(id, label, Phase6);
         Planned("Spelling", "בדיקת איות", Phase6, icon: "spelling");
         Planned("Thesaurus", "אוצר מילים", Phase6);
-        Planned("SetLanguage", "שפה", Phase4);
+        Add(new() { Id = "SetLanguage", Label = "שפה", Icon = "spelling", CanExecute = HasTextOrEditing,
+            Description = "השפה של הטקסט הנבחר. היא קובעת את כללי העיצוב של הכתב (HarfBuzz). בדיקת איות עדיין לא קיימת.",
+            Execute = (a, _) =>
+            {
+                var current = EditorActions.SelectedRunFormatsOf(S(a)).Select(f => f.Language ?? "").Distinct().ToList();
+                var fields = new[] { FormField.Choice("lang", "שפה", current.Count == 1 ? current[0] : "", TextTools.Languages.Select(l => new UiChoice(l.Tag, l.Label)).ToList()) };
+                if (a.Host.ShowForm("שפה", fields) is { } r && r.Get("lang").Length > 0) TextTools.SetLanguage(S(a), r.Get("lang"));
+            } });
 
         // ---------------------------------------------------------------- View
         Add(new() { Id = "ViewNormalView", Label = "רגילה", Kind = ControlKind.ToggleButton, Icon = "normalview", IsChecked = _ => true, Execute = (_, _) => { } });

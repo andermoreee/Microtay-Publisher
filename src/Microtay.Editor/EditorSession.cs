@@ -29,6 +29,8 @@ public sealed class ViewOptions
     public bool TwoPageSpread { get; set; }
     public bool SnapToGuides { get; set; } = true;
     public bool SnapToObjects { get; set; } = true;
+    /// <summary>Formatting marks: ¶ at paragraph ends, ↵ at line breaks, · for spaces (screen only).</summary>
+    public bool ShowFormattingMarks { get; set; }
     /// <summary>1.0 = 100 %.</summary>
     public double Zoom { get; set; } = 1.0;
     public ZoomMode ZoomMode { get; set; } = ZoomMode.WholePage;
@@ -142,6 +144,9 @@ public sealed class EditorSession
     /// <summary>In-place text editing state; null when not editing text.</summary>
     public TextEditState? TextEdit { get; private set; }
     internal void SetTextEdit(TextEditState? state) { TextEdit = state; OnChanged(); }
+    /// <summary>Format Painter: formats picked up, waiting to be applied to the next text or object selected.</summary>
+    public PainterFormat? FormatPainter { get; set; }
+
     /// <summary>Selected range of table cells (for merging, alignment, fill); null when none.</summary>
     public TableCellSelection? TableSelection { get => tableSelection; set { if (tableSelection == value) return; tableSelection = value; OnChanged(); } }
     TableCellSelection? tableSelection;

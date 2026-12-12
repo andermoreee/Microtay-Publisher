@@ -22,6 +22,10 @@ public interface IEditorHost
     /// <summary>Plain text on the system clipboard; null if there is none.</summary>
     string? GetClipboardText();
     void SetClipboardText(string text);
+    /// <summary>Shows a dialog built from fields; null if cancelled. Buttons default to a single OK.</summary>
+    FormResult? ShowForm(string title, IReadOnlyList<FormField> fields, IReadOnlyList<FormButton>? buttons = null);
+    /// <summary>Reads a text file chosen by the user (Insert → Text from file); null if cancelled.</summary>
+    string? ReadTextFile(string path);
 }
 
 /// <summary>

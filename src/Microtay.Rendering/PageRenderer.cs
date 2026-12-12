@@ -268,6 +268,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         {
             paint.Color = Color(run.Format.Color);
             using var font = new SKFont(run.Typeface, run.Size) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
+            if (run.Format.ScalingPercent is > 0 and not 100) font.ScaleX = (float)(run.Format.ScalingPercent / 100);
             using var blob = Blob(run, font);
             if (blob is not null) c.DrawText(blob, run.Origin.X, run.Origin.Y, paint);
             if (run.Format.Underline != UnderlineStyle.None)

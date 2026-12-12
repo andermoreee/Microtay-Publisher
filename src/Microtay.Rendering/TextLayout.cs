@@ -98,6 +98,10 @@ public static class TextLayoutEngine
         public float Ascent, Descent, Gap;
         public float BaselineShift;
         public string? Language;
+        /// <summary>Extra space after each character (character spacing), in points at the laid-out scale.</summary>
+        public float Tracking;
+        /// <summary>Horizontal scaling of the glyphs (1 = 100 %).</summary>
+        public float ScaleX = 1;
     }
 
     sealed class Prepared
@@ -137,6 +141,8 @@ public static class TextLayoutEngine
         int box = 0;
         float y = boxes[0].Rect.Top;
         (float Top, float Height)? pendingBand = null; // a wrapped band with free parts not yet filled
+        int listCounter = 0;
+        NumberStyle? listStyle = null;
         var bandUsed = new List<SKRect>();
         bool boxEmpty = true;
         var boxRuns = boxes.Select(_ => new List<LaidOutRun>()).ToList();
@@ -147,6 +153,20 @@ public static class TextLayoutEngine
         {
             var para = story.Paragraphs[paraIndex];
             var p = Prepare(doc, para, fonts, scale, boxes[box].Area.PageNumber, boxes[box].Area.PageCount);
+            // Bullets and numbering: consecutive numbered paragraphs of one style count on.
+            string? marker = null;
+            if (para.Format.List is { } list)
+            {
+                if (list.Kind == ListKind.Number)
+                {
+                    listCounter = listStyle == list.Style && listCounter > 0 ? listCounter + 1 : list.Start;
+                    listStyle = list.Style;
+                }
+                else { listCounter = 0; listStyle = null; }
+                marker = list.Marker(listCounter);
+            }
+            else { listCounter = 0; listStyle = null; }
+            float listIndent = para.Format.List is { } lf ? (float)lf.Indent.ToPoints() : 0;
             float spaceBefore = (float)p.Format.SpaceBefore.ToPoints() * scale;
             if (!boxEmpty) y += spaceBefore;
             int pos = 0;
@@ -154,8 +174,9 @@ public static class TextLayoutEngine
             do
             {
                 var column = boxes[box].Rect;
-                float startIndent = (float)p.Format.StartIndent.ToPoints(), endIndent = (float)p.Format.EndIndent.ToPoints();
-                float fli = firstLine ? (float)p.Format.FirstLineIndent.ToPoints() : 0;
+                float markerIndent = (float)p.Format.StartIndent.ToPoints();
+                float startIndent = markerIndent + listIndent, endIndent = (float)p.Format.EndIndent.ToPoints();
+                float fli = firstLine && marker is null ? (float)p.Format.FirstLineIndent.ToPoints() : 0;
 
                 // Wrapping: the band of this line minus the objects in it. The line height is estimated from a
                 // break at the full column width, then the line is broken again for the space it gets.
@@ -178,6 +199,7 @@ public static class TextLayoutEngine
                 float baseline = y + height - desc; // extra line spacing goes above the text
                 bool lastLineOfParagraph = end >= p.Text.Length || p.Text[end - 1] == '\u2028';
                 var line = PlaceLine(p, pos, end, rect, startIndent, endIndent, fli, baseline, lastLineOfParagraph, fonts, boxRuns[box]);
+                if (firstLine && marker is not null) boxRuns[box].Add(MarkerRun(doc, para, p, marker, rect, markerIndent, baseline, scale, fonts));
                 boxLines[box].Add(new TextLine
                 {
                     FrameId = boxes[box].Area.FrameId, Paragraph = paraIndex, Start = pos, End = end, Top = y, Bottom = y + height, Baseline = baseline,
@@ -294,6 +316,24 @@ public static class TextLayoutEngine
         }
     }
 
+    /// <summary>The bullet or number of a list paragraph, at its start indent, in the format of its first character.</summary>
+    static LaidOutRun MarkerRun(Publication doc, Paragraph para, Prepared p, string marker, SKRect rect, float indent, float baseline, float scale, FontCache fonts)
+    {
+        var f = para.Runs.FirstOrDefault(r => r.Text.Length > 0)?.Format ?? para.Runs.FirstOrDefault()?.Format ?? EditorActions.DefaultCharacterFormat(doc);
+        bool complex = p.Rtl || marker.Any(c => IsComplexScript(c));
+        var tf = complex ? fonts.Resolve(f.ComplexScriptFont, f.ComplexScriptBold, f.ComplexScriptItalic, true) : fonts.Resolve(f.LatinFont, f.Bold, f.Italic, false);
+        tf = fonts.ForCharacter(tf, char.ConvertToUtf32(marker, 0));
+        float size = (float)(complex ? f.ComplexScriptSizePoints : f.SizePoints) * scale;
+        // A right-to-left marker is shaped right to left: "1." shows as ".1", as in Hebrew Word.
+        var sh = fonts.Shaper(tf).Shape(marker, size, p.Rtl, f.Language);
+        float x = p.Rtl ? rect.Right - indent - sh.Advance : rect.Left + indent;
+        return new LaidOutRun
+        {
+            Typeface = tf, Size = size, Shaped = sh, Positions = sh.Positions, Format = f with { Underline = UnderlineStyle.None },
+            Origin = new SKPoint(x, baseline), Width = sh.Advance,
+        };
+    }
+
     // ---------------------------------------------------------------- preparation
 
     static bool IsComplexScript(int cp) => cp is >= 0x0590 and <= 0x08FF or >= 0xFB1D and <= 0xFDFF or >= 0xFE70 and <= 0xFEFF;
@@ -304,10 +344,33 @@ public static class TextLayoutEngine
         : (count > 0 ? count.ToString(CultureInfo.InvariantCulture) : "#");
 
     /// <summary>Shapes a piece of text; a field (always a piece of its own) is shaped as the number it shows.</summary>
-    static ShapedText ShapePiece(FontCache fonts, Segment seg, Prepared? p, string text, bool rtl, int page, int count) =>
-        text.Length == 1 && StoryText.IsField(text[0])
+    static ShapedText ShapePiece(FontCache fonts, Segment seg, Prepared? p, string text, bool rtl, int page, int count)
+    {
+        var shaped = text.Length == 1 && StoryText.IsField(text[0])
             ? fonts.Shaper(seg.Typeface).Shape(FieldText(text[0], page, count), seg.Size, false, seg.Language)
             : fonts.Shaper(seg.Typeface).Shape(text, seg.Size, rtl, seg.Language);
+        return seg.Tracking == 0 && seg.ScaleX == 1 ? shaped : Spaced(shaped, seg.Tracking, seg.ScaleX);
+    }
+
+    /// <summary>
+    /// Character spacing and horizontal scaling applied to shaped text: every advance and position is scaled,
+    /// and each cluster gets the extra space after it. Line breaking, caret boxes and drawing all use the result.
+    /// </summary>
+    static ShapedText Spaced(ShapedText sh, float tracking, float scaleX)
+    {
+        var pen = new float[sh.PenAdvances.Length];
+        var pos = new SKPoint[sh.Positions.Length];
+        float add = 0, total = 0;
+        for (int g = 0; g < sh.Glyphs.Length; g++)
+        {
+            pos[g] = new SKPoint(sh.Positions[g].X * scaleX + add, sh.Positions[g].Y);
+            pen[g] = sh.PenAdvances[g] * scaleX;
+            bool clusterEnd = g + 1 == sh.Glyphs.Length || sh.CharIndex[g + 1] != sh.CharIndex[g];
+            if (clusterEnd) { pen[g] += tracking; add += tracking; }
+            total += pen[g];
+        }
+        return new ShapedText { Text = sh.Text, Glyphs = sh.Glyphs, Positions = pos, Clusters = sh.Clusters, CharIndex = sh.CharIndex, PenAdvances = pen, Advance = total };
+    }
 
     static Prepared Prepare(Publication doc, Paragraph para, FontCache fonts, float scale = 1, int page = 0, int count = 0)
     {
@@ -368,6 +431,8 @@ public static class TextLayoutEngine
                     Ascent = -m.Ascent, Descent = m.Descent, Gap = m.Leading,
                     BaselineShift = (f.Superscript > 0 ? -(float)(f.ComplexScriptSizePoints * f.Superscript) : f.Superscript < 0 ? (float)(f.SizePoints * -f.Superscript) : 0) * scale,
                     Language = f.Language,
+                    Tracking = (float)f.TrackingPoints * scale,
+                    ScaleX = f.ScalingPercent is > 0 and not 100 ? (float)(f.ScalingPercent / 100) : 1,
                 });
             }
             segOf[i] = segments.Count - 1;

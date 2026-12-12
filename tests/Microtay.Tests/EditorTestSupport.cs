@@ -24,6 +24,26 @@ sealed class FakeHost : IEditorHost
     public string? Clipboard { get; set; }
     public string? GetClipboardText() => Clipboard;
     public void SetClipboardText(string text) => Clipboard = text;
+
+    /// <summary>Scripted dialogs: each entry gets the fields shown and returns the result (null = cancel).</summary>
+    public Queue<Func<IReadOnlyList<FormField>, FormResult?>> Forms { get; } = new();
+    public List<(string Title, IReadOnlyList<FormField> Fields)> FormsShown { get; } = new();
+    public FormResult? ShowForm(string title, IReadOnlyList<FormField> fields, IReadOnlyList<FormButton>? buttons = null)
+    {
+        FormsShown.Add((title, fields));
+        return Forms.Dequeue()(fields);
+    }
+
+    /// <summary>A form answer: the fields' own values with some changed, and the button pressed.</summary>
+    public void Answer(string button = "ok", params (string Key, string Value)[] changes) => Forms.Enqueue(fields =>
+    {
+        var values = fields.Where(f => f.Key.Length > 0).ToDictionary(f => f.Key, f => f.Value);
+        foreach (var (k, v) in changes) values[k] = v;
+        return new FormResult(button, values);
+    });
+
+    public Dictionary<string, string> Files { get; } = new();
+    public string? ReadTextFile(string path) => Files.TryGetValue(path, out var t) ? t : null;
 }
 
 static class Ed

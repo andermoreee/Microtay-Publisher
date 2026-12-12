@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**109 of 159 commands implemented.**
+**120 of 160 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -28,7 +28,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `PasteMenu` | הדבקה | implemented | Ctrl+V |
 | `Cut` | גזירה | implemented | Ctrl+X |
 | `Copy` | העתקה | implemented | Ctrl+C |
-| `FormatPainter` | מברשת עיצוב | planned (שלב 4 (מנוע המסמך)) |  |
+| `FormatPainter` | מברשת עיצוב | implemented | Ctrl+Shift+C |
 | `Font` | גופן | implemented |  |
 | `FontSize` | גודל גופן | implemented |  |
 | `FontSizeIncrease` | הגדלת גופן | implemented | Ctrl+Shift+> |
@@ -39,26 +39,26 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `Underline` | קו תחתון | implemented | Ctrl+U |
 | `Subscript` | כתב תחתי | implemented | Ctrl+= |
 | `Superscript` | כתב עילי | implemented | Ctrl+Shift+= |
-| `ChangeCaseGalleryPublisher` | שינוי רישיות | planned (שלב 4 (מנוע המסמך)) |  |
-| `CharacterSpacingGallery` | מרווח תווים | planned (שלב 4 (מנוע המסמך)) |  |
+| `ChangeCaseGalleryPublisher` | שינוי רישיות | implemented |  |
+| `CharacterSpacingGallery` | מרווח תווים | implemented |  |
 | `FontColorPicker` | צבע גופן | implemented |  |
-| `FontDialog` | גופן (תיבת דו-שיח) | planned (שלב 4 (מנוע המסמך)) |  |
-| `BulletsGallery` | תבליטים | planned (שלב 4 (מנוע המסמך)) |  |
-| `NumberingGallery` | מספור | planned (שלב 4 (מנוע המסמך)) |  |
+| `FontDialog` | גופן (תיבת דו-שיח) | implemented | Ctrl+Shift+F |
+| `BulletsGallery` | תבליטים | implemented |  |
+| `NumberingGallery` | מספור | implemented |  |
 | `OutdentClassic` | הקטנת כניסה | implemented |  |
 | `IndentClassic` | הגדלת כניסה | implemented |  |
 | `TextDirectionRightToLeft` | טקסט מימין לשמאל | implemented |  |
 | `TextDirectionLeftToRight` | טקסט משמאל לימין | implemented |  |
 | `TableColumnsGallery` | עמודות | implemented |  |
-| `ParagraphMarks` | סימני עיצוב | planned (שלב 4 (מנוע המסמך)) |  |
+| `ParagraphMarks` | סימני עיצוב | implemented | Ctrl+Shift+Y |
 | `AlignRight` | יישור לימין | implemented | Ctrl+R |
 | `AlignCenter` | מרכוז | implemented | Ctrl+E |
 | `AlignLeft` | יישור לשמאל | implemented | Ctrl+L |
 | `AlignJustify` | יישור לשני הצדדים | implemented | Ctrl+J |
 | `DistributeAllLinesParagraph` | פיזור | implemented | Ctrl+Shift+J |
 | `LineSpacingGalleryPowerPoint` | מרווח שורות | implemented |  |
-| `ParagraphSpacing` | מרווח פסקאות | planned (שלב 4 (מנוע המסמך)) |  |
-| `ParagraphDialog` | פסקה (תיבת דו-שיח) | planned (שלב 4 (מנוע המסמך)) |  |
+| `ParagraphSpacing` | מרווח פסקאות | implemented |  |
+| `ParagraphDialog` | פסקה (תיבת דו-שיח) | implemented |  |
 | `ParagraphStylesGallery` | סגנונות | implemented |  |
 | `MtpNewStyle` | סגנון חדש | implemented |  |
 | `MtpUpdateStyle` | עדכון סגנון לפי הבחירה | implemented |  |
@@ -141,7 +141,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 |---|---|---|---|
 | `Spelling` | בדיקת איות | planned (שלב 6 (שילוב ב-Windows)) |  |
 | `Thesaurus` | אוצר מילים | planned (שלב 6 (שילוב ב-Windows)) |  |
-| `SetLanguage` | שפה | planned (שלב 4 (מנוע המסמך)) |  |
+| `SetLanguage` | שפה | implemented |  |
 
 ## תצוגה
 
@@ -275,5 +275,6 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 |---|---|---|---|
 | `MtpDelete` | מחיקה | implemented | Delete |
 | `MtpDuplicate` | שכפול | implemented | Ctrl+D |
+| `MtpPasteFormat` | הדבקת עיצוב | implemented | Ctrl+Shift+V |
 | `TextBoxInsertVertical` | תיבת טקסט אנכית | planned (שלב 4 (מנוע המסמך)) |  |
 

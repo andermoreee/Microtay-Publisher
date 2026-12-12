@@ -177,6 +177,8 @@ public sealed class CanvasInteraction(EditorSession session)
 
     public void PointerUp(Emu x, Emu y, PointerModifiers mods)
     {
+        // Format Painter: the click or text selection that ends here receives the picked-up formats.
+        bool paint = session.FormatPainter is not null && mode is Mode.SelectingText or Mode.Pressed;
         switch (mode)
         {
             case Mode.Pressed:
@@ -198,6 +200,7 @@ public sealed class CanvasInteraction(EditorSession session)
                 break;
         }
         session.History.SealLast();
+        if (paint) TextTools.ApplyPaintedFormat(session);
         mode = Mode.Idle;
         RubberBand = null;
         SnapLines = [];

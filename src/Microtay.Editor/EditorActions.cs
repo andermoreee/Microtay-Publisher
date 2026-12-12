@@ -252,6 +252,7 @@ public static class EditorActions
     public static bool HasText(EditorSession s) => SelectedParagraphs(s).Any();
     internal static IEnumerable<Paragraph> SelectedParagraphsOf(EditorSession s) => SelectedParagraphs(s);
     internal static CharacterFormat? FirstSelectedFormat(EditorSession s) => SelectedRunFormats(s).FirstOrDefault();
+    internal static IEnumerable<CharacterFormat> SelectedRunFormatsOf(EditorSession s) => SelectedRunFormats(s);
 
     /// <summary>True if every run of the selected frames satisfies the predicate (for toggle-button state).</summary>
     public static bool AllRuns(EditorSession s, Func<CharacterFormat, bool> predicate)

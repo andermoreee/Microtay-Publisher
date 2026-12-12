@@ -70,6 +70,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
         foreach (var tf in visible.OfType<TextFrame>())
             if (pages.LayoutFor(tf) is { Overflows: true }) OverflowMarker(c, t, active, tf);
 
+        if (session.View.ShowFormattingMarks) DrawFormattingMarks(c, t, active, pxPerPt, visible);
         DrawTextEditing(c, t, active, pxPerPt);
         DrawSelection(c, interaction, t, active);
         if (interaction.RubberBand is { } band)
@@ -150,6 +151,59 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
                 float x = PageRenderer.Pt(caret.X);
                 c.DrawRect(SKRect.Create(x - w / 2, PageRenderer.Pt(caret.Top), w, PageRenderer.Pt(caret.Bottom - caret.Top)), p);
             });
+        }
+    }
+
+    static readonly SKColor MarkColor = new(0x2E, 0x6C, 0xC0);
+
+    /// <summary>Formatting marks of every story shown on the active page: ¶ at paragraph ends, ↵ at line breaks, · on spaces.</summary>
+    void DrawFormattingMarks(SKCanvas c, ViewTransform t, PagePlacement pl, float pxPerPt, IEnumerable<Shape> visible)
+    {
+        var (ox, oy) = t.ToScreen(pl.X, pl.Y);
+        var stories = visible.SelectMany(ShapeOps.SelfAndDescendants).SelectMany(x => x switch
+        {
+            TextFrame f => [f.StoryId],
+            AutoShape { StoryId: { } id } => [id],
+            TableShape tb => tb.Cells.SelectMany(r => r).Where(cell => !cell.Covered).Select(cell => cell.StoryId),
+            _ => Enumerable.Empty<ObjectId>(),
+        }).Distinct().ToList();
+        using var paint = new SKPaint { Color = MarkColor, IsAntialias = true };
+        using var font = new SKFont(SKTypeface.Default, 9);
+        foreach (var id in stories)
+        {
+            if (!session.Document.Stories.TryGetValue(id, out var story)) continue;
+            foreach (var (host, text) in pages.StoryLayout(id))
+            {
+                int save = c.Save();
+                c.Translate((float)ox, (float)oy);
+                c.Scale(pxPerPt);
+                var b = PageRenderer.Pt(host.Bounds);
+                if (host.Rotation != 0) c.RotateDegrees((float)host.Rotation, b.MidX, b.MidY);
+                foreach (var line in text.TextLines)
+                {
+                    if (line.Paragraph >= story.Paragraphs.Count) continue;
+                    var ptext = story.Paragraphs[line.Paragraph].PlainText;
+                    font.Size = Math.Max(4, (line.Bottom - line.Top) * 0.6f); // marks follow the text size, as in Word
+                    float mid = (line.Top + line.Baseline) / 2 + font.Size * 0.3f;
+                    for (int i = line.Start; i < line.End && i < ptext.Length; i++)
+                    {
+                        var box = line.Boxes[i - line.Start];
+                        if (ptext[i] == ' ' && box.X1 > box.X0) c.DrawText("·", (box.X0 + box.X1) / 2, mid, SKTextAlign.Center, font, paint);
+                        if (ptext[i] == '\u2028') DrawMark("↵", box.X0, line.Rtl);
+                    }
+                    if (line.LastOfParagraph)
+                    {
+                        float x = line.End > line.Start ? (line.Rtl ? line.Boxes.Min(bx => bx.X0) : line.Boxes.Max(bx => bx.X1)) : line.EmptyCaretX;
+                        DrawMark("¶", x, line.Rtl);
+                    }
+                    void DrawMark(string mark, float x, bool rtl)
+                    {
+                        float w = font.MeasureText(mark);
+                        c.DrawText(mark, rtl ? x - w - 1 : x + 1, line.Baseline, SKTextAlign.Left, font, paint);
+                    }
+                }
+                c.RestoreToCount(save);
+            }
         }
     }
 

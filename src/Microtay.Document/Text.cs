@@ -47,6 +47,76 @@ public sealed record ParagraphFormat
     public Emu? ExactLineSpacing { get; init; }
     public bool AlignToBaselineGrid { get; init; }
     public string? StyleName { get; init; }
+    /// <summary>Bullet or numbering; null for a plain paragraph.</summary>
+    public ListFormat? List { get; init; }
+}
+
+public enum ListKind { Bullet, Number }
+/// <summary>Number styles. Hebrew uses letters with their numeric values (א=1 ... י=10, יא=11, טו=15, ק=100), as Office does.</summary>
+public enum NumberStyle { Decimal, Hebrew, LowerLatin, UpperLatin, LowerRoman, UpperRoman }
+
+/// <summary>
+/// A bulleted or numbered paragraph. The marker sits at the paragraph's start indent; the text is indented by
+/// <see cref="Indent"/> more (a hanging indent). Consecutive numbered paragraphs of the same style count on;
+/// any other paragraph restarts the count at <see cref="Start"/>.
+/// </summary>
+public sealed record ListFormat(ListKind Kind)
+{
+    public string Bullet { get; init; } = "•";
+    public NumberStyle Style { get; init; }
+    public int Start { get; init; } = 1;
+    /// <summary>Text after the number, e.g. "." or ")".</summary>
+    public string Suffix { get; init; } = ".";
+    public Emu Indent { get; init; } = Emu.FromInches(0.25);
+
+    public string Marker(int n) => Kind == ListKind.Bullet ? Bullet : ListNumbers.Format(n, Style) + Suffix;
+}
+
+public static class ListNumbers
+{
+    public static string Format(int n, NumberStyle style) => style switch
+    {
+        NumberStyle.Hebrew => Hebrew(n),
+        NumberStyle.LowerLatin => Latin(n).ToLowerInvariant(),
+        NumberStyle.UpperLatin => Latin(n),
+        NumberStyle.LowerRoman => Roman(n).ToLowerInvariant(),
+        NumberStyle.UpperRoman => Roman(n),
+        _ => n.ToString(System.Globalization.CultureInfo.InvariantCulture),
+    };
+
+    static string Latin(int n)
+    {
+        if (n < 1) return n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var sb = new System.Text.StringBuilder();
+        for (; n > 0; n = (n - 1) / 26) sb.Insert(0, (char)('A' + (n - 1) % 26));
+        return sb.ToString();
+    }
+
+    static string Roman(int n)
+    {
+        if (n is < 1 or > 3999) return n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        (int V, string S)[] t = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"), (100, "C"), (90, "XC"), (50, "L"), (40, "XL"), (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")];
+        var sb = new System.Text.StringBuilder();
+        foreach (var (v, sym) in t) for (; n >= v; n -= v) sb.Append(sym);
+        return sb.ToString();
+    }
+
+    /// <summary>Hebrew numerals: thousands are not written; 15 and 16 are טו and טז.</summary>
+    static string Hebrew(int n)
+    {
+        if (n < 1) return n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        n %= 1000;
+        if (n == 0) n = 1000;
+        var sb = new System.Text.StringBuilder();
+        for (; n >= 400; n -= 400) sb.Append('ת');
+        (int V, char C)[] hundreds = [(300, 'ש'), (200, 'ר'), (100, 'ק')];
+        foreach (var (v, c) in hundreds) if (n >= v) { sb.Append(c); n -= v; }
+        if (n == 15) return sb.Append("טו").ToString();
+        if (n == 16) return sb.Append("טז").ToString();
+        if (n >= 10) { sb.Append("יכלמנסעפצ"[n / 10 - 1]); n %= 10; }
+        if (n > 0) sb.Append("אבגדהוזחט"[n - 1]);
+        return sb.ToString();
+    }
 }
 
 public sealed class TextRun
