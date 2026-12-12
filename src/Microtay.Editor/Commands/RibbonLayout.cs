@@ -106,6 +106,22 @@ public static class RibbonLayout
             G("GroupPictureCrop", "חיתוך", L("PictureCrop")),
             Size,
         ], "כלי תמונה", s => s.SelectedShapes.Count > 0 && s.SelectedShapes.All(x => x is PictureFrame)),
+        new("TabTableToolsDesign", "עיצוב", "ע",
+        [
+            G("GroupTableFormatsPublisher", "עיצוב תאים", L("TableFillColorPicker"), M("OutlineColorPicker"), M("OutlineWeightGallery")),
+            Arrange, Size,
+        ], "כלי טבלה", s => s.SelectedShapes is [TableShape]),
+        new("TabTableToolsLayout", "פריסה", "פ",
+        [
+            G("GroupTable", "טבלה", L("TableDelete")),
+            G("GroupTableRowsAndColumns", "שורות ועמודות", L("TableRowsInsertAboveWord"), L("TableRowsInsertBelowWord"),
+                L("TableColumnsInsertLeft"), L("TableColumnsInsertRight"), M("TableRowsDelete"), M("TableColumnsDelete")),
+            G("GroupTableMerge", "מיזוג", L("MergeCells"), L("SplitCells")),
+            G("GroupTableAlignment", "יישור",
+                Sm("TableCellAlignTopRight"), Sm("TableCellAlignTopCenter"), Sm("TableCellAlignTopLeft"),
+                Sm("TableCellAlignMiddleRight"), Sm("TableCellAlignMiddleCenter"), Sm("TableCellAlignMiddleLeft"),
+                Sm("TableCellAlignBottomRight"), Sm("TableCellAlignBottomCenter"), Sm("TableCellAlignBottomLeft")),
+        ], "כלי טבלה", s => s.SelectedShapes is [TableShape]),
     ];
 
     /// <summary>Commands on the File tab (backstage) and the quick access toolbar.</summary>

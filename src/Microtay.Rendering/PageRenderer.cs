@@ -1,5 +1,6 @@
 using System.Text;
 using Microtay.Document;
+using Microtay.Editor;
 using SkiaSharp;
 
 namespace Microtay.Rendering;
@@ -152,9 +153,11 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
             }
         }
         var host = doc.Pages.SelectMany(p => p.Shapes).Concat(doc.ScratchArea).SelectMany(ShapeOps.SelfAndDescendants)
-            .FirstOrDefault(x => x is TextFrame t && t.StoryId == storyId || x is AutoShape { StoryId: { } id } && id == storyId);
+            .FirstOrDefault(x => x is TextFrame t && t.StoryId == storyId || x is AutoShape { StoryId: { } id } && id == storyId
+                || x is TableShape tb && TableActions.Find(tb, storyId) is not null);
         return host switch
         {
+            TableShape tb when TableActions.Find(tb, storyId) is var (row, col) => [(tb, TextFor(storyId, [CellArea(tb, row, col)])[storyId])],
             TextFrame t when LayoutFor(t) is { } text => [(t, text)],
             AutoShape a => [(a, TextFor(storyId, [AreaOf(a)])[a.Id])],
             _ => [],
@@ -263,29 +266,24 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         c.DrawCircle(icon.Left + icon.Width * 0.75f, icon.Top + icon.Height * 0.25f, icon.Height * 0.1f, paint);
     }
 
+    /// <summary>Text area of a table cell: the cell (grid scaled to the table's bounds) inside 0.04 inch, as in Publisher.</summary>
+    static TextArea CellArea(TableShape t, int row, int col) =>
+        new(t.Cells[row][col].StoryId, Inset(Pt(TableActions.CellRect(t, row, col)), 2.88f), 1, 0, t.Cells[row][col].VerticalAlignment);
+
     void DrawTable(SKCanvas c, TableShape t, SKRect r, bool screen)
     {
         if (t.ColumnWidths.Count == 0 || t.RowHeights.Count == 0) return;
-        float[] xs = new float[t.ColumnWidths.Count + 1], ys = new float[t.RowHeights.Count + 1];
-        for (int i = 0; i < t.ColumnWidths.Count; i++) xs[i + 1] = xs[i] + Pt(t.ColumnWidths[i]);
-        for (int i = 0; i < t.RowHeights.Count; i++) ys[i + 1] = ys[i] + Pt(t.RowHeights[i]);
-        SKRect Cell(int row, int col, int rs, int cs)
-        {
-            float x0 = xs[col], x1 = xs[Math.Min(col + cs, xs.Length - 1)];
-            if (t.RightToLeft) (x0, x1) = (xs[^1] - x1, xs[^1] - x0); // column 0 at the right
-            return new SKRect(r.Left + x0, r.Top + ys[row], r.Left + x1, r.Top + ys[Math.Min(row + rs, ys.Length - 1)]);
-        }
         using var grid = new SKPaint { Color = new SKColor(0, 0, 0), Style = SKPaintStyle.Stroke, StrokeWidth = 0.5f, IsAntialias = true };
         for (int row = 0; row < t.Cells.Count && row < t.RowHeights.Count; row++)
             for (int col = 0; col < t.Cells[row].Count && col < t.ColumnWidths.Count; col++)
             {
                 var cell = t.Cells[row][col];
                 if (cell.Covered) continue;
-                var cr = Cell(row, col, cell.RowSpan, cell.ColumnSpan);
+                var cr = Pt(TableActions.CellRect(t, row, col));
                 using (var path = ShapeGeometry.Rect(cr)) FillPath(c, path, cell.Fill);
                 c.DrawRect(cr, grid);
-                var area = new TextArea(cell.StoryId, Inset(cr, 2), 1, 0, VerticalTextAlignment.Top);
-                DrawText(c, TextFor(cell.StoryId, [area])[cell.StoryId], t, screen);
+                if (doc.Stories.ContainsKey(cell.StoryId))
+                    DrawText(c, TextFor(cell.StoryId, [CellArea(t, row, col)])[cell.StoryId], t, screen);
             }
     }
 

@@ -15,6 +15,16 @@ public static class StandardCommands
     const string Phase6 = "שלב 6 (שילוב ב-Windows)";
 
     static EditorSession S(EditorApp a) => a.Session;
+    static readonly (int R, int C)[] TableSizes = [(2, 2), (3, 3), (4, 4), (3, 5), (5, 3), (6, 4), (8, 5), (10, 6)];
+
+    /// <summary>"3x4" (also with × or *) → 3 rows, 4 columns.</summary>
+    public static (int Rows, int Cols)? ParseTableSize(string text)
+    {
+        var parts = text.Split(['x', 'X', '×', '*'], StringSplitOptions.TrimEntries);
+        return parts.Length == 2 && int.TryParse(parts[0], out var r) && int.TryParse(parts[1], out var c) && r is >= 1 and <= 100 && c is >= 1 and <= 50
+            ? (r, c) : null;
+    }
+
     static bool HasSelection(EditorApp a) => a.Session.HasSelection;
     static bool CanCopy(EditorApp a) => a.Session.TextEdit is { } e ? e.HasRange : a.Session.HasSelection;
     static bool HasText(EditorApp a) => EditorActions.HasText(a.Session);
@@ -153,8 +163,43 @@ public static class StandardCommands
             Choices = _ => Catalogs.ShapePresets.Select(p => new UiChoice(p.Preset, p.Label, "shape-" + p.Preset)).ToList(),
             IsChecked = a => S(a).Tool == EditorTool.Shape,
             Execute = (a, arg) => { S(a).ShapePreset = arg ?? "rect"; S(a).Tool = EditorTool.Shape; } });
-        Planned("TableInsertGallery", "טבלה", Phase4, ControlKind.Gallery, "table");
+        Add(new() { Id = "TableInsertGallery", Label = "טבלה", Kind = ControlKind.Gallery, Icon = "table",
+            Description = "הוספת טבלה לעמוד. בחרו גודל, או \"הוספת טבלה...\" למספר שורות ועמודות אחר.",
+            Choices = _ => [.. TableSizes.Select(z => new UiChoice($"{z.R}x{z.C}", $"{z.R} שורות × {z.C} עמודות", "table")), new UiChoice("custom", "הוספת טבלה...", "table")],
+            Execute = (a, arg) =>
+            {
+                if (arg is null or "custom")
+                {
+                    arg = a.Host.Prompt("הוספת טבלה", "מספר שורות × עמודות (לדוגמה 3x4):", "3x3");
+                    if (arg is null) return;
+                }
+                if (ParseTableSize(arg) is { } size) TableActions.Insert(S(a), size.Rows, size.Cols);
+                else a.Host.ShowMessage("הוספת טבלה", "יש לכתוב שורות ועמודות בצורה 3x4 (עד 100 שורות ו-50 עמודות).", isError: true);
+            } });
         Planned("ClipArtInsertDialog", "תמונות מקוונות", "גרסה עתידית; לא יכלול תוכן של Microsoft", icon: "online");
+
+        // ---------------------------------------------------------------- Table tools (contextual tabs)
+        static bool InTable(EditorApp a) => TableActions.Current(a.Session) is not null;
+        void TableCmd(string id, string label, string icon, Func<EditorSession, bool> run, Func<EditorSession, bool>? can = null, string? description = null) =>
+            Add(new() { Id = id, Label = label, Icon = icon, Description = description,
+                CanExecute = a => InTable(a) && (can?.Invoke(S(a)) ?? true), Execute = (a, _) => run(S(a)) });
+        TableCmd("TableRowsInsertAboveWord", "הוספה מעל", "rowabove", s => TableActions.InsertRow(s, below: false));
+        TableCmd("TableRowsInsertBelowWord", "הוספה מתחת", "rowbelow", s => TableActions.InsertRow(s, below: true));
+        TableCmd("TableColumnsInsertLeft", "הוספה משמאל", "colleft", s => TableActions.InsertColumn(s, left: true));
+        TableCmd("TableColumnsInsertRight", "הוספה מימין", "colright", s => TableActions.InsertColumn(s, left: false));
+        TableCmd("TableRowsDelete", "מחיקת שורות", "rowdelete", TableActions.DeleteRows);
+        TableCmd("TableColumnsDelete", "מחיקת עמודות", "coldelete", TableActions.DeleteColumns);
+        TableCmd("TableDelete", "מחיקת טבלה", "tabledelete", TableActions.DeleteTable);
+        TableCmd("MergeCells", "מיזוג תאים", "mergecells", TableActions.Merge, TableActions.CanMerge,
+            "מיזוג התאים הנבחרים לתא אחד. לבחירת כמה תאים: לחצו בתא אחד, ואז Shift+לחיצה בתא אחר.");
+        TableCmd("SplitCells", "פיצול תאים", "splitcells", TableActions.Split, TableActions.CanSplit);
+        foreach (var (v, vk, vl) in new[] { (VerticalTextAlignment.Top, 't', "למעלה"), (VerticalTextAlignment.Middle, 'm', "באמצע"), (VerticalTextAlignment.Bottom, 'b', "למטה") })
+            foreach (var (h, hk, hl, hid) in new[] { (EditorActions.PhysicalAlignment.Right, 'r', "מימין", "Right"), (EditorActions.PhysicalAlignment.Center, 'c', "במרכז", "Center"), (EditorActions.PhysicalAlignment.Left, 'l', "משמאל", "Left") })
+                Add(new() { Id = $"TableCellAlign{v}{hid}", Label = $"יישור {vl} {hl}", Icon = $"cell-{vk}{hk}", CanExecute = InTable,
+                    IsChecked = a => TableActions.IsAligned(S(a), v, h), Execute = (a, _) => TableActions.AlignCells(S(a), v, h) });
+        Add(new() { Id = "TableFillColorPicker", Label = "מילוי תאים", Kind = ControlKind.Gallery, Icon = "fill", CanExecute = InTable,
+            Choices = _ => Catalogs.Colors(includeNone: true),
+            Execute = (a, arg) => TableActions.FillCells(S(a), Catalogs.ParseColor(arg) is { } c ? Fill.Solid(c) : Fill.None) });
 
         // ---------------------------------------------------------------- Arrange
         Planned("TextWrappingGallery", "גלישת טקסט", Phase4, ControlKind.Gallery, "wrap");

@@ -82,7 +82,7 @@ public static class ShapeOps
             c.ColumnWidths.AddRange(t.ColumnWidths); c.RowHeights.AddRange(t.RowHeights);
             foreach (var row in t.Cells)
                 c.Cells.Add(row.Select(cell => new TableCell(CloneStory(source, doc, cell.StoryId, newStories))
-                { RowSpan = cell.RowSpan, ColumnSpan = cell.ColumnSpan, Covered = cell.Covered, Fill = cell.Fill }).ToList());
+                { RowSpan = cell.RowSpan, ColumnSpan = cell.ColumnSpan, Covered = cell.Covered, Fill = cell.Fill, VerticalAlignment = cell.VerticalAlignment }).ToList());
             return c;
         }
     }

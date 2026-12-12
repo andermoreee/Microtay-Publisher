@@ -80,6 +80,18 @@ public sealed class CanvasInteraction(EditorSession session)
         // While editing text, a press inside the edited shape places the caret or extends the selection.
         if (session.TextEdit is { } edit && session.Document.FindShape(edit.HostId)?.Shape is { } host && IsInside(host, x, y, inset: false))
         {
+            // In a table: another cell starts editing there; Shift+click selects a range of cells.
+            if (host is TableShape table && CellUnder(table, x, y) is { } rc && TableActions.Find(table, edit.StoryId) is { } cur)
+            {
+                if ((mods & PointerModifiers.Shift) != 0 && rc != cur)
+                {
+                    session.TableSelection = new TableCellSelection(table.Id, new CellRange(cur.Row, cur.Col, rc.Row, rc.Col));
+                    mode = Mode.Idle;
+                    return;
+                }
+                session.TableSelection = null;
+                if (rc != cur) TableActions.EditCell(session, table, rc.Row, rc.Col);
+            }
             PlaceCaret(host, x, y, mods, clickCount);
             return;
         }
@@ -95,6 +107,12 @@ public sealed class CanvasInteraction(EditorSession session)
 
         // Publisher: a press inside a text box (not on its border) starts typing there; a double-click on a shape with text too.
         bool modifier = (mods & (PointerModifiers.Shift | PointerModifiers.Control)) != 0;
+        if (!modifier && hit is TableShape tbl && IsInside(tbl, x, y, inset: true) && CellUnder(tbl, x, y) is { } cell)
+        {
+            TableActions.EditCell(session, tbl, cell.Row, cell.Col);
+            PlaceCaret(tbl, x, y, PointerModifiers.None, clickCount);
+            return;
+        }
         if (!modifier && TextStoryOf(hit) is not null && (hit is TextFrame && IsInside(hit, x, y, inset: true) || clickCount >= 2))
         {
             TextEditor.Begin(session, hit);
@@ -296,7 +314,7 @@ public sealed class CanvasInteraction(EditorSession session)
         if (HandleAt(x, y) == Handle.None)
         {
             if (session.TextEdit is { } e && session.Document.FindShape(e.HostId)?.Shape is { } host && IsInside(host, x, y, inset: false)) return CursorKind.Text;
-            if (HitTest(x, y) is TextFrame tf && IsInside(tf, x, y, inset: true)) return CursorKind.Text;
+            if (HitTest(x, y) is TextFrame or TableShape && IsInside(HitTest(x, y)!, x, y, inset: true)) return CursorKind.Text;
         }
         return HandleAt(x, y) switch
         {
@@ -431,6 +449,13 @@ public sealed class CanvasInteraction(EditorSession session)
             d = Math.Min(d, Math.Min(b.Width.Value, b.Height.Value) / 4);
         }
         return lx.Value >= b.X.Value + d && lx.Value <= b.Right.Value - d && ly.Value >= b.Y.Value + d && ly.Value <= b.Bottom.Value - d;
+    }
+
+    /// <summary>The visible table cell under a canvas point.</summary>
+    (int Row, int Col)? CellUnder(TableShape t, Emu x, Emu y)
+    {
+        var (lx, ly) = Unrotate(t, page.ToPageX(x), page.ToPageY(y));
+        return TableActions.CellAt(t, lx, ly);
     }
 
     /// <summary>Puts the caret at the point (Shift extends; double-click selects a word, triple-click a paragraph).</summary>

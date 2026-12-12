@@ -25,6 +25,8 @@ public static class Icons
         "ungroup", "valign", "zoom100", "zoompage", "zoomselection", "zoomwidth",
         "print", "painter", "case", "spacing", "bullets", "numbering", "pilcrow", "distribute", "styles", "textboxvertical",
         "table", "online", "wrap", "replace", "find", "guides", "spelling", "masterview", "link", "crop",
+        "rowabove", "rowbelow", "colleft", "colright", "rowdelete", "coldelete", "tabledelete", "mergecells", "splitcells",
+        "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl",
     ];
 
     public static bool Has(string? key) => key is not null && Known.Contains(key);
@@ -75,6 +77,22 @@ public static class Icons
             double b = a + Math.PI + k * 0.6;
             c.DrawLine(x2, y2, x2 + (float)(3 * Math.Cos(b)), y2 + (float)(3 * Math.Sin(b)), s);
         }
+    }
+
+    /// <summary>A small table grid for the table-tools icons.</summary>
+    static void SmallGrid(SKCanvas c, float l, float t, float w = 13, float h = 8)
+    {
+        using var p = Stroke(Ink, 1f);
+        c.DrawRect(l, t, w, h, p);
+        c.DrawLine(l, t + h / 2, l + w, t + h / 2, p);
+        c.DrawLine(l + w / 2, t, l + w / 2, t + h, p);
+    }
+
+    static void Cross(SKCanvas c, SKPaint p)
+    {
+        p.StrokeWidth = 1.6f;
+        c.DrawLine(9.5f, 9.5f, 14.5f, 14.5f, p);
+        c.DrawLine(14.5f, 9.5f, 9.5f, 14.5f, p);
     }
 
     static void Magnifier(SKCanvas c)
@@ -208,6 +226,29 @@ public static class Icons
             case "masterview": Sheet(c, 1.5f, 1.5f, 10.5f, 12.5f); Sheet(c, 5.5f, 3.5f, 14.5f, 14.5f); c.DrawRect(7, 5, 6, 2, accentFill); break;
             case "link": using (var p = Stroke(Accent, 1.6f)) { c.DrawRoundRect(1.5f, 5.5f, 8, 5, 2.5f, 2.5f, p); c.DrawRoundRect(6.5f, 5.5f, 8, 5, 2.5f, 2.5f, p); } break;
             case "crop": using (var p = Stroke(Ink, 1.6f)) { c.DrawLine(4.5f, 1.5f, 4.5f, 11.5f, p); c.DrawLine(4.5f, 11.5f, 14.5f, 11.5f, p); c.DrawLine(1.5f, 4.5f, 11.5f, 4.5f, p); c.DrawLine(11.5f, 4.5f, 11.5f, 14.5f, p); } break;
+            case "rowabove": SmallGrid(c, 1.5f, 6.5f); c.DrawRect(1.5f, 1.5f, 13, 4, accentFill); break;
+            case "rowbelow": SmallGrid(c, 1.5f, 1.5f); c.DrawRect(1.5f, 10.5f, 13, 4, accentFill); break;
+            case "colleft": SmallGrid(c, 6.5f, 1.5f, 8); c.DrawRect(1.5f, 1.5f, 4, 13, accentFill); break;
+            case "colright": SmallGrid(c, 1.5f, 1.5f, 8); c.DrawRect(10.5f, 1.5f, 4, 13, accentFill); break;
+            case "rowdelete": SmallGrid(c, 1.5f, 1.5f); Cross(c, warm); break;
+            case "coldelete": SmallGrid(c, 1.5f, 1.5f, 8); Cross(c, warm); break;
+            case "tabledelete": SmallGrid(c, 1.5f, 1.5f, 13, 13); Cross(c, warm); break;
+            case "mergecells":
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(1.5f, 3.5f, 13, 9, p);
+                Arrow(c, 2.5f, 8, 7, 8, Accent, 1.1f); Arrow(c, 13.5f, 8, 9, 8, Accent, 1.1f); break;
+            case "splitcells":
+                using (var p = Stroke(Ink, 1f)) { c.DrawRect(1.5f, 3.5f, 13, 9, p); c.DrawLine(8, 3.5f, 8, 12.5f, p); }
+                Arrow(c, 6.5f, 8, 2.5f, 8, Accent, 1.1f); Arrow(c, 9.5f, 8, 13.5f, 8, Accent, 1.1f); break;
+            case { } k when k.StartsWith("cell-") && k.Length == 7:
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(1.5f, 1.5f, 13, 13, p);
+                float top = k[5] switch { 't' => 3.5f, 'm' => 6.5f, _ => 9.5f };
+                for (int i = 0; i < 2; i++)
+                {
+                    float w = i == 0 ? 7 : 4.5f;
+                    float left = k[6] switch { 'r' => 12.5f - w, 'c' => 8 - w / 2, _ => 3.5f };
+                    c.DrawRect(left, top + i * 2.5f, w, 1.2f, accentFill);
+                }
+                break;
             default:
                 using (var p = Stroke(new SKColor(0x88, 0x88, 0x88), 1f)) c.DrawRoundRect(3, 3, 10, 10, 2, 2, p);
                 c.DrawCircle(8, 8, 1.5f, Fill(new SKColor(0x88, 0x88, 0x88)));

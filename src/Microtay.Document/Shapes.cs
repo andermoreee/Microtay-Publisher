@@ -82,6 +82,7 @@ public sealed class TableCell
     /// <summary>True for a cell covered by a merged neighbour.</summary>
     public bool Covered { get; set; }
     public Fill Fill { get; set; } = Fill.None;
+    public VerticalTextAlignment VerticalAlignment { get; set; } = VerticalTextAlignment.Top;
 }
 
 public sealed class TableShape : Shape

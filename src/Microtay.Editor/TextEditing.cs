@@ -65,9 +65,12 @@ public static class TextEditor
     };
 
     /// <summary>Starts editing the text of a shape, with the caret at <paramref name="at"/> (default: end of the story).</summary>
-    public static bool Begin(EditorSession s, Shape host, TextPosition? at = null)
+    public static bool Begin(EditorSession s, Shape host, TextPosition? at = null) =>
+        StoryOf(host) is { } storyId && Begin(s, host, storyId, at);
+
+    /// <summary>Starts editing a given story shown by a host shape (a table cell's story in a table).</summary>
+    public static bool Begin(EditorSession s, Shape host, ObjectId storyId, TextPosition? at = null)
     {
-        if (StoryOf(host) is not { } storyId) return false;
         if (!s.Document.Stories.TryGetValue(storyId, out var story)) return false;
         if (story.Paragraphs.Count == 0)
             s.Execute(new StoryEditCommand(storyId, "עריכת טקסט", st => st.Paragraphs.Add(new Paragraph { Runs = { new TextRun("", EditorActions.DefaultCharacterFormat(s.Document)) } })));
@@ -230,6 +233,7 @@ public static class TextEditor
             case TextKey.Enter:
                 return Type(s, shift ? StoryText.LineBreak.ToString() : "\n");
             case TextKey.Tab:
+                if (s.Document.FindShape(e.HostId)?.Shape is TableShape) return TableActions.NextCell(s, backwards: shift);
                 return Type(s, "\t");
             case TextKey.Backspace:
                 return Erase(s, forward: false, word: ctrl);

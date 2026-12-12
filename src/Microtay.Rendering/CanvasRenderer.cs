@@ -122,6 +122,19 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             draw();
             c.RestoreToCount(save);
         }
+        if (session.TableSelection is { } ts && session.Document.FindShape(ts.TableId)?.Shape is TableShape table)
+        {
+            // A range of cells: every cell in it highlighted, no caret.
+            using var fill = new SKPaint { Color = TextHighlight };
+            var n = ts.Range.Normalized;
+            InHost(table.Id, () =>
+            {
+                for (int r = n.Row0; r <= n.Row1 && r < table.Cells.Count; r++)
+                    for (int col = n.Col0; col <= n.Col1 && col < table.Cells[r].Count; col++)
+                        if (!table.Cells[r][col].Covered) c.DrawRect(PageRenderer.Pt(TableActions.CellRect(table, r, col)), fill);
+            });
+            return;
+        }
         if (e.HasRange)
         {
             using var fill = new SKPaint { Color = TextHighlight };

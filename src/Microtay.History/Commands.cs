@@ -377,3 +377,50 @@ public sealed class SetStyleCommand(TextStyle style, string description = "סג�
         else doc.Styles.RemoveAll(s => ReferenceEquals(s, style));
     }
 }
+
+/// <summary>
+/// A change to a table's structure: rows, columns, merges, cell properties and bounds. Undo restores a snapshot of
+/// the table (same cell objects) and puts back or removes the cell stories the change removed or added.
+/// </summary>
+public sealed class TableEditCommand(ObjectId tableId, string description, Action<TableShape, Publication> apply) : IDocumentCommand
+{
+    sealed record CellState(TableCell Cell, int RowSpan, int ColumnSpan, bool Covered, Fill Fill, VerticalTextAlignment VAlign);
+    sealed record Snapshot(EmuRect Bounds, List<Emu> Widths, List<Emu> Heights, List<List<CellState>> Cells, Dictionary<ObjectId, Story> Stories);
+
+    Snapshot? before, after;
+    public string Description => description;
+
+    TableShape Table(Publication doc) => (TableShape)doc.FindShape(tableId)!.Value.Shape;
+
+    static Snapshot Take(TableShape t, Publication doc) => new(t.Bounds, t.ColumnWidths.ToList(), t.RowHeights.ToList(),
+        t.Cells.Select(r => r.Select(c => new CellState(c, c.RowSpan, c.ColumnSpan, c.Covered, c.Fill, c.VerticalAlignment)).ToList()).ToList(),
+        t.Cells.SelectMany(r => r).Where(c => doc.Stories.ContainsKey(c.StoryId)).ToDictionary(c => c.StoryId, c => doc.Stories[c.StoryId]));
+
+    static void Restore(TableShape t, Publication doc, Snapshot snap)
+    {
+        foreach (var id in t.Cells.SelectMany(r => r).Select(c => c.StoryId).Where(id => !snap.Stories.ContainsKey(id)).ToList()) doc.Stories.Remove(id);
+        foreach (var (id, story) in snap.Stories) doc.Stories[id] = story;
+        t.Bounds = snap.Bounds;
+        t.ColumnWidths.Clear(); t.ColumnWidths.AddRange(snap.Widths);
+        t.RowHeights.Clear(); t.RowHeights.AddRange(snap.Heights);
+        t.Cells.Clear();
+        foreach (var row in snap.Cells)
+            t.Cells.Add(row.Select(st =>
+            {
+                st.Cell.RowSpan = st.RowSpan; st.Cell.ColumnSpan = st.ColumnSpan; st.Cell.Covered = st.Covered;
+                st.Cell.Fill = st.Fill; st.Cell.VerticalAlignment = st.VAlign;
+                return st.Cell;
+            }).ToList());
+    }
+
+    public void Execute(Publication doc)
+    {
+        var t = Table(doc);
+        if (after is not null) { Restore(t, doc, after); return; }
+        before = Take(t, doc);
+        apply(t, doc);
+        after = Take(t, doc);
+    }
+
+    public void Undo(Publication doc) => Restore(Table(doc), doc, before!);
+}

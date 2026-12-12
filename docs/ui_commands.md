@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**85 of 139 commands implemented.**
+**105 of 158 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -63,7 +63,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `MtpUpdateStyle` | עדכון סגנון לפי הבחירה | implemented |  |
 | `TextBoxInsert` | תיבת טקסט | implemented |  |
 | `InsertPictureDialog` | תמונות | implemented |  |
-| `TableInsertGallery` | טבלה | planned (שלב 4 (מנוע המסמך)) |  |
+| `TableInsertGallery` | טבלה | implemented |  |
 | `ShapesInsertGallery` | צורות | implemented |  |
 | `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
@@ -81,7 +81,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
 | `PageInsertMenu` | עמוד | implemented | Ctrl+Shift+N |
-| `TableInsertGallery` | טבלה | planned (שלב 4 (מנוע המסמך)) |  |
+| `TableInsertGallery` | טבלה | implemented |  |
 | `PictureInsertFromFile` | תמונות | implemented |  |
 | `ClipArtInsertDialog` | תמונות מקוונות | planned (גרסה עתידית; לא יכלול תוכן של Microsoft) |  |
 | `ShapesInsertGallery` | צורות | implemented |  |
@@ -227,6 +227,46 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `PictureCrop` | חיתוך | planned (שלב 4 (מנוע המסמך)) |  |
 | `MtpObjectHeight` | גובה | implemented |  |
 | `MtpObjectWidth` | רוחב | implemented |  |
+
+## כלי טבלה / עיצוב
+
+| Id | Label | Status | Shortcut |
+|---|---|---|---|
+| `TableFillColorPicker` | מילוי תאים | implemented |  |
+| `OutlineColorPicker` | קו מתאר | implemented |  |
+| `OutlineWeightGallery` | עובי קו | implemented |  |
+| `TextWrappingGallery` | גלישת טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
+| `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
+| `ObjectAlignMenu` | יישור | implemented |  |
+| `ObjectsGroup` | קיבוץ | implemented | Ctrl+Shift+G |
+| `ObjectsUngroup` | פירוק קבוצה | implemented | Ctrl+Shift+H |
+| `ObjectRotateGallery` | סיבוב | implemented |  |
+| `MtpObjectHeight` | גובה | implemented |  |
+| `MtpObjectWidth` | רוחב | implemented |  |
+
+## כלי טבלה / פריסה
+
+| Id | Label | Status | Shortcut |
+|---|---|---|---|
+| `TableDelete` | מחיקת טבלה | implemented |  |
+| `TableRowsInsertAboveWord` | הוספה מעל | implemented |  |
+| `TableRowsInsertBelowWord` | הוספה מתחת | implemented |  |
+| `TableColumnsInsertLeft` | הוספה משמאל | implemented |  |
+| `TableColumnsInsertRight` | הוספה מימין | implemented |  |
+| `TableRowsDelete` | מחיקת שורות | implemented |  |
+| `TableColumnsDelete` | מחיקת עמודות | implemented |  |
+| `MergeCells` | מיזוג תאים | implemented |  |
+| `SplitCells` | פיצול תאים | implemented |  |
+| `TableCellAlignTopRight` | יישור למעלה מימין | implemented |  |
+| `TableCellAlignTopCenter` | יישור למעלה במרכז | implemented |  |
+| `TableCellAlignTopLeft` | יישור למעלה משמאל | implemented |  |
+| `TableCellAlignMiddleRight` | יישור באמצע מימין | implemented |  |
+| `TableCellAlignMiddleCenter` | יישור באמצע במרכז | implemented |  |
+| `TableCellAlignMiddleLeft` | יישור באמצע משמאל | implemented |  |
+| `TableCellAlignBottomRight` | יישור למטה מימין | implemented |  |
+| `TableCellAlignBottomCenter` | יישור למטה במרכז | implemented |  |
+| `TableCellAlignBottomLeft` | יישור למטה משמאל | implemented |  |
 
 ## Other commands (shortcuts, menus)
 
