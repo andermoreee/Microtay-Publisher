@@ -27,7 +27,7 @@ public static class Icons
         "table", "online", "wrap", "replace", "find", "guides", "spelling", "masterview", "link", "crop",
         "rowabove", "rowbelow", "colleft", "colright", "rowdelete", "coldelete", "tabledelete", "mergecells", "splitcells",
         "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl", "textfit", "pagenumber",
-        "business", "wordart", "textfile", "symbol", "datetime", "hyperlink", "bookmark", "header", "footer", "schemefonts",
+        "business", "wordart", "textfile", "symbol", "datetime", "hyperlink", "bookmark", "header", "footer", "schemefonts", "linkbreak", "effects", "recolor", "picturestyles",
     ];
 
     public static bool Has(string? key) => key is not null && Known.Contains(key);
@@ -230,6 +230,21 @@ public static class Icons
             case "header": Sheet(c); using (var f = Fill(Accent)) c.DrawRect(5, 3, 6, 2, f); Lines(c, 5, 11, 7.5f, 3, 2f); break;
             case "footer": Sheet(c); Lines(c, 5, 11, 4, 3, 2f); using (var f = Fill(Accent)) c.DrawRect(5, 11, 6, 2, f); break;
             case "schemefonts": Letter(c, "א", 5, 13, 11, Accent, bold: true); Letter(c, "a", 11.5f, 13, 9, Ink); break;
+            case "linkbreak":
+                using (var p = Stroke(Accent, 1.6f)) { c.DrawRoundRect(1, 5.5f, 6.5f, 5, 2.5f, 2.5f, p); c.DrawRoundRect(8.5f, 5.5f, 6.5f, 5, 2.5f, 2.5f, p); }
+                using (var p = Stroke(Warm, 1.2f)) { c.DrawLine(8, 2, 8, 4, p); c.DrawLine(8, 12, 8, 14, p); }
+                break;
+            case "effects":
+                using (var f = Fill(new SKColor(0, 0, 0, 70))) c.DrawRoundRect(4.5f, 4.5f, 10, 10, 1.5f, 1.5f, f);
+                c.DrawRoundRect(2, 2, 10, 10, 1.5f, 1.5f, accentFill); break;
+            case "recolor":
+                using (var f = Fill(new SKColor(0x88, 0x88, 0x88))) c.DrawRect(2, 3, 6, 10, f);
+                using (var f = Fill(new SKColor(0xB0, 0x86, 0x50))) c.DrawRect(8, 3, 6, 10, f);
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(2, 3, 12, 10, p); break;
+            case "picturestyles":
+                using (var f = Fill(Paper)) c.DrawRect(1.5f, 2.5f, 13, 11, f);
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(1.5f, 2.5f, 13, 11, p);
+                using (var f = Fill(Green)) c.DrawRoundRect(3.5f, 4.5f, 9, 7, 2, 2, f); break;
             case "wordart": Letter(c, "A", 8, 14, 15, Accent, bold: true); using (var p = Stroke(Warm, 0.8f)) c.DrawLine(2, 14.5f, 14, 14.5f, p); break;
             case "textfile":
                 Sheet(c, 3, 1.5f, 13, 14.5f); Lines(c, 5, 11, 5, 4, 2.2f);

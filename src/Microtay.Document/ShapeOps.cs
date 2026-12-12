@@ -3,6 +3,20 @@ namespace Microtay.Document;
 /// <summary>Geometry and copy operations shared by commands, the editor and importers.</summary>
 public static class ShapeOps
 {
+    /// <summary>The rotation of a shape's text: its own rotation, plus 90° for vertical text.</summary>
+    public static double TextRotation(Shape s) => s.Rotation + (s is TextFrame { VerticalText: true } ? 90 : 0);
+
+    /// <summary>
+    /// The box text is laid out in, before <see cref="TextRotation"/>: the bounds, or for vertical text the bounds
+    /// turned a quarter about their centre (width and height swapped).
+    /// </summary>
+    public static EmuRect TextBounds(Shape s)
+    {
+        var b = s.Bounds;
+        if (s is not TextFrame { VerticalText: true }) return b;
+        return new EmuRect(new(b.CenterX.Value - b.Height.Value / 2), new(b.CenterY.Value - b.Width.Value / 2), b.Height, b.Width);
+    }
+
     /// <summary>Axis-aligned box around a shape as drawn (its bounds turned by its rotation about the centre).</summary>
     public static EmuRect RotatedBounds(Shape s)
     {

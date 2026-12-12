@@ -101,6 +101,43 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
 
     public void DrawShape(SKCanvas c, Shape s, bool screen)
     {
+        if (s.Effects is { } fx && EffectFilter(fx) is { } filter)
+        {
+            // The whole drawing of the object (fill, line, text, picture) casts the shadow and the glow.
+            using (filter)
+            using (var layer = new SKPaint { ImageFilter = filter })
+            {
+                c.SaveLayer(layer);
+                DrawShapeCore(c, s, screen);
+                c.Restore();
+            }
+        }
+        else DrawShapeCore(c, s, screen);
+    }
+
+    /// <summary>Shadow and glow as one image filter over the object's drawing (null when the effects draw nothing).</summary>
+    SKImageFilter? EffectFilter(ShapeEffects fx)
+    {
+        SKImageFilter? filter = null;
+        if (fx.GlowColor is { } gc && fx.GlowRadius.Value > 0)
+        {
+            float rad = Pt(fx.GlowRadius);
+            using var dilated = SKImageFilter.CreateDilate(rad / 2, rad / 2);
+            using var glow = SKImageFilter.CreateDropShadowOnly(0, 0, rad / 2, rad / 2, Color(gc, fx.GlowOpacity), dilated);
+            filter = SKImageFilter.CreateMerge([glow, null!]); // the glow, then the object itself
+        }
+        if (fx.ShadowColor is { } sc)
+        {
+            float blur = Pt(fx.ShadowBlur) / 2;
+            var shadow = SKImageFilter.CreateDropShadow(Pt(fx.ShadowOffsetX), Pt(fx.ShadowOffsetY), blur, blur, Color(sc, fx.ShadowOpacity), filter);
+            filter?.Dispose();
+            filter = shadow;
+        }
+        return filter;
+    }
+
+    void DrawShapeCore(SKCanvas c, Shape s, bool screen)
+    {
         var r = Pt(s.Bounds);
         int save = c.Save();
         if (s.Rotation != 0) c.RotateDegrees((float)s.Rotation, r.MidX, r.MidY);
@@ -126,18 +163,20 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
                 if (LayoutFor(t) is { } text)
                 {
                     // Flipping a text box flips the box, not the letters: draw the text with rotation only.
-                    if (s.FlipHorizontal || s.FlipVertical)
+                    // Vertical text turns a further 90°.
+                    if (s.FlipHorizontal || s.FlipVertical || t.VerticalText)
                     {
                         c.RestoreToCount(save);
                         save = c.Save();
-                        if (s.Rotation != 0) c.RotateDegrees((float)s.Rotation, r.MidX, r.MidY);
+                        var rot = ShapeOps.TextRotation(s);
+                        if (rot != 0) c.RotateDegrees((float)rot, r.MidX, r.MidY);
                     }
                     DrawText(c, text, s, screen);
                 }
                 break;
             case PictureFrame p:
                 DrawPicture(c, p, r, screen);
-                using (var path = ShapeGeometry.Rect(r)) StrokePath(c, path, s.Line);
+                using (var path = PictureOutline(p, r)) StrokePath(c, path, s.Line);
                 break;
             case TableShape tb:
                 DrawTable(c, tb, r, screen);
@@ -212,7 +251,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
 
     TextArea AreaOf(TextFrame f, float? height = null)
     {
-        var r = Pt(f.Bounds);
+        var r = Pt(ShapeOps.TextBounds(f));
         var inner = new SKRect(r.Left + Pt(f.MarginLeft), r.Top + Pt(f.MarginTop), r.Right - Pt(f.MarginRight), r.Bottom - Pt(f.MarginBottom));
         if (height is { } h) inner.Bottom = inner.Top + h;
         if (inner.Width < 1) inner.Right = inner.Left + 1;
@@ -224,7 +263,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
             PageNumber = number, PageCount = doc.Pages.Count,
             BaselineGrid = BaselineGrid(page >= 0 ? page : masterContextPage ?? 0),
             // Wrapping applies to text boxes that are not rotated, around objects in front of them on the same page.
-            Obstacles = page >= 0 && f.Rotation == 0 ? ObstaclesFor(f, doc.Pages[page], top) : [],
+            Obstacles = page >= 0 && f.Rotation == 0 && !f.VerticalText ? ObstaclesFor(f, doc.Pages[page], top) : [],
         };
     }
 
@@ -368,7 +407,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         if (run.Format.Bookmark is { } name && destinations.Add(name)) c.DrawNamedDestinationAnnotation(new SKPoint(rect.Left, rect.Top), name);
     }
 
-    static SKTextBlob? Blob(LaidOutRun run, SKFont font)
+    internal static SKTextBlob? Blob(LaidOutRun run, SKFont font)
     {
         if (run.Shaped.Glyphs.Length == 0) return null;
         var utf8 = Encoding.UTF8.GetBytes(run.Shaped.Text);
@@ -414,7 +453,73 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         var src = SKRect.Create((float)(img.Width * cl), (float)(img.Height * ct),
             (float)(img.Width * (1 - cl - cr)), (float)(img.Height * (1 - ct - cb)));
         using var paint = new SKPaint { IsAntialias = true };
+        using var recolor = RecolorFilter(p.Recolor);
+        paint.ColorFilter = recolor;
+        int save = c.Save();
+        if (p.CornerRadius > 0) using (var outline = PictureOutline(p, r)) c.ClipPath(outline, antialias: true);
         c.DrawImage(img, src, r, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
+        c.RestoreToCount(save);
+    }
+
+    /// <summary>The picture frame's outline: a rectangle, rounded when the picture has rounded corners.</summary>
+    static SKPath PictureOutline(PictureFrame p, SKRect r)
+    {
+        if (p.CornerRadius <= 0) return ShapeGeometry.Rect(r);
+        float rad = (float)(Math.Clamp(p.CornerRadius, 0, 0.5) * Math.Min(r.Width, r.Height));
+        using var b = new SKPathBuilder();
+        b.AddRoundRect(new SKRoundRect(r, rad, rad));
+        return b.Detach();
+    }
+
+    /// <summary>Colour matrices of the Recolor gallery (luminance weights of Rec. 709).</summary>
+    SKColorFilter? RecolorFilter(string? recolor)
+    {
+        const float R = 0.2126f, G = 0.7152f, B = 0.0722f;
+        switch (recolor)
+        {
+            case "grayscale":
+                return SKColorFilter.CreateColorMatrix([R, G, B, 0, 0, R, G, B, 0, 0, R, G, B, 0, 0, 0, 0, 0, 1, 0]);
+            case "sepia":
+                return SKColorFilter.CreateColorMatrix([0.393f, 0.769f, 0.189f, 0, 0, 0.349f, 0.686f, 0.168f, 0, 0, 0.272f, 0.534f, 0.131f, 0, 0, 0, 0, 0, 1, 0]);
+            case "washout": // faded towards white, as Publisher's Washout
+                return SKColorFilter.CreateColorMatrix([0.35f, 0, 0, 0, 0.65f, 0, 0.35f, 0, 0, 0.65f, 0, 0, 0.35f, 0, 0.65f, 0, 0, 0, 1, 0]);
+            case "blackwhite": // luminance pushed hard to black or white
+                const float k = 12;
+                return SKColorFilter.CreateColorMatrix([R * k, G * k, B * k, 0, -0.5f * k, R * k, G * k, B * k, 0, -0.5f * k, R * k, G * k, B * k, 0, -0.5f * k, 0, 0, 0, 1, 0]);
+            case { } t when t.StartsWith("tint:") && Enum.TryParse<SchemeSlot>(t[5..], out var slot):
+            {
+                // Dark parts take the colour, light parts stay light.
+                var col = doc.ColorScheme.Resolve(new SchemeColor(slot));
+                float cr = col.R / 255f, cg = col.G / 255f, cb = col.B / 255f;
+                return SKColorFilter.CreateColorMatrix([
+                    R * (1 - cr), G * (1 - cr), B * (1 - cr), 0, cr,
+                    R * (1 - cg), G * (1 - cg), B * (1 - cg), 0, cg,
+                    R * (1 - cb), G * (1 - cb), B * (1 - cb), 0, cb,
+                    0, 0, 0, 1, 0]);
+            }
+            default: return null;
+        }
+    }
+
+    /// <summary>
+    /// Crop mode (screen only): the parts of the picture cropped away, faded, around the frame, so the user sees
+    /// what dragging a crop handle will bring back.
+    /// </summary>
+    public void DrawCropGhost(SKCanvas c, PictureFrame p)
+    {
+        if (p.AssetId is null || Image(p.AssetId) is not { } img) return;
+        var r = Pt(p.Bounds);
+        var (cl, ct, cr, cb) = p.Crop;
+        double fw = r.Width / Math.Max(0.01, 1 - cl - cr), fh = r.Height / Math.Max(0.01, 1 - ct - cb);
+        var full = SKRect.Create((float)(r.Left - cl * fw), (float)(r.Top - ct * fh), (float)fw, (float)fh);
+        int save = c.Save();
+        if (p.Rotation != 0) c.RotateDegrees((float)p.Rotation, r.MidX, r.MidY);
+        c.ClipRect(r, SKClipOperation.Difference);
+        using var paint = new SKPaint { Color = SKColors.White.WithAlpha(90) };
+        c.DrawImage(img, full, new SKSamplingOptions(SKFilterMode.Linear), paint);
+        using var edge = new SKPaint { Color = new SKColor(0x40, 0x40, 0x40), Style = SKPaintStyle.Stroke, StrokeWidth = 0, PathEffect = SKPathEffect.CreateDash([3, 3], 0) };
+        c.DrawRect(full, edge);
+        c.RestoreToCount(save);
     }
 
     static void DrawPictureIcon(SKCanvas c, SKRect r, SKColor color)

@@ -86,10 +86,10 @@ public static class RibbonLayout
         ]),
         new("TabTextBoxToolsFormat", "עיצוב", "ט",
         [
-            G("GroupTextBoxText", "טקסט", L("TextFitMenu"), M("TextDirectionRightToLeft"), M("TextDirectionLeftToRight"), M("MtpEditText")),
+            G("GroupTextBoxText", "טקסט", L("TextFitMenu"), M("TextDirectionRightToLeft"), M("TextDirectionLeftToRight"), M("MtpVerticalText"), M("MtpEditText")),
             G("GroupTextBoxStyles", "סגנונות תיבת טקסט", M("ShapeFillColorPicker"), M("OutlineColorPicker"), M("OutlineWeightGallery")),
             G("GroupTextBoxAlignment", "יישור", M("MtpTextVerticalAlignment"), M("MtpTextBoxMargins"), M("TableColumnsGallery")),
-            G("GroupTextBoxLinking", "קישור", L("TextBoxLinkCreate")),
+            G("GroupTextBoxLinking", "קישור", L("TextBoxLinkCreate"), M("MtpTextBoxLinkBreak")),
             Arrange, Size,
         ], "כלי תיבת טקסט", s => s.SelectedShapes.Count > 0 && s.SelectedShapes.All(x => x is TextFrame)),
         new("TabDrawingToolsFormat", "עיצוב", "ר",

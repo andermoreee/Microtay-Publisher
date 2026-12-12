@@ -62,6 +62,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             }
             pages.DrawShapes(c, session.Document.ScratchArea, screen: true);
         }
+        if (session.CroppingPicture is { } cropId && session.Document.FindShape(cropId)?.Shape is PictureFrame cropped) pages.DrawCropGhost(c, cropped);
         c.RestoreToCount(s2);
 
         // On-screen aids for the active page, in pixels.
@@ -84,7 +85,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             var r = new SKRect((float)x0, (float)y0, (float)x1, (float)y1);
             c.DrawRect(r, f); c.DrawRect(r, p);
         }
-        if (session.EditingMaster) MasterBanner(c);
+        Banners(c);
         foreach (var line in interaction.SnapLines)
         {
             var pl = layout.Placement(line.PageIndex);
@@ -122,7 +123,8 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             c.Translate((float)ox, (float)oy);
             c.Scale(pxPerPt);
             var b = PageRenderer.Pt(host.Bounds);
-            if (host.Rotation != 0) c.RotateDegrees((float)host.Rotation, b.MidX, b.MidY);
+            var rot = ShapeOps.TextRotation(host);
+            if (rot != 0) c.RotateDegrees((float)rot, b.MidX, b.MidY);
             draw();
             c.RestoreToCount(save);
         }
@@ -181,7 +183,8 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
                 c.Translate((float)ox, (float)oy);
                 c.Scale(pxPerPt);
                 var b = PageRenderer.Pt(host.Bounds);
-                if (host.Rotation != 0) c.RotateDegrees((float)host.Rotation, b.MidX, b.MidY);
+                var rot = ShapeOps.TextRotation(host);
+                if (rot != 0) c.RotateDegrees((float)rot, b.MidX, b.MidY);
                 foreach (var line in text.TextLines)
                 {
                     if (line.Paragraph >= story.Paragraphs.Count) continue;
@@ -252,24 +255,45 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
         }
     }
 
-    /// <summary>The note across the top of the canvas in master view.</summary>
-    void MasterBanner(SKCanvas c)
+    /// <summary>Notes across the top of the canvas: master view, and what to do in link and crop modes.</summary>
+    void Banners(SKCanvas c)
     {
-        var name = session.ActiveMaster?.Name ?? "";
-        var text = $"עמוד מאסטר {name} — התוכן כאן מופיע בכל העמודים שמשתמשים בו. לחזרה: תצוגה, רגילה";
-        // All Hebrew (the master's name is a letter or two), so one right-to-left run shapes it correctly.
-        var tf = FontCache.Shared.Resolve("Arial", false, false, hebrew: true);
-        var shaped = FontCache.Shared.Shaper(tf).Shape(text, 13, rtl: true, "he");
-        using var font = new SKFont(tf, 13);
-        using var bg = new SKPaint { Color = new SKColor(0xFF, 0xF4, 0xCC) };
-        using var ink = new SKPaint { Color = new SKColor(0x5A, 0x46, 0x00), IsAntialias = true };
-        c.DrawRect(8, 8, shaped.Advance + 24, 24, bg);
-        using var builder = new SKTextBlobBuilder();
-        var run = builder.AllocatePositionedRun(font, shaped.Glyphs.Length);
-        run.SetGlyphs(shaped.Glyphs);
-        run.SetPositions(shaped.Positions);
-        using var blob = builder.Build();
-        if (blob is not null) c.DrawText(blob, 20, 25, ink);
+        float top = 8;
+        if (session.EditingMaster)
+            top = Banner(c, $"עמוד מאסטר {session.ActiveMaster?.Name} — התוכן כאן מופיע בכל העמודים שמשתמשים בו. לחזרה: תצוגה, רגילה", top);
+        if (session.Tool == EditorTool.LinkText)
+            top = Banner(c, "קישור תיבות טקסט: לחצו על תיבת טקסט ריקה, או על מקום ריק בעמוד ליצירת תיבה חדשה. Esc לביטול.", top);
+        if (session.CroppingPicture is not null)
+            top = Banner(c, "חיתוך: גררו ידית כדי לחתוך, וגררו את התמונה כדי להזיז אותה בתוך המסגרת. Esc לסיום.", top);
+        if (session.Notice is { Length: > 0 } notice) Banner(c, notice, top, warning: true);
+    }
+
+    /// <summary>One banner line, laid out by the text engine (so Hebrew with Latin words reads correctly). Returns the next line's top.</summary>
+    float Banner(SKCanvas c, string text, float top, bool warning = false)
+    {
+        var id = new ObjectId(-1);
+        var format = new CharacterFormat { LatinFont = "Arial", ComplexScriptFont = "Arial", SizePoints = 13, ComplexScriptSizePoints = 13,
+            Color = warning ? new RgbColor(0x8A, 0x1F, 0x11) : new RgbColor(0x5A, 0x46, 0x00) };
+        var story = new Story(id) { Paragraphs = { new Paragraph(new ParagraphFormat { Direction = TextDirection.RightToLeft }) { Runs = { new TextRun(text, format) } } } };
+        var laid = TextLayoutEngine.Layout(session.Document, story, [new TextArea(id, SKRect.Create(0, 0, 3000, 200), 1, 0, VerticalTextAlignment.Top)], FontCache.Shared)[id];
+        if (laid.Runs.Count == 0 || laid.TextLines.Count == 0) return top;
+        float left = laid.Runs.Min(r => r.Origin.X), right = laid.Runs.Max(r => r.Origin.X + r.Width);
+        var line = laid.TextLines[0];
+        float h = line.Bottom - line.Top + 8;
+        using (var bg = new SKPaint { Color = warning ? new SKColor(0xFD, 0xE2, 0xDD) : new SKColor(0xFF, 0xF4, 0xCC) })
+            c.DrawRect(8, top, right - left + 24, h, bg);
+        int save = c.Save();
+        c.Translate(20 - left, top + 4 - line.Top);
+        using var ink = new SKPaint { IsAntialias = true };
+        foreach (var run in laid.Runs)
+        {
+            ink.Color = pages.Color(run.Format.Color);
+            using var font = new SKFont(run.Typeface, run.Size) { Subpixel = true };
+            using var blob = PageRenderer.Blob(run, font);
+            if (blob is not null) c.DrawText(blob, run.Origin.X, run.Origin.Y, ink);
+        }
+        c.RestoreToCount(save);
+        return top + h + 4;
     }
 
     static SKPoint[] Corners(ViewTransform t, PagePlacement pl, Shape s)

@@ -39,6 +39,7 @@ public sealed class CanvasInteraction(EditorSession session)
     Handle handle;
     Dictionary<ObjectId, (EmuRect Bounds, double Rotation)> original = new();
     EmuRect originalUnion;
+    (double, double, double, double) originalCrop;
     bool clickedSelected;
     ObjectId? clickedId;
 
@@ -61,6 +62,17 @@ public sealed class CanvasInteraction(EditorSession session)
         start = (x, y);
         SnapLines = [];
 
+        if (session.Tool == EditorTool.LinkText)
+        {
+            // Create Link: an empty text box takes the text that does not fit; an empty spot gets a new box.
+            var target = HitTest(x, y);
+            if (target is TextFrame tf) session.Notice = ObjectTools.CompleteLink(session, tf);
+            else if (target is null && Layout.IsOnPage(x, y)) { ObjectTools.LinkToNewBox(session, page.ToPageX(x), page.ToPageY(y)); session.Notice = null; }
+            else session.Notice = "אפשר לקשר רק לתיבת טקסט ריקה.";
+            mode = Mode.Idle;
+            session.OnChanged();
+            return;
+        }
         if (session.Tool != EditorTool.Select)
         {
             mode = Mode.Creating;
@@ -144,6 +156,13 @@ public sealed class CanvasInteraction(EditorSession session)
                 goto case Mode.Moving;
             case Mode.Moving:
                 if ((mods & PointerModifiers.Shift) != 0) { if (Math.Abs(dx) > Math.Abs(dy)) dy = 0; else dx = 0; }
+                if (CroppedPicture() is { } panned)
+                {
+                    // Crop mode: the picture moves inside its frame.
+                    ObjectTools.PanDrag(session, panned, originalCrop, dx, dy);
+                    Cursor = CursorKind.Move;
+                    break;
+                }
                 var moved = originalUnion.Offset(new(dx), new(dy));
                 var (sx, sy) = (mods & PointerModifiers.Alt) == 0 ? Snap(moved, edges: true) : (0, 0);
                 Apply(original.ToDictionary(kv => kv.Key, kv => kv.Value.Bounds.Offset(new(dx + sx), new(dy + sy))), "הזזה");
@@ -151,7 +170,8 @@ public sealed class CanvasInteraction(EditorSession session)
                 break;
             case Mode.Resizing:
                 var target = ResizedUnion(x, y, mods);
-                Apply(MapBounds(originalUnion, target), "שינוי גודל");
+                if (CroppedPicture() is { } cropped) ObjectTools.CropDrag(session, cropped, originalUnion, originalCrop, target);
+                else Apply(MapBounds(originalUnion, target), "שינוי גודל");
                 break;
             case Mode.Rotating:
                 Rotate(x, y, mods);
@@ -226,7 +246,8 @@ public sealed class CanvasInteraction(EditorSession session)
         switch (key)
         {
             case NavigationKey.Escape:
-                if (session.Tool != EditorTool.Select) { session.Tool = EditorTool.Select; session.OnChanged(); return true; }
+                if (session.Tool != EditorTool.Select) { session.Tool = EditorTool.Select; session.LinkSource = null; session.Notice = null; session.OnChanged(); return true; }
+                if (session.CroppingPicture is not null) { session.CroppingPicture = null; session.OnChanged(); return true; }
                 if (!session.HasSelection) return false;
                 session.ClearSelection();
                 return true;
@@ -335,8 +356,13 @@ public sealed class CanvasInteraction(EditorSession session)
     void Capture()
     {
         original = session.SelectedShapes.ToDictionary(s => s.Id, s => (s.Bounds, s.Rotation));
+        originalCrop = CroppedPicture()?.Crop ?? default;
         originalUnion = EmuRect.Union(original.Values.Select(v => v.Bounds));
     }
+
+    /// <summary>The picture being cropped, when crop mode is on and it is the only selected object.</summary>
+    PictureFrame? CroppedPicture() =>
+        session.CroppingPicture is { } id && session.SelectedShapes is [PictureFrame p] && p.Id == id ? p : null;
 
     void Apply(Dictionary<ObjectId, EmuRect> bounds, string description)
     {
@@ -422,12 +448,16 @@ public sealed class CanvasInteraction(EditorSession session)
         var local = band.Offset(-page.X, -page.Y);
         // A click without a drag creates an object of default size at the click point.
         if (local.Width < Px(DragThresholdPx * 2) || local.Height < Px(DragThresholdPx * 2))
-            local = session.Tool == EditorTool.TextBox
-                ? new EmuRect(local.X, local.Y, Emu.FromCentimeters(6), Emu.FromCentimeters(2))
-                : new EmuRect(local.X, local.Y, Emu.FromCentimeters(3), Emu.FromCentimeters(3));
+            local = session.Tool switch
+            {
+                EditorTool.TextBox => new EmuRect(local.X, local.Y, Emu.FromCentimeters(6), Emu.FromCentimeters(2)),
+                EditorTool.VerticalTextBox => new EmuRect(local.X, local.Y, Emu.FromCentimeters(2), Emu.FromCentimeters(6)),
+                _ => new EmuRect(local.X, local.Y, Emu.FromCentimeters(3), Emu.FromCentimeters(3)),
+            };
         Shape shape = session.Tool switch
         {
             EditorTool.TextBox => EditorActions.InsertTextBox(session, local),
+            EditorTool.VerticalTextBox => EditorActions.InsertTextBox(session, local, vertical: true),
             EditorTool.Shape => EditorActions.InsertShape(session, local, session.ShapePreset),
             _ => EditorActions.InsertPicturePlaceholder(session, local),
         };

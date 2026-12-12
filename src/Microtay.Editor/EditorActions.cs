@@ -14,14 +14,14 @@ public static class EditorActions
 {
     // ------------------------------------------------------------------ insert
 
-    public static TextFrame InsertTextBox(EditorSession s, EmuRect bounds)
+    public static TextFrame InsertTextBox(EditorSession s, EmuRect bounds, bool vertical = false)
     {
         var doc = s.Document;
         var story = new Story(doc.Ids.Next());
         var para = new Paragraph(new ParagraphFormat { Direction = doc.DefaultDirection });
         para.Runs.Add(new TextRun("", DefaultCharacterFormat(doc)));
         story.Paragraphs.Add(para);
-        var frame = new TextFrame(doc.Ids.Next(), bounds, story.Id);
+        var frame = new TextFrame(doc.Ids.Next(), bounds, story.Id) { VerticalText = vertical };
         story.FrameChain.Add(frame.Id);
         using (s.History.BeginTransaction("הוספת תיבת טקסט"))
         {
@@ -464,7 +464,7 @@ public static class EditorActions
         if (s.TextGeometry is not { } g) return;
         foreach (var f in s.Document.Pages.SelectMany(p => p.Shapes).Concat(s.Document.ScratchArea).SelectMany(ShapeOps.SelfAndDescendants).OfType<TextFrame>())
         {
-            if (f.AutoFit != AutoFit.GrowBox || f.Rotation != 0) continue;
+            if (f.AutoFit != AutoFit.GrowBox || f.Rotation != 0 || f.VerticalText) continue;
             if (s.Document.Stories.TryGetValue(f.StoryId, out var story) && story.FrameChain.Count > 1) continue;
             var h = g.FitHeight(f);
             if (h.Value < Emu.FromPoints(6).Value) h = Emu.FromPoints(6);

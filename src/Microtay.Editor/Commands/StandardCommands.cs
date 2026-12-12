@@ -10,7 +10,6 @@ namespace Microtay.Editor.Commands;
 /// </summary>
 public static class StandardCommands
 {
-    const string Phase4 = "שלב 4 (מנוע המסמך)";
     const string Phase5 = "שלב 5 (תאימות Publisher)";
     const string Phase6 = "שלב 6 (שילוב ב-Windows)";
 
@@ -213,7 +212,14 @@ public static class StandardCommands
         Add(new() { Id = "TextBoxInsert", Label = "תיבת טקסט", Kind = ControlKind.ToggleButton, Icon = "textbox",
             Description = "גרור על העמוד כדי לצייר תיבת טקסט.", IsChecked = a => S(a).Tool == EditorTool.TextBox,
             Execute = (a, _) => S(a).Tool = S(a).Tool == EditorTool.TextBox ? EditorTool.Select : EditorTool.TextBox });
-        Planned("TextBoxInsertVertical", "תיבת טקסט אנכית", Phase4, icon: "textboxvertical");
+        Add(new() { Id = "TextBoxInsertVertical", Label = "תיבת טקסט אנכית", Kind = ControlKind.ToggleButton, Icon = "textboxvertical",
+            Description = "ציור תיבת טקסט שהטקסט בה מסובב ב-90° (נקרא מלמעלה למטה).",
+            IsChecked = a => S(a).Tool == EditorTool.VerticalTextBox,
+            Execute = (a, _) => { S(a).Tool = S(a).Tool == EditorTool.VerticalTextBox ? EditorTool.Select : EditorTool.VerticalTextBox; S(a).OnChanged(); } });
+        Add(new() { Id = "MtpVerticalText", Label = "טקסט אנכי", Kind = ControlKind.ToggleButton, Icon = "textboxvertical",
+            Description = "מסובב את הטקסט שבתיבה ב-90° או מחזיר אותו לכיוון רגיל.",
+            CanExecute = a => S(a).SelectedShapes.OfType<TextFrame>().Any() || S(a).TextEdit is not null,
+            IsChecked = a => ObjectTools.IsVertical(S(a)), Execute = (a, _) => ObjectTools.ToggleVerticalText(S(a)) });
         Add(new() { Id = "PictureInsertFromFile", Label = "תמונות", Icon = "picture", Description = "הוספת תמונה מקובץ.", Execute = (a, _) => a.InsertPictureFromFile() });
         Add(new() { Id = "InsertPictureDialog", Label = "תמונות", Icon = "picture", Execute = (a, _) => a.InsertPictureFromFile() });
         Add(new() { Id = "EmptyPictureInsert", Label = "מציין מיקום לתמונה", Kind = ControlKind.ToggleButton, Icon = "pictureplaceholder",
@@ -534,7 +540,13 @@ public static class StandardCommands
             Choices = _ => [new("Top", "למעלה"), new("Middle", "באמצע"), new("Bottom", "למטה")],
             Execute = (a, arg) => S(a).Execute(new SetShapePropertyCommand<VerticalTextAlignment>([S(a).Selection[0]], "יישור אנכי",
                 x => ((TextFrame)x).VerticalAlignment, (x, v) => ((TextFrame)x).VerticalAlignment = v, _ => Enum.Parse<VerticalTextAlignment>(arg ?? "Top"))) });
-        Planned("TextBoxLinkCreate", "יצירת קישור בין תיבות טקסט", Phase4, icon: "link");
+        Add(new() { Id = "TextBoxLinkCreate", Label = "יצירת קישור", Kind = ControlKind.ToggleButton, Icon = "link",
+            Description = "הטקסט שלא נכנס בתיבה ממשיך בתיבה הבאה: לחצו אחר כך על תיבת טקסט ריקה, או על מקום ריק בעמוד ליצירת תיבה חדשה. Esc לביטול.",
+            CanExecute = a => ObjectTools.CanLink(S(a)) || S(a).Tool == EditorTool.LinkText,
+            IsChecked = a => S(a).Tool == EditorTool.LinkText, Execute = (a, _) => ObjectTools.StartLink(S(a)) });
+        Add(new() { Id = "MtpTextBoxLinkBreak", Label = "ניתוק קישור", Icon = "linkbreak",
+            Description = "מנתק את התיבה מהתיבה שאחריה: הטקסט נשאר בתיבות עד כאן (והשאר גולש), והתיבות שאחריה מתרוקנות.",
+            CanExecute = a => ObjectTools.CanBreakLink(S(a)), Execute = (a, _) => ObjectTools.BreakLink(S(a)) });
         Add(new() { Id = "TextFitMenu", Label = "התאמת טקסט", Kind = ControlKind.Menu, Icon = "textfit",
             CanExecute = a => S(a).SelectedShapes.Any(x => x is TextFrame),
             Description = "התאמה מיטבית: הגופן גדל או קטן כך שהטקסט ימלא את התיבה. כיווץ בגלישה: הגופן קטן רק כשהטקסט חורג. הגדלת התיבה: גובה התיבה גדל עם הטקסט.",
@@ -565,7 +577,10 @@ public static class StandardCommands
             Choices = _ => Catalogs.ShapePresets.Select(p => new UiChoice(p.Preset, p.Label, "shape-" + p.Preset)).ToList(),
             Execute = (a, arg) => S(a).Execute(new SetShapePropertyCommand<string>(S(a).Selection.ToList(), "שינוי צורה",
                 x => ((AutoShape)x).Preset, (x, v) => ((AutoShape)x).Preset = v, _ => arg ?? "rect")) });
-        Planned("ShapeEffectsGallery", "אפקטים לצורה", Phase4);
+        Add(new() { Id = "ShapeEffectsGallery", Label = "אפקטים לצורה", Kind = ControlKind.Gallery, Icon = "effects", CanExecute = HasSelection,
+            Description = "צל וזוהר סביב האובייקט כולו. השתקפות, שיפוע ותלת-ממד אינם זמינים.",
+            Choices = _ => ObjectTools.EffectPresets.Select(x => new UiChoice(x.Id, x.Label)).ToList(),
+            Execute = (a, arg) => ObjectTools.SetEffects(S(a), ObjectTools.EffectPresets.FirstOrDefault(x => x.Id == arg).Effects) });
         Add(new() { Id = "MtpObjectWidth", Label = "רוחב", Kind = ControlKind.ComboBox, CanExecute = a => S(a).SelectedShapes.Count == 1,
             CurrentValue = a => S(a).SelectedShapes is [var x] ? $"{x.Bounds.Width.ToCentimeters():0.##} ס\"מ" : null,
             Execute = (a, arg) => { if (Catalogs.TryParseNumber(arg, out var v) && v > 0) SetSize(S(a), width: Emu.FromCentimeters(v)); } });
@@ -574,9 +589,31 @@ public static class StandardCommands
             Execute = (a, arg) => { if (Catalogs.TryParseNumber(arg, out var v) && v > 0) SetSize(S(a), height: Emu.FromCentimeters(v)); } });
         Add(new() { Id = "PictureChange", Label = "שינוי תמונה", Icon = "picture", CanExecute = Single<PictureFrame>,
             Execute = (a, _) => a.ChangePicture() });
-        Planned("PictureCrop", "חיתוך", Phase4, icon: "crop");
-        Planned("PictureRecolorGallery", "צביעה מחדש", Phase4);
-        Planned("PictureStylesGallery", "סגנונות תמונה", Phase4, ControlKind.Gallery);
+        Add(new() { Id = "PictureCrop", Label = "חיתוך", Kind = ControlKind.Menu, Icon = "crop", CanExecute = a => ObjectTools.CanCrop(S(a)),
+            Description = "חיתוך בגרירת הידיות (וגרירת התמונה בתוך המסגרת), מילוי המסגרת, התאמת התמונה כולה, חיתוך באחוזים או ביטול החיתוך.",
+            IsChecked = a => S(a).CroppingPicture is not null,
+            Choices = _ => [new("crop", "חיתוך"), new("fill", "מילוי"), new("fit", "התאמה"), new("dialog", "חיתוך באחוזים..."), new("clear", "ביטול החיתוך")],
+            Execute = (a, arg) =>
+            {
+                switch (arg)
+                {
+                    case "fill": ObjectTools.CropToFill(a); break;
+                    case "fit": ObjectTools.CropToFit(a); break;
+                    case "dialog": ObjectTools.CropDialog(a); break;
+                    case "clear": ObjectTools.ClearCrop(S(a)); break;
+                    default: ObjectTools.ToggleCropMode(S(a)); break;
+                }
+            } });
+        Add(new() { Id = "PictureRecolorGallery", Label = "צביעה מחדש", Kind = ControlKind.Gallery, Icon = "recolor",
+            CanExecute = a => S(a).SelectedShapes.OfType<PictureFrame>().Any(),
+            Description = "גווני אפור, ספיה, דהוי, שחור-לבן, או גוון של צבע מערכת הצבעים. התמונה המקורית נשמרת כמו שהיא.",
+            Choices = _ => ObjectTools.RecolorChoices.Select(x => new UiChoice(x.Id, x.Label)).ToList(),
+            Execute = (a, arg) => ObjectTools.SetRecolor(S(a), arg) });
+        Add(new() { Id = "PictureStylesGallery", Label = "סגנונות תמונה", Kind = ControlKind.Gallery, Icon = "picturestyles",
+            CanExecute = a => S(a).SelectedShapes.OfType<PictureFrame>().Any(),
+            Description = "מסגרת, פינות מעוגלות וצל לתמונה.",
+            Choices = _ => ObjectTools.PictureStyles.Select(x => new UiChoice(x.Id, x.Label)).ToList(),
+            Execute = (a, arg) => ObjectTools.SetPictureStyle(S(a), arg) });
         Add(new() { Id = "MtpEditText", Label = "עריכת טקסט", Shortcut = "F2", Icon = "edittext",
             Description = "הקלדה בתוך התיבה הנבחרת (אפשר גם ללחוץ בתוך התיבה).",
             CanExecute = a => S(a).TextEdit is null && S(a).SelectedShapes is [TextFrame] or [AutoShape { StoryId: not null }],

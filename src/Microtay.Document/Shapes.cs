@@ -36,6 +36,24 @@ public abstract class Shape
     public TextWrap Wrap { get; set; }
     /// <summary>Space kept between the object and wrapped text, on every side.</summary>
     public Emu WrapDistance { get; set; } = Emu.FromInches(0.04);
+    /// <summary>Shadow and glow (Shape Effects, Picture Styles). Null: none.</summary>
+    public ShapeEffects? Effects { get; set; }
+}
+
+/// <summary>
+/// Effects drawn around an object's whole drawing (fill, line, text or picture): an outer shadow and a glow.
+/// Publisher's other effects (reflection, bevel, 3-D) are not implemented.
+/// </summary>
+public sealed record ShapeEffects
+{
+    public ColorRef? ShadowColor { get; init; }
+    public double ShadowOpacity { get; init; } = 0.4;
+    public Emu ShadowOffsetX { get; init; }
+    public Emu ShadowOffsetY { get; init; }
+    public Emu ShadowBlur { get; init; }
+    public ColorRef? GlowColor { get; init; }
+    public double GlowOpacity { get; init; } = 0.6;
+    public Emu GlowRadius { get; init; }
 }
 
 /// <summary>
@@ -60,6 +78,8 @@ public sealed class TextFrame : Shape
     public Emu MarginBottom { get; set; } = Emu.FromInches(0.04);
     public VerticalTextAlignment VerticalAlignment { get; set; }
     public AutoFit AutoFit { get; set; }
+    /// <summary>Vertical text: the text is laid out across the box's height and turned 90° clockwise (Text Direction in Publisher).</summary>
+    public bool VerticalText { get; set; }
 }
 
 /// <summary>Picture frame. AssetId refers to the original image bytes kept in the publication's asset store.</summary>
@@ -70,6 +90,10 @@ public sealed class PictureFrame : Shape
     public string? AssetId { get; set; }
     /// <summary>Crop as fractions of the image size removed from each edge (0..1).</summary>
     public (double Left, double Top, double Right, double Bottom) Crop { get; set; }
+    /// <summary>Recolor: "grayscale", "sepia", "washout", "blackwhite", or "tint:" and a scheme slot (e.g. "tint:Accent1"). Null: original colours.</summary>
+    public string? Recolor { get; set; }
+    /// <summary>Rounded corners: radius as a fraction of the shorter side (0..0.5).</summary>
+    public double CornerRadius { get; set; }
 }
 
 /// <summary>Preset geometry, using the shared Office/OOXML preset names (e.g. "rect", "ellipse", "rightArrow").</summary>

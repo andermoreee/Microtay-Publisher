@@ -455,3 +455,74 @@ public sealed class SetPageMasterCommand(IReadOnlyList<ObjectId> pageIds, Object
         foreach (var p in doc.Pages) if (old.TryGetValue(p.Id, out var v)) (p.MasterId, p.IgnoreMaster) = v;
     }
 }
+
+/// <summary>
+/// Links an empty text box after another (Create Link): the target shows the continuation of the source's story.
+/// The target's own (empty) story is removed; undo brings it back.
+/// </summary>
+public sealed class LinkTextFramesCommand(ObjectId sourceId, ObjectId targetId) : IDocumentCommand
+{
+    Story? targetStory; ObjectId sourceStory;
+    public string Description => "קישור תיבות טקסט";
+    public void Execute(Publication doc)
+    {
+        var source = (TextFrame)doc.FindShape(sourceId)!.Value.Shape;
+        var target = (TextFrame)doc.FindShape(targetId)!.Value.Shape;
+        sourceStory = source.StoryId;
+        var story = doc.Stories[sourceStory];
+        if (story.FrameChain.Count == 0) story.FrameChain.Add(source.Id);
+        targetStory = doc.Stories.GetValueOrDefault(target.StoryId);
+        if (targetStory is not null) doc.Stories.Remove(targetStory.Id);
+        target.StoryId = sourceStory;
+        story.FrameChain.Insert(story.FrameChain.IndexOf(source.Id) + 1, target.Id);
+    }
+    public void Undo(Publication doc)
+    {
+        var target = (TextFrame)doc.FindShape(targetId)!.Value.Shape;
+        doc.Stories[sourceStory].FrameChain.Remove(targetId);
+        if (targetStory is not null) { doc.Stories[targetStory.Id] = targetStory; target.StoryId = targetStory.Id; }
+    }
+}
+
+/// <summary>
+/// Breaks the link after a text box: the text stays in the boxes up to it (the rest overflows there), and each
+/// following box gets a new empty story of its own.
+/// </summary>
+public sealed class BreakTextLinkCommand(ObjectId frameId, Func<ObjectId> newId, Func<Paragraph> emptyParagraph) : IDocumentCommand
+{
+    readonly List<(ObjectId Frame, Story NewStory)> moved = new();
+    ObjectId storyId;
+    public string Description => "ניתוק קישור";
+    public void Execute(Publication doc)
+    {
+        var frame = (TextFrame)doc.FindShape(frameId)!.Value.Shape;
+        storyId = frame.StoryId;
+        var chain = doc.Stories[storyId].FrameChain;
+        int at = chain.IndexOf(frameId);
+        bool first = moved.Count == 0;
+        if (first)
+            foreach (var id in chain.Skip(at + 1))
+            {
+                var story = new Story(newId());
+                story.Paragraphs.Add(emptyParagraph());
+                story.FrameChain.Add(id);
+                moved.Add((id, story));
+            }
+        foreach (var (id, story) in moved)
+        {
+            chain.Remove(id);
+            doc.Stories[story.Id] = story;
+            if (doc.FindShape(id)?.Shape is TextFrame t) t.StoryId = story.Id;
+        }
+    }
+    public void Undo(Publication doc)
+    {
+        var chain = doc.Stories[storyId].FrameChain;
+        foreach (var (id, story) in moved)
+        {
+            doc.Stories.Remove(story.Id);
+            chain.Add(id);
+            if (doc.FindShape(id)?.Shape is TextFrame t) t.StoryId = storyId;
+        }
+    }
+}

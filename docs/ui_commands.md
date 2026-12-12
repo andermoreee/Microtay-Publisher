@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**139 of 161 commands implemented.**
+**147 of 163 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -171,6 +171,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `TextFitMenu` | התאמת טקסט | implemented |  |
 | `TextDirectionRightToLeft` | טקסט מימין לשמאל | implemented |  |
 | `TextDirectionLeftToRight` | טקסט משמאל לימין | implemented |  |
+| `MtpVerticalText` | טקסט אנכי | implemented |  |
 | `MtpEditText` | עריכת טקסט | implemented | F2 |
 | `ShapeFillColorPicker` | מילוי צורה | implemented |  |
 | `OutlineColorPicker` | קו מתאר | implemented |  |
@@ -178,7 +179,8 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `MtpTextVerticalAlignment` | יישור אנכי | implemented |  |
 | `MtpTextBoxMargins` | שולי תיבת טקסט | implemented |  |
 | `TableColumnsGallery` | עמודות | implemented |  |
-| `TextBoxLinkCreate` | יצירת קישור בין תיבות טקסט | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextBoxLinkCreate` | יצירת קישור | implemented |  |
+| `MtpTextBoxLinkBreak` | ניתוק קישור | implemented |  |
 | `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
@@ -198,7 +200,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ShapeFillColorPicker` | מילוי צורה | implemented |  |
 | `OutlineColorPicker` | קו מתאר | implemented |  |
 | `OutlineWeightGallery` | עובי קו | implemented |  |
-| `ShapeEffectsGallery` | אפקטים לצורה | planned (שלב 4 (מנוע המסמך)) |  |
+| `ShapeEffectsGallery` | אפקטים לצורה | implemented |  |
 | `TextWrappingGallery` | גלישת טקסט | implemented |  |
 | `ObjectBringForwardMenu` | הבאה קדימה | implemented |  |
 | `ObjectSendBackwardMenu` | שליחה אחורה | implemented |  |
@@ -214,8 +216,8 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
 | `PictureChange` | שינוי תמונה | implemented |  |
-| `PictureRecolorGallery` | צביעה מחדש | planned (שלב 4 (מנוע המסמך)) |  |
-| `PictureStylesGallery` | סגנונות תמונה | planned (שלב 4 (מנוע המסמך)) |  |
+| `PictureRecolorGallery` | צביעה מחדש | implemented |  |
+| `PictureStylesGallery` | סגנונות תמונה | implemented |  |
 | `OutlineColorPicker` | קו מתאר | implemented |  |
 | `OutlineWeightGallery` | עובי קו | implemented |  |
 | `TextWrappingGallery` | גלישת טקסט | implemented |  |
@@ -225,7 +227,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ObjectsGroup` | קיבוץ | implemented | Ctrl+Shift+G |
 | `ObjectsUngroup` | פירוק קבוצה | implemented | Ctrl+Shift+H |
 | `ObjectRotateGallery` | סיבוב | implemented |  |
-| `PictureCrop` | חיתוך | planned (שלב 4 (מנוע המסמך)) |  |
+| `PictureCrop` | חיתוך | implemented |  |
 | `MtpObjectHeight` | גובה | implemented |  |
 | `MtpObjectWidth` | רוחב | implemented |  |
 
@@ -277,5 +279,5 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `MtpDuplicate` | שכפול | implemented | Ctrl+D |
 | `MtpFindNext` | חיפוש הבא | implemented | F3 |
 | `MtpPasteFormat` | הדבקת עיצוב | implemented | Ctrl+Shift+V |
-| `TextBoxInsertVertical` | תיבת טקסט אנכית | planned (שלב 4 (מנוע המסמך)) |  |
+| `TextBoxInsertVertical` | תיבת טקסט אנכית | implemented |  |
 

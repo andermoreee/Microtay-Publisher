@@ -104,9 +104,10 @@ public sealed class TextGeometry(PageRenderer pages, EditorSession session) : IT
         if (lines.Count == 0) return null;
         var host = lines[0].Host;
         var (ux, uy) = (pageX, pageY);
-        if (host.Rotation != 0)
+        var rotation = ShapeOps.TextRotation(host);
+        if (rotation != 0)
         {
-            var (rx, ry) = CanvasInteraction.RotatePoint(pageX.Value, pageY.Value, host.Bounds.CenterX.Value, host.Bounds.CenterY.Value, -host.Rotation);
+            var (rx, ry) = CanvasInteraction.RotatePoint(pageX.Value, pageY.Value, host.Bounds.CenterX.Value, host.Bounds.CenterY.Value, -rotation);
             (ux, uy) = (new Emu((long)Math.Round(rx)), new Emu((long)Math.Round(ry)));
         }
         float x = P(ux), y = P(uy);

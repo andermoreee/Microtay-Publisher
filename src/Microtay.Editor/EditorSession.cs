@@ -16,7 +16,7 @@ public enum DocumentOrigin
 }
 
 /// <summary>What a pointer drag on the canvas does.</summary>
-public enum EditorTool { Select, TextBox, Shape, PicturePlaceholder }
+public enum EditorTool { Select, TextBox, Shape, PicturePlaceholder, VerticalTextBox, LinkText }
 
 /// <summary>View settings of one document window (View tab). Not saved in the publication.</summary>
 public sealed class ViewOptions
@@ -157,13 +157,14 @@ public sealed class EditorSession
     {
         selection.Clear();
         selection.AddRange(ids.Distinct());
+        if (CroppingPicture is { } crop && !selection.Contains(crop)) CroppingPicture = null;
         // Selecting anything other than the shape being edited ends text editing.
         if (TextEdit is { } e && (selection.Count != 1 || selection[0] != e.HostId)) TextEdit = null;
         if (tableSelection is { } ts && (selection.Count != 1 || selection[0] != ts.TableId)) tableSelection = null;
         OnChanged();
     }
     public void Select(ObjectId id) => Select([id]);
-    public void ClearSelection() { TextEdit = null; tableSelection = null; if (selection.Count == 0) return; selection.Clear(); OnChanged(); }
+    public void ClearSelection() { TextEdit = null; tableSelection = null; CroppingPicture = null; if (selection.Count == 0) return; selection.Clear(); OnChanged(); }
 
     // ---- text editing ----
     /// <summary>In-place text editing state; null when not editing text.</summary>
@@ -173,6 +174,12 @@ public sealed class EditorSession
     public PainterFormat? FormatPainter { get; set; }
     /// <summary>The last find or replace, for Find Next (F3) and to fill the dialog again.</summary>
     public FindOptions? LastFind { get; set; }
+    /// <summary>Crop mode: the picture whose handles crop instead of resize (and which pans its picture when dragged).</summary>
+    public ObjectId? CroppingPicture { get; set; }
+    /// <summary>Create Link: the text box whose text the next text box clicked continues (Tool is LinkText).</summary>
+    public ObjectId? LinkSource { get; set; }
+    /// <summary>A short note for the canvas (e.g. why a link could not be made); cleared by the next selection change.</summary>
+    public string? Notice { get; set; }
 
     /// <summary>Selected range of table cells (for merging, alignment, fill); null when none.</summary>
     public TableCellSelection? TableSelection { get => tableSelection; set { if (tableSelection == value) return; tableSelection = value; OnChanged(); } }
