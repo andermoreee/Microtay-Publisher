@@ -96,12 +96,24 @@ public sealed class PictureFrame : Shape
     public double CornerRadius { get; set; }
 }
 
+/// <summary>
+/// One step of a custom outline. Kind is 'M' (move), 'L' (line), 'C' (cubic curve: two control points, then the
+/// end point), 'Q' (quadratic curve: one control point, then the end point) or 'Z' (close). Points are x, y pairs
+/// as fractions of the shape's bounds (0..1), so the outline scales when the shape is resized.
+/// </summary>
+public sealed record PathCommand(char Kind, double[] Points);
+
 /// <summary>Preset geometry, using the shared Office/OOXML preset names (e.g. "rect", "ellipse", "rightArrow").</summary>
 public sealed class AutoShape : Shape
 {
+    public const string CustomPreset = "custom";
     public AutoShape(ObjectId id, EmuRect bounds, string preset) : base(id, bounds) => Preset = preset;
     public string Preset { get; set; }
     public Dictionary<string, long> Adjustments { get; init; } = new();
+    /// <summary>The outline of a "custom" shape (for example a shape imported from a .pub file). Null for presets.</summary>
+    public List<PathCommand>? CustomPath { get; set; }
+    /// <summary>True for a custom outline that is not closed (a line or polyline): it has no fill.</summary>
+    public bool IsOpenPath => Preset == CustomPreset && CustomPath is { } p && !p.Any(c => c.Kind == 'Z');
     /// <summary>Optional text inside the shape.</summary>
     public ObjectId? StoryId { get; set; }
 }

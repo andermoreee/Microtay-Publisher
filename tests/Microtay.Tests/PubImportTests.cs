@@ -69,13 +69,13 @@ public class PubImportTests
     {
         var (doc, report) = PubImporter.Import(File.ReadAllBytes(Path.Combine(TestPaths.Corpus("public"), "SampleNewsletter.pub")));
         Assert.Equal(63, report.TextFrames);
-        Assert.Equal(report.TextFrames, doc.Pages.SelectMany(p => p.Shapes).OfType<TextFrame>().Count() + doc.ScratchArea.OfType<TextFrame>().Count());
+        Assert.Equal(report.TextFrames, doc.Pages.SelectMany(p => p.Shapes).SelectMany(ShapeOps.SelfAndDescendants).OfType<TextFrame>().Count());
         var allText = string.Join("\n", doc.Stories.Values.Select(s => s.PlainText));
         Assert.Contains("Living and Learning", allText);
         Assert.Contains("Strictly Jazz", allText);
-        // Pictures and shapes are not mapped yet: the report must say so instead of dropping them silently.
-        Assert.True(report.NotImported.ContainsKey("setStyle"));
-        Assert.True(report.NotImported.GetValueOrDefault("drawPolygon") + report.NotImported.GetValueOrDefault("drawPath") > 0);
+        // Phase 5: pictures and shapes are mapped too, so nothing is left in the "not imported" list.
+        Assert.Empty(report.NotImported);
+        Assert.Equal(10, report.Pictures);
     }
 
     [Theory]

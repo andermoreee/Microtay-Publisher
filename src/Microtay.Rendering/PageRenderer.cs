@@ -151,10 +151,10 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
                 foreach (var child in g.Children) DrawShape(c, child, screen);
                 break;
             case AutoShape a:
-                using (var path = ShapeGeometry.Path(a.Preset, r, a.Adjustments))
+                using (var path = ShapeGeometry.Path(a, r))
                 {
-                    if (!ShapeGeometry.IsOpen(a.Preset)) FillPath(c, path, s.Fill);
-                    StrokePath(c, path, s.Line, defaultForOpen: ShapeGeometry.IsOpen(a.Preset));
+                    if (!ShapeGeometry.IsOpen(a)) FillPath(c, path, s.Fill);
+                    StrokePath(c, path, s.Line, defaultForOpen: ShapeGeometry.IsOpen(a));
                 }
                 if (a.StoryId is { } sid) DrawText(c, TextFor(sid, [AreaOf(a)])[a.Id], s, screen);
                 break;
@@ -189,6 +189,15 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
 
     void FillPath(SKCanvas c, SKPath path, Fill fill)
     {
+        if (fill is { Kind: FillKind.Picture })
+        {
+            // A picture fill (an imported picture or texture fill): stretched over, or tiled across, the outline.
+            int save = c.Save();
+            c.ClipPath(path, antialias: true);
+            DrawBackground(c, path.Bounds, fill);
+            c.RestoreToCount(save);
+            return;
+        }
         if (fill is not { Kind: FillKind.Solid, Color: { } color }) return;
         using var paint = new SKPaint { Color = Color(color, fill.Opacity), IsAntialias = true, Style = SKPaintStyle.Fill };
         c.DrawPath(path, paint);
@@ -425,7 +434,9 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
     SKImage? Image(string assetId)
     {
         if (images.TryGetValue(assetId, out var img)) return img;
-        img = doc.Assets.TryGetValue(assetId, out var bytes) ? SKImage.FromEncodedData(bytes) : null;
+        img = !doc.Assets.TryGetValue(assetId, out var bytes) ? null
+            : Wmf.IsWmf(bytes) ? Wmf.ToImage(bytes) // Windows Metafile (Publisher clip art): played, then rasterized
+            : SKImage.FromEncodedData(bytes);
         images[assetId] = img;
         return img;
     }
@@ -443,7 +454,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         var img = Image(p.AssetId);
         if (img is null)
         {
-            // Bytes kept, format not drawable here (e.g. WMF/EMF before Phase 4): show a marked box, never drop it.
+            // Bytes kept, format not drawable here (e.g. EMF): show a marked box, never drop it.
             using var hatch = new SKPaint { Color = new SKColor(0xE8, 0xE0, 0xD0) };
             c.DrawRect(r, hatch);
             DrawPictureIcon(c, r, new SKColor(0xB0, 0x80, 0x40));

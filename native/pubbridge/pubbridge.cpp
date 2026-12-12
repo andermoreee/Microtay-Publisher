@@ -92,7 +92,7 @@ public:
 } // namespace
 
 extern "C" {
-MTP_API int mtp_pub_bridge_version(void) { return 2; }
+MTP_API int mtp_pub_bridge_version(void) { return 3; }
 
 MTP_API int mtp_pub_is_supported(const unsigned char *data, size_t size)
 {

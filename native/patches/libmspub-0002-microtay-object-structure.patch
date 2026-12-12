@@ -1,0 +1,98 @@
+diff --git a/src/lib/MSPUBCollector.cpp b/src/lib/MSPUBCollector.cpp
+index 5ba6c0e..7aa2d4b 100644
+--- a/src/lib/MSPUBCollector.cpp
++++ b/src/lib/MSPUBCollector.cpp
+@@ -716,9 +716,49 @@ std::function<void(void)> MSPUBCollector::paintShape(const ShapeInfo &info, cons
+   std::vector<int> adjustValues = getShapeAdjustValues(info);
+   if (isGroup)
+   {
+-    m_painter->startLayer(librevenge::RVNGPropertyList());
++    // Microtay: mark layers that are Publisher groups, so they can be told from libmspub's drawing layers.
++    librevenge::RVNGPropertyList groupProps;
++    groupProps.insert("microtay:group", true);
++    m_painter->startLayer(groupProps);
+     return std::bind(&endShapeGroup, m_painter);
+   }
++  // Microtay: every Publisher object is wrapped in a layer that says what it is, so the importer can rebuild
++  // the object (with its unrotated frame and rotation) instead of only the drawn outline.
++  {
++    librevenge::RVNGPropertyList objectProps;
++    objectProps.insert("microtay:object", true);
++    objectProps.insert("microtay:shape-type", int(info.m_cropType.get_value_or(info.m_type.get_value_or(RECTANGLE))));
++    const Coordinate objectCoord = info.m_coordinates.get_value_or(Coordinate());
++    objectProps.insert("microtay:x", objectCoord.getXIn(m_width));
++    objectProps.insert("microtay:y", objectCoord.getYIn(m_height));
++    objectProps.insert("microtay:width", objectCoord.getWidthIn());
++    objectProps.insert("microtay:height", objectCoord.getHeightIn());
++    objectProps.insert("microtay:rotation", foldedTransform.getRotation() * 180 / M_PI, librevenge::RVNG_GENERIC);
++    objectProps.insert("microtay:stored-rotation", info.m_rotation.get_value_or(0), librevenge::RVNG_GENERIC);
++    const std::pair<bool, bool> objectFlips = info.m_flips.get_value_or(std::pair<bool, bool>(false, false));
++    objectProps.insert("microtay:flip-vertical", objectFlips.first);
++    objectProps.insert("microtay:flip-horizontal", objectFlips.second);
++    if (bool(info.m_textId))
++      objectProps.insert("microtay:text-id", int(info.m_textId.get()));
++    if (bool(info.m_imgIndex))
++      objectProps.insert("microtay:image-index", int(info.m_imgIndex.get()));
++    if (!info.m_lines.empty() && info.m_lines[0].m_lineExists)
++    {
++      objectProps.insert("microtay:line-width", double(info.m_lines[0].m_widthInEmu) / EMUS_IN_INCH);
++      objectProps.insert("microtay:line-color", getColorString(info.m_lines[0].m_color.getFinalColor(m_paletteColors)));
++    }
++    if (bool(info.m_borderImgIndex))
++      objectProps.insert("microtay:border-art", true);
++    if (bool(info.m_pictureRecolor))
++      objectProps.insert("microtay:picture-recolor", true);
++    if (bool(info.m_shadow))
++      objectProps.insert("microtay:shadow", true);
++    if ((bool(info.m_beginArrow) && info.m_beginArrow.get().m_style != NO_ARROW) || (bool(info.m_endArrow) && info.m_endArrow.get().m_style != NO_ARROW))
++      objectProps.insert("microtay:arrows", true);
++    if (!info.m_clipPath.empty())
++      objectProps.insert("microtay:clip-path", true);
++    m_painter->startLayer(objectProps);
++  }
+   librevenge::RVNGPropertyList graphicsProps;
+   if (info.m_fill)
+   {
+@@ -1265,6 +1305,7 @@ std::function<void(void)> MSPUBCollector::paintShape(const ShapeInfo &info, cons
+   {
+     m_painter->endLayer();
+   }
++  m_painter->endLayer(); // Microtay object layer
+   return &no_op;
+ }
+ 
+@@ -1807,17 +1848,33 @@ void MSPUBCollector::writePage(unsigned pageSeqNum) const
+   const auto &shapeGroupsOrdered = pageInfo->m_shapeGroupsOrdered;
+   if (!shapeGroupsOrdered.empty())
+   {
+-    m_painter->startPage(pageProps);
+     boost::optional<unsigned> masterSeqNum = getMasterPageSeqNum(pageSeqNum);
+     auto hasMaster = bool(masterSeqNum);
++    // Microtay: say which page and master this is, and mark what is drawn from the master and from the
++    // background, so the importer can rebuild master pages instead of copying their objects onto every page.
++    pageProps.insert("microtay:page-seqnum", int(pageSeqNum));
++    if (hasMaster)
++      pageProps.insert("microtay:master-seqnum", int(masterSeqNum.get()));
++    m_painter->startPage(pageProps);
++    librevenge::RVNGPropertyList masterBackground, pageBackground, masterShapes;
+     if (hasMaster)
+     {
++      masterBackground.insert("microtay:background", true);
++      masterBackground.insert("microtay:master-seqnum", int(masterSeqNum.get()));
++      m_painter->startLayer(masterBackground);
+       writePageBackground(masterSeqNum.get());
++      m_painter->endLayer();
+     }
++    pageBackground.insert("microtay:background", true);
++    m_painter->startLayer(pageBackground);
+     writePageBackground(pageSeqNum);
++    m_painter->endLayer();
+     if (hasMaster)
+     {
++      masterShapes.insert("microtay:master-seqnum", int(masterSeqNum.get()));
++      m_painter->startLayer(masterShapes);
+       writePageShapes(masterSeqNum.get());
++      m_painter->endLayer();
+     }
+     writePageShapes(pageSeqNum);
+     m_painter->endPage();

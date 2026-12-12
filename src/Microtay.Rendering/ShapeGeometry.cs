@@ -1,3 +1,4 @@
+using Microtay.Document;
 using SkiaSharp;
 
 namespace Microtay.Rendering;
@@ -17,6 +18,31 @@ public static class ShapeGeometry
 
     public static bool IsSupported(string preset) => Supported.Contains(preset);
     public static bool IsOpen(string preset) => preset == "line";
+    public static bool IsOpen(AutoShape a) => a.Preset == AutoShape.CustomPreset ? a.IsOpenPath : IsOpen(a.Preset);
+
+    /// <summary>The outline of a shape: its preset, or its custom outline scaled into r.</summary>
+    public static SKPath Path(AutoShape a, SKRect r) =>
+        a.Preset == AutoShape.CustomPreset && a.CustomPath is { } cmds ? Custom(cmds, r) : Path(a.Preset, r, a.Adjustments);
+
+    public static SKPath Custom(IReadOnlyList<PathCommand> cmds, SKRect r)
+    {
+        using var p = new SKPathBuilder();
+        float X(double v) => r.Left + (float)v * r.Width;
+        float Y(double v) => r.Top + (float)v * r.Height;
+        foreach (var c in cmds)
+        {
+            var q = c.Points;
+            switch (c.Kind)
+            {
+                case 'M' when q.Length >= 2: p.MoveTo(X(q[0]), Y(q[1])); break;
+                case 'L' when q.Length >= 2: p.LineTo(X(q[0]), Y(q[1])); break;
+                case 'Q' when q.Length >= 4: p.QuadTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3])); break;
+                case 'C' when q.Length >= 6: p.CubicTo(X(q[0]), Y(q[1]), X(q[2]), Y(q[3]), X(q[4]), Y(q[5])); break;
+                case 'Z': p.Close(); break;
+            }
+        }
+        return p.Detach();
+    }
 
     public static SKPath Rect(SKRect r)
     {

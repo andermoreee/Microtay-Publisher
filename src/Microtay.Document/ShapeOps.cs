@@ -75,15 +75,16 @@ public static class ShapeOps
             {
                 Columns = t.Columns, ColumnGap = t.ColumnGap, MarginLeft = t.MarginLeft, MarginTop = t.MarginTop,
                 MarginRight = t.MarginRight, MarginBottom = t.MarginBottom, VerticalAlignment = t.VerticalAlignment, AutoFit = t.AutoFit,
+                VerticalText = t.VerticalText,
             },
-            PictureFrame p => new PictureFrame(doc.Ids.Next(), p.Bounds, p.AssetId) { Crop = p.Crop },
+            PictureFrame p => new PictureFrame(doc.Ids.Next(), p.Bounds, p.AssetId) { Crop = p.Crop, Recolor = p.Recolor, CornerRadius = p.CornerRadius },
             AutoShape a => CloneAuto(a),
             GroupShape g => CloneGroup(g),
             TableShape tb => CloneTable(tb),
             _ => throw new NotSupportedException(s.GetType().Name),
         };
         copy.Rotation = s.Rotation; copy.FlipHorizontal = s.FlipHorizontal; copy.FlipVertical = s.FlipVertical;
-        copy.Name = s.Name; copy.AlternativeText = s.AlternativeText; copy.Fill = s.Fill; copy.Line = s.Line; copy.Wrap = s.Wrap; copy.WrapDistance = s.WrapDistance;
+        copy.Name = s.Name; copy.AlternativeText = s.AlternativeText; copy.Fill = s.Fill; copy.Line = s.Line; copy.Wrap = s.Wrap; copy.WrapDistance = s.WrapDistance; copy.Effects = s.Effects;
         if (copy is TextFrame tf) newStories.Single(x => x.Id == tf.StoryId).FrameChain.Add(tf.Id);
         return copy;
 
@@ -92,6 +93,7 @@ public static class ShapeOps
             var c = new AutoShape(doc.Ids.Next(), a.Bounds, a.Preset)
             { StoryId = a.StoryId is { } sid ? CloneStory(source, doc, sid, newStories) : null };
             foreach (var kv in a.Adjustments) c.Adjustments[kv.Key] = kv.Value;
+            c.CustomPath = a.CustomPath?.Select(cmd => cmd with { Points = (double[])cmd.Points.Clone() }).ToList();
             return c;
         }
         GroupShape CloneGroup(GroupShape g)

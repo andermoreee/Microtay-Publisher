@@ -226,17 +226,23 @@ static class Dialogs
                 Foreground = color ?? Brushes.Black, Margin = new Thickness(0, 2, 0, 2) });
         Line($"הקובץ: {Path.GetFileName(session.SourcePath)}", true);
         Line("הקובץ המקורי לא שונה ולא יישמר מעליו. השמירה נעשית לקובץ ‎.mtp‎ חדש, והבתים המקוריים נשמרים בתוכו.");
-        Line($"עמודים: {r.Pages}   תיבות טקסט: {r.TextFrames}   תווים: {r.Characters:N0}");
+        foreach (var x in r.SummaryLines()) Line(x);
         if (r.Warnings.Count > 0)
         {
             Line("אזהרות", true, Brushes.DarkOrange);
             foreach (var x in r.Warnings) Line("• " + x);
         }
+        if (r.Approximated.Count > 0)
+        {
+            Line("יובא בקירוב (נראה שונה מעט מ-Publisher):", true, Brushes.DarkGoldenrod);
+            foreach (var (what, n) in r.Approximated.OrderByDescending(kv => kv.Value))
+                Line($"• {what} ×{n}");
+        }
         if (r.NotImported.Count > 0)
         {
             Line("לא יובא עדיין (מופיע בקובץ המקורי ונשמר בו):", true, Brushes.DarkRed);
             foreach (var (op, n) in r.NotImported.OrderByDescending(kv => kv.Value))
-                Line($"• {Describe(op)} ×{n}");
+                Line($"• {Microtay.IO.Pub.PubImportReport.Describe(op)} ×{n}");
         }
         var close = new Button { Content = "סגירה", IsDefault = true, IsCancel = true, MinWidth = 80, HorizontalAlignment = HorizontalAlignment.Left,
             Margin = new Thickness(0, 12, 0, 0), Padding = new Thickness(10, 3, 10, 3) };
@@ -246,15 +252,6 @@ static class Dialogs
         w.ShowDialog();
     }
 
-    static string Describe(string op) => op switch
-    {
-        "drawGraphicObject" => "תמונות",
-        "drawPolygon" or "drawPath" or "drawRectangle" or "drawEllipse" or "drawPolyline" => $"צורות ({op})",
-        "startTableObject" or "openTableRow" or "openTableCell" => $"טבלאות ({op})",
-        "setStyle" => "סגנונות מילוי וקו",
-        "startLayer" or "startMasterPage" => $"עמודי מאסטר ושכבות ({op})",
-        _ => op,
-    };
 }
 
 /// <summary>Converts the Skia-drawn icon set to WPF image sources (cached per key and size).</summary>
