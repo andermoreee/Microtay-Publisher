@@ -20,4 +20,13 @@ A Hebrew-first, RTL-native desktop publishing application for Windows. It aims t
 | `tests/` | Automated tests and the .pub test corpus |
 | `tools/research/` | Format-inspection scripts |
 
+## Build
+
+```bash
+native/build-native.sh        # pinned + patched libmspub and the pubbridge library
+dotnet test Microtay.slnx      # libraries and tests (Linux or Windows)
+```
+
+The WPF application (`src/Microtay.App`) runs on Windows only. See `docs/technical_architecture.md` and `.github/workflows/ci.yml`.
+
 Licence: **not yet chosen** (open decision for the project owner). Third-party components keep their own licences.

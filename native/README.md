@@ -19,4 +19,4 @@ cmake --build native/build/pubbridge
 To use the pinned and patched libmspub, build it from source (autotools: `./autogen.sh && ./configure --disable-tools --without-docs && make install`) with the patches applied, and point `PKG_CONFIG_PATH` at it.
 
 ## Building on Windows
-Done by CI (`.github/workflows/windows.yml`). Toolchain decision in `docs/adr/0003-pub-import-via-libmspub-bridge.md`.
+Done by CI (`.github/workflows/ci.yml` (Linux and Windows jobs; not yet run: the repository has not been pushed to GitHub)). Toolchain decision in `docs/adr/0003-pub-import-via-libmspub-bridge.md`.

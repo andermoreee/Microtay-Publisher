@@ -1,0 +1,25 @@
+<Window x:Class="Microtay.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="המוציא לאור של מיקרוטיי" Height="480" Width="760"
+        FlowDirection="RightToLeft" Language="he-IL"
+        FontFamily="Segoe UI" FontSize="14"
+        WindowStartupLocation="CenterScreen">
+    <!-- Phase 2 skeleton. The ribbon, canvas and commands come in Phase 3.
+         Every control shown here works; nothing is a placeholder button. -->
+    <DockPanel Margin="24">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Left">
+            <Button Content="סגור" MinWidth="96" Padding="12,4" IsCancel="True" Click="OnClose"/>
+        </StackPanel>
+        <StackPanel>
+            <TextBlock Text="המוציא לאור של מיקרוטיי" FontSize="28" FontWeight="SemiBold"/>
+            <TextBlock Text="Microtay's Publisher" FontSize="16" Foreground="Gray" FlowDirection="LeftToRight" HorizontalAlignment="Right" Margin="0,0,0,16"/>
+            <TextBlock TextWrapping="Wrap">
+                זהו שלד היישום משלב 2 (ארכיטקטורה). מודל המסמך, ההיסטוריה (ביטול/ביצוע מחדש), מנוע הטקסט הדו-כיווני
+                ושכבת הייבוא של קובצי ‎.pub‎ קיימים ונבדקים בבדיקות אוטומטיות; ממשק העריכה (רצועת הכלים, משטח העמוד)
+                ייבנה בשלב 3.
+            </TextBlock>
+            <TextBlock x:Name="ModelInfo" Margin="0,16,0,0" TextWrapping="Wrap" Foreground="DimGray"/>
+        </StackPanel>
+    </DockPanel>
+</Window>

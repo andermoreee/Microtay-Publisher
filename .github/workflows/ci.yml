@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  linux:
+    name: Linux – native bridge, libraries, tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends librevenge-dev libboost-dev libicu-dev zlib1g-dev autoconf automake libtool pkg-config cmake g++
+      - name: Build libmspub (pinned + patched) and pubbridge
+        run: native/build-native.sh
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build (all projects; WPF compiles via EnableWindowsTargeting)
+        run: dotnet build Microtay.slnx -c Release
+      - name: Test
+        run: dotnet test Microtay.slnx -c Release --no-build --logger "trx;LogFileName=linux.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-linux
+          path: tests/**/TestResults/*.trx
+
+  windows:
+    name: Windows – native bridge, app, tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git make autoconf automake libtool
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-boost mingw-w64-x86_64-librevenge mingw-w64-x86_64-icu mingw-w64-x86_64-zlib
+      - name: Build libmspub (pinned + patched) and pubbridge
+        shell: msys2 {0}
+        env:
+          CMAKE_GENERATOR: MSYS Makefiles
+        run: |
+          native/build-native.sh
+          # Collect pubbridge and every non-system DLL it needs into one folder.
+          mkdir -p native/build/win-x64
+          cp native/build/pubbridge/libpubbridge.dll native/build/win-x64/pubbridge.dll
+          PATH="$PWD/native/build/deps/bin:$PATH" ldd native/build/pubbridge/libpubbridge.dll \
+            | awk '{print $3}' | grep -E '^/(mingw64|home|d|c)/' | grep -vi '/windows/' \
+            | xargs -r -I{} cp -n {} native/build/win-x64/
+          ls native/build/win-x64
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build Microtay.slnx -c Release
+      - name: Test
+        shell: pwsh
+        run: |
+          $env:PATH = "$PWD\native\build\win-x64;$env:PATH"
+          dotnet test Microtay.slnx -c Release --no-build --logger "trx;LogFileName=windows.trx"
+      - name: Publish app (unpackaged, self-contained win-x64)
+        shell: pwsh
+        run: |
+          dotnet publish src/Microtay.App -c Release -r win-x64 --self-contained -o artifacts/MicrotayPublisher
+          Copy-Item native/build/win-x64/* artifacts/MicrotayPublisher/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MicrotayPublisher-win-x64
+          path: artifacts/MicrotayPublisher
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results-windows
+          path: tests/**/TestResults/*.trx

@@ -1,68 +1,86 @@
-# Technical architecture: Phase 1 feasibility assessment
+# Technical architecture (Phase 2)
 
-This document scopes the options and records preliminary decisions. **The final technology choice is the Phase 2 deliverable**; the recommendations here are inputs to it.
+Status: **Phase 2 design, 2026-12-12.** This replaces the Phase 1 feasibility assessment, which is still in git history (commit `08b05d3`). Decisions are recorded as ADRs in [`adr/`](adr/README.md); this document is the overview. The three Phase 2 spikes that back them are in `spikes/*/RESULT.md`.
 
-## 1. Requirements that drive the choice
-1. Native Windows 10/11 `.exe`, installer, file associations, high DPI, multiple monitors.
-2. **Hebrew-first RTL UI** (mirrored chrome) **and** a professional RTL/bidi *document* text engine. The two are separate problems.
-3. Precise, consistent rendering for screen, print and PDF from **one layout engine**, so that what you see is what prints.
-4. .PUB import from C/C++ (libmspub) and/or a managed port.
-5. Long-term maintainability; open-source dependencies with permissive or weak-copyleft licences.
-
-## 2. Candidate stacks
-| Stack | RTL UI | Document rendering | PDF | .PUB reader | Risks | Assessment |
-|---|---|---|---|---|---|---|
-| **C# / .NET 8–10 + WPF** | `FlowDirection=RightToLeft` mirrors the whole visual tree; mature [knowledge] | Custom canvas with DirectWrite (via Win2D or SharpDX/Vortice) or SkiaSharp + HarfBuzzSharp | PDFsharp (MIT), QuestPDF, or SkiaSharp PDF backend | P/Invoke to libmspub (MPL-2.0, as a separate DLL) or a C# port | WPF's own text stack is weak for print-precise layout, so the document canvas must not rely on WPF text | **Strong candidate.** The ribbon can use the built-in `System.Windows.Controls.Ribbon` or Fluent.Ribbon (MIT), which supports RTL |
-| C# + **WinUI 3** (Windows App SDK) | `FlowDirection` supported; newer controls | Win2D (DirectWrite/Direct2D) is excellent for text and graphics | as above | as above | No first-party ribbon; packaging and deployment complexity; younger ecosystem | Candidate; more custom UI work |
-| C# + **Avalonia** | RTL supported (`FlowDirection`) | Skia + HarfBuzz built in | Skia PDF | as above | Not "native Windows" look; RTL maturity must be tested | Good fallback; cross-platform bonus |
-| C++ + **Qt 6** | Excellent RTL (`setLayoutDirection`) | QPainter/HarfBuzz; QPdfWriter | built in | libmspub links directly | LGPL/commercial licensing; C++ cost | Viable; heavier engineering |
-| Rust (as Repub does) | egui/iced RTL immature | Skia/vello | — | Repub's parser | UI RTL is a blocker today | Not recommended for a Hebrew UI |
-| Electron/web | CSS `dir=rtl` is excellent | Canvas/HTML; print fidelity is hard | pdf-lib | libmspub in WebAssembly (as Pubwork does) | Not native; memory use; print precision | Not recommended |
-
-**Preliminary recommendation for Phase 2 to validate:**
-- **.NET (LTS) + WPF shell** with an RTL ribbon (Fluent.Ribbon).
-- A **custom document engine and canvas** on **SkiaSharp + HarfBuzzSharp + ICU bidi** (or DirectWrite through Vortice), so that screen, print and PDF use one renderer.
-- **libmspub** loaded through a thin C ABI DLL for .PUB import (MPL-2.0 permits this and keeps our code under our own licence), with a managed CFB library (OpenMcdf) for byte-level preservation.
-- The DirectWrite vs Skia choice gets a **Phase 2 spike**: render the same Hebrew/English test paragraph set and compare quality, speed and PDF output.
-
-## 3. Module map (requested 17 modules)
-```
-Microtay.App (shell, WPF)  ──►  Microtay.UI.Rtl (mirroring, Hebrew resources, KeyTips)
-        │                          Microtay.UI.Ribbon (tabs, contextual tabs, galleries, commands)
-        ▼
-Microtay.Commands ──► Microtay.History (undo/redo, command pattern, transactions)
-        ▼
-Microtay.Document (model: Publication, Page, Master, Story, Frame, Shape, Table, Styles, Schemes; EMU units)
-   ├─ Microtay.Text      (story layout, bidi UAX#9, shaping, line breaking, hyphenation, chains, columns, wrap)
-   ├─ Microtay.Imaging   (decode/crop/recolour; PNG/JPEG/TIFF/BMP/GIF/SVG/EMF/WMF)
-   ├─ Microtay.Geometry  (presets from OOXML presetShapeDefinitions, paths, fills, effects)
-   └─ Microtay.Interaction (hit-test, selection, handles, snapping, guides, transforms)
-Microtay.Render (one scene → screen / print / PDF / image)
-   ├─ Microtay.Print (Win32/XPS print, imposition: booklet, n-up; marks and bleed)
-   └─ Microtay.Export.Pdf, Microtay.Export.Image
-Microtay.IO.Native   (.mtp: zip container + JSON/XML model + assets; versioned schema)
-Microtay.IO.Pub      (import: libmspub bridge + own CFB walker; compatibility report; raw-block preservation)
-Microtay.IO.PubWrite (experimental patch-in-place writer; feature-flagged)
-Microtay.Templates   (original Hebrew templates; building blocks)
-Microtay.Recovery    (autosave journal, crash recovery)
-Microtay.Settings    (preferences, recent files, MRU, file associations)
-```
-
-## 4. Key preliminary decisions (to confirm in Phase 2)
-| ID | Decision | Rationale |
+## 1. Stack (ADR-0001)
+| Layer | Choice | Verified by |
 |---|---|---|
-| D1 | Internal unit = EMU (int64) | Lossless with .PUB and OOXML |
-| D2 | Story/frame separation (like Publisher and InDesign) | Required for linked boxes and overflow |
-| D3 | Native format = zip package (`.mtp`), schema-versioned, **with an `original/` folder holding the source .pub byte-for-byte**, plus a sidecar of unknown blocks | Never destroy data; lets the patch-in-place writer work later |
-| D4 | .PUB import shows a compatibility report listing every ✖/◐ item it met | "Never silently destroy" |
-| D5 | Saving an imported .pub defaults to `.mtp`; writing `.pub` requires explicit opt-in, a new file name, and a warning | User-safety rule |
-| D6 | One renderer for screen/print/PDF | WYSIWYG fidelity |
-| D7 | Document coordinates stay physical (top-left origin, as in .PUB); RTL only changes *UI presentation* (ruler numbering, nav pane, default anchoring) | Keeps .PUB geometry exact |
-| D8 | Spreads support right-to-left binding (Hebrew books: page 1 on the left of a spread is *wrong*) | Hebrew publishing convention |
-| D9 | No Microsoft assets (icons, templates, BorderArt, clip art); original icon set | Legal |
-| D10 | libmspub stays an unmodified upstream DLL plus our patches, kept as separate MPL files | MPL compliance; upstream contributions |
+| Runtime | C# / **.NET 10 LTS**, self-contained win-x64 | solution builds; 59 tests pass on Linux |
+| Shell | **WPF**, `FlowDirection=RightToLeft`, Hebrew resources | `src/Microtay.App` compiles (Linux, `EnableWindowsTargeting`); run on Windows in CI |
+| Ribbon | Fluent.Ribbon (MIT); fallback WPF Ribbon | Phase 3 evaluation |
+| Document rendering | **SkiaSharp** (screen, raster, print), one renderer | Spike C |
+| Bidi | system **ICU** `ubidi_*` (Windows 10 1903+ `icu.dll`) | Spike C; `BidiTests` |
+| Shaping | **HarfBuzz** (HarfBuzzSharp) | Spike C (niqqud, mirroring) |
+| .pub container | **OpenMcdf 3.4** (MPL-2.0) | Spike A: 23/23 stream-identical round-trip |
+| .pub content | **libmspub** `33709dc` + our patches, via the `pubbridge` C ABI | Spike B: 23/23 imports; `PubImportTests` |
+| PDF | Skia PDF for drafts; production writer **open** (ADR-0008) | Spike C: CFF fonts become Type 3 |
+| Tests | xUnit; corpus-driven; golden images later | `tests/Microtay.Tests` |
+| CI | GitHub Actions: Linux (libs + native + tests), Windows (full solution + native via MSYS2) | `.github/workflows/ci.yml` |
 
-## 5. Build and distribution feasibility (in this cloud environment)
-- This environment is Linux. .NET can be installed here (package registries are reachable) and **can compile a WPF app with `EnableWindowsTargeting=true`**, but it **cannot run or test** the WPF UI.
-- Proper UI testing and installer (MSIX/WiX/Inno Setup) validation need Windows: either the user's machine attached to the session, or **GitHub Actions `windows-latest` runners**. This is recommended, and it also produces the `.exe` artifacts.
-- Native libmspub for Windows: build with MSVC or MinGW (boost, librevenge, ICU, zlib) in CI; vcpkg has `libmspub`/`librevenge` ports (to verify in Phase 2).
+## 2. Layering
+```
+             ┌──────────────────────── Microtay.App (WPF, Hebrew RTL shell) ─────────────────────────┐
+             │ ribbon · backstage · page navigator · canvas host · dialogs · status bar · KeyTips      │
+             └───────┬──────────────────────┬────────────────────────┬─────────────────────────────────┘
+                     │ commands             │ draws                   │ open / save / export
+             Microtay.History        Microtay.Rendering*        Microtay.IO.Pub   Microtay.IO.Native*
+             (undo, transactions)    (Skia: screen/print/PDF)   (.pub import)     (.mtp, autosave)
+                     │                      │                        │                │
+                     └───────────► Microtay.Document ◄── Microtay.Text (bidi, shaping, layout) ◄┘
+                                   (model, EMU, no UI refs)
+                                                                     native/pubbridge ─ libmspub (C++)
+   * = created in Phase 4
+```
+Rules:
+- Arrows point at dependencies. `Microtay.Document` depends on nothing; nothing below the App references WPF.
+- Only commands change the model (ADR-0007). Renderers, exporters and the UI read it.
+- Document text never goes through WPF or DirectWrite text layout (ADR-0006).
+
+## 3. The 17 requested modules
+| # | Module | Project | Design | Phase | Status now |
+|---|---|---|---|---|---|
+| 1 | Application shell | `Microtay.App` | ADR-0001 | 3 | window skeleton |
+| 2 | Hebrew RTL UI | `Microtay.App` (Resources, mirroring helpers) | ADR-0001, ADR-0005 | 3 | root window mirrored, `he-IL` |
+| 3 | Ribbon | `Microtay.App` (Fluent.Ribbon) | ADR-0001, `publisher_ribbon_controls_full.md` | 3 | – |
+| 4 | Document engine | `Microtay.Document` | ADR-0002 | 2 ✔ / 4 | model + tests |
+| 5 | Page rendering | `Microtay.Rendering` | ADR-0006 | 4 | spike only |
+| 6 | Text engine | `Microtay.Text` | ADR-0006 | 2 / 4 | bidi runs implemented and tested |
+| 7 | Image engine | `Microtay.Rendering` (decode, crop, recolour; EMF/WMF via Windows GDI+) | ADR-0001 | 4 | – |
+| 8 | Shapes | `Microtay.Document` (presets) + `Microtay.Rendering` (geometry) | ADR-0002 | 4 | model only |
+| 9 | Selection and transform | `Microtay.App` (interaction) + `SetBoundsCommand` | ADR-0007 | 3 | commands tested |
+| 10 | File import/export | `Microtay.IO.*` | ADR-0003, ADR-0009 | 4–5 | .pub import (text frames) |
+| 11 | PUB compatibility layer | `Microtay.IO.Pub`, `native/pubbridge` | ADR-0003, ADR-0004 | 5 | bridge + patched libmspub; report |
+| 12 | Undo/redo | `Microtay.History` | ADR-0007 | 2 ✔ | implemented, 10 tests |
+| 13 | Printing | `Microtay.App` (WPF print dialog, `PrintTicket`) + `Microtay.Rendering` | ADR-0006 | 6 | – |
+| 14 | PDF export | `Microtay.Rendering` | ADR-0008 (open) | 4 | spike only |
+| 15 | Templates | `templates/` (original Hebrew `.mtp`) + backstage gallery | ADR-0009 | 6 | – |
+| 16 | Autosave/recovery | `Microtay.IO.Native` | ADR-0004, ADR-0009 | 4 | – |
+| 17 | Preferences | `Microtay.App` (`%APPDATA%\Microtay\settings.json`) | – | 3 | – |
+
+## 4. Import data flow (.pub)
+```
+file.pub ──bytes──► pubbridge (libmspub, native) ──JSON events──► PubImporter ──► Publication
+   │                                                                   │
+   └───────── stored unchanged as ForeignData("pub","original") ◄──────┘     + PubImportReport (Hebrew)
+```
+Phase 5 adds a second path: OpenMcdf → our structure reader of `Contents`/`Quill`/`Escher` → stories, chains, masters, guides. It is cross-checked against the libmspub path on the corpus. libmspub runs out-of-process with a timeout, so a malformed file can't crash the app.
+
+## 5. Safety rules built into the architecture
+1. Imported originals are kept byte-for-byte and never become the save target (ADR-0004).
+2. Saves are atomic (temp file + replace, `.bak` kept until success).
+3. Every unmapped object is counted in the import report; Phase 5 adds on-page placeholders.
+4. UI controls exist only when their command exists. The shell has no inert buttons; Phase 3 builds the ribbon from the command registry, so an unimplemented command shows as disabled with a "לא מומש עדיין" tooltip.
+
+## 6. Build
+- **Linux (dev container, CI):** `native/build-native.sh` builds libmspub (pinned + patched) and `libpubbridge.so`; then `dotnet test Microtay.slnx`. The WPF project compiles but can't run.
+- **Windows (CI):** MSYS2 MINGW64 builds libmspub and `pubbridge.dll` with the same script; `dotnet build`/`test` on `windows-latest`; artifact: the unpackaged app folder. The installer (MSIX or Inno Setup) and signing are Phase 6.
+- **Minimum OS:** Windows 10 1903 (system ICU).
+
+## 7. Open questions
+| Question | Decided in |
+|---|---|
+| Production PDF writer (CFF embedding, PDF/X, tagged PDF) | Phase 4, ADR-0008 |
+| `.mtp` schema details | Phase 4, ADR-0009 |
+| EMF/WMF rendering: GDI+ to bitmap or vector conversion | Phase 4 |
+| How .pub stores paragraph direction (**UNKNOWN**) | Phase 5, needs Hebrew .pub samples made in real Publisher |
+| Whether a rewritten compound file opens in Microsoft Publisher | Phase 5, needs a Windows machine with Publisher |
