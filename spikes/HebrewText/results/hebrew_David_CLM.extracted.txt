@@ -1,0 +1,26 @@
+David CLM
+Hebrew (RTL paragraph)
+
+
+                                                    .‫שלום עולם! זוהי פסקה בעברית לבדיקת עימוד‬
+Niqqud (RTL paragraph)
+
+
+                                                      ‫ְּב ֵר אִׁש ית ָּב ָר א ֱא ֹלִה ים ֵא ת ַה ָּׁש ַמ ִי ם ְו ֵא ת ָה ָא ֶר ץ׃‬
+Mixed RTL (RTL paragraph)
+
+
+                                   .)‫ (כולל מע"מ‬₪ 1,250 ‫ היה‬Microsoft Publisher 2021 ‫המחיר של‬
+Brackets (RTL paragraph)
+
+
+                                         .10 - 3.5% :‫הטקסט (בסוגריים) ו־[מרובעות] נשאר תקין‬
+Mixed LTR (LTR paragraph)
+
+
+The word ‫ שלום‬means "peace"; version 16.0 (2021).
+Numbers (RTL paragraph)
+
+
+                                              .14:30 ‫ שעה‬,12/12/2026 ‫ תאריך‬,03-1234567 :‫טלפון‬
+
