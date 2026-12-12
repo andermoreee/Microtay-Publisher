@@ -40,12 +40,17 @@ The editor no longer runs libmspub (native C++) inside its own process.
 | Render 100 thumbnails (200 px), first time | 1.31 s |
 | Render 100 thumbnails again (layout cached) | 0.33 s |
 | Render one page at 1600 px | 0.02 s |
-| Type one letter at the start of the 200-box story, redraw page 100 | **0.43 s** |
+| Type one letter at the start of the 200-box story, redraw page 100 | 0.43 s at first; **about 0.08 s** after the caches below |
 | Undo | 0.003 s |
 | Save .mtp (64 KB) / open .mtp | 0.54 s / 0.21 s |
 | Export PDF, 100 pages (638 KB) | 0.48 s |
 
-**Known issue:** typing in a very long linked story lays out the whole chain again on every keystroke. At 200 boxes that takes 0.43 s, which will feel slow. The fix is to lay out only from the edited box onward, stopping once the line breaks match the previous layout again. Not done yet.
+**Improved:** typing in a very long linked story still lays out the whole chain again, but two caches now stop it from shaping all the text again:
+
+- each paragraph's preparation (bidi and shaping), reused while its text, formats and context are unchanged;
+- each font's shaping results.
+
+A keystroke at the start of the 200-box story went from 0.43 s to about 0.08 s (0.26 s in one run of three). `LayoutCachesNeverShowStaleText` checks that changed text, formats and font schemes are never shown stale. Laying out only from the edited box onward would cut this further. Not done.
 
 The test's limits are far above these numbers. They catch large regressions without failing on a slow CI machine.
 

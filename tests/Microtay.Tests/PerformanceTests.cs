@@ -95,4 +95,28 @@ public class PerformanceTests
             times.Select(t => t.Limit == TimeSpan.MaxValue ? t.What : $"{t.Took.TotalSeconds,8:0.000} s  (limit {t.Limit.TotalSeconds:0} s)  {t.What}"));
         foreach (var t in times) Assert.True(t.Took <= t.Limit, $"{t.What}: {t.Took.TotalSeconds:0.0} s, limit {t.Limit.TotalSeconds} s");
     }
+
+    [Fact]
+    public void LayoutCachesNeverShowStaleText()
+    {
+        // The paragraph and shaping caches must notice a run's text or format changed in place, and a new font scheme.
+        var s = new EditorSession(new Publication { PageSetup = PageSetup.A4Portrait }, DocumentOrigin.New);
+        var box = EditorActions.InsertTextBox(s, Ed.Cm(2, 2, 10, 5));
+        var fmt = EditorActions.DefaultCharacterFormat(s.Document);
+        s.Execute(new StoryEditCommand(box.StoryId, "t", st => StoryText.Insert(st, StoryText.Start, "שלום", fmt)));
+        var story = s.Document.Stories[box.StoryId];
+        float Width()
+        {
+            using var r = new PageRenderer(s.Document);
+            var lay = r.StoryLayout(box.StoryId).Single().Text;
+            return lay.Runs.Sum(x => x.Width);
+        }
+        float w1 = Width();
+        Assert.Equal(w1, Width());
+        story.Paragraphs[0].Runs[0].Text = "שלום עולם";
+        float w2 = Width();
+        Assert.True(w2 > w1 * 1.5f);
+        story.Paragraphs[0].Runs[0].Format = fmt with { ComplexScriptSizePoints = 24, SizePoints = 24 };
+        Assert.True(Width() > w2 * 1.5f);
+    }
 }

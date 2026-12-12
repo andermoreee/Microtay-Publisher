@@ -4,14 +4,14 @@ Version 0.6.0 (preview). Date: 2026-12-12. Where run: Linux container (.NET 10.0
 
 ## Summary
 
-- **324 automated tests, all passing** (`dotnet test`, 12–14 s).
+- **325 automated tests, all passing** (`dotnet test`, 12–14 s).
 - **Release build: 0 warnings, 0 errors**, including the WPF application, which compiles on Linux.
 - **Not run on Windows.** CI (`.github/workflows/ci.yml`) is set up to build, test, start and package the application on Windows. Its results could not be read from the development environment, so nothing Windows-only is claimed as tested here.
 - **Not checked against Microsoft Publisher.** There is no Publisher installation, so no file made by Publisher for comparison (milestone R1). Import fidelity is measured against the public corpus and LibreOffice's rendering of it.
 
 ## Tests by area
 
-Tests column: test methods. Theories run several cases each, giving 324 in total.
+Tests column: test methods. Theories run several cases each, giving 325 in total.
 
 | Area | File | Tests | What is covered |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Tests column: test methods. Theories run several cases each, giving 324 in total
 | AutoRecover | `AutoRecoveryTests.cs` | 6 | copies, orphans after a crash, recovery |
 | Styles, PDF, .mtp, model, bidi, image export | 6 files | 26 | |
 | Golden images | `GoldenImageTests.cs` | 2 (8 cases) | 7 pages against reference pictures |
-| Performance | `PerformanceTests.cs` | 1 | 100-page publication |
+| Performance | `PerformanceTests.cs` | 2 | 100-page publication; layout caches never stale |
 | Command list document | `CommandListDoc.cs` | 1 | `docs/ui_commands.md` is current |
 
 ## Import results on the public corpus (23 files)
@@ -69,7 +69,7 @@ Tests column: test methods. Theories run several cases each, giving 324 in total
 | One page at 1600 px | 0.02 s |
 | Save .mtp / open .mtp | 0.54 s / 0.21 s |
 | PDF, 100 pages | 0.48 s |
-| One keystroke at the start of the 200-box story | **0.43 s (known issue: whole chain is laid out again)** |
+| One keystroke at the start of the 200-box story | about 0.08 s (was 0.43 s before the layout caches) |
 
 ## Not tested
 

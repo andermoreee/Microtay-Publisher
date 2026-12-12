@@ -381,7 +381,30 @@ public static class TextLayoutEngine
         return new ShapedText { Text = sh.Text, Glyphs = sh.Glyphs, Positions = pos, Clusters = sh.Clusters, CharIndex = sh.CharIndex, PenAdvances = pen, Advance = total };
     }
 
+    /// <summary>
+    /// The last preparation of each paragraph, reused while its text, formats and context are unchanged:
+    /// typing reflows a long story, but only the edited paragraph is shaped again. Prepared is not changed after creation.
+    /// </summary>
+    sealed record PrepareKey(FontCache Fonts, TextDirection DocDirection, FontScheme Scheme, float Scale, int Page, int Count, ParagraphFormat Format,
+        string[] Texts, CharacterFormat[] Formats)
+    {
+        public bool Matches(PrepareKey o) => ReferenceEquals(Fonts, o.Fonts) && DocDirection == o.DocDirection && Equals(Scheme, o.Scheme) && Scale == o.Scale && Page == o.Page
+            && Count == o.Count && ReferenceEquals(Format, o.Format) && Texts.AsSpan().SequenceEqual(o.Texts)
+            && Formats.Length == o.Formats.Length && Formats.Zip(o.Formats).All(x => ReferenceEquals(x.First, x.Second));
+    }
+    static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Paragraph, Tuple<PrepareKey, Prepared>> prepared = new();
+
     static Prepared Prepare(Publication doc, Paragraph para, FontCache fonts, float scale = 1, int page = 0, int count = 0)
+    {
+        var key = new PrepareKey(fonts, doc.DefaultDirection, doc.FontScheme, scale, page, count, para.Format,
+            para.Runs.Select(r => r.Text).ToArray(), para.Runs.Select(r => r.Format).ToArray());
+        if (prepared.TryGetValue(para, out var hit) && hit.Item1.Matches(key)) return hit.Item2;
+        var result = PrepareUncached(doc, para, fonts, scale, page, count);
+        prepared.AddOrUpdate(para, Tuple.Create(key, result));
+        return result;
+    }
+
+    static Prepared PrepareUncached(Publication doc, Paragraph para, FontCache fonts, float scale, int page, int count)
     {
         bool rtl = EditorActions.IsRtl(para, doc);
         var formats = new List<CharacterFormat>();

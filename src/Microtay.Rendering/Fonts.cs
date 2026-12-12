@@ -121,10 +121,24 @@ public sealed class HbShaper : IDisposable
         font.SetFunctionsOpenType();
     }
 
+    // Shaped results are reused: layout shapes the same paragraph pieces again on every edit. ShapedText is immutable.
+    readonly Dictionary<(string, float, bool, string?), ShapedText> cache = new();
+    const int CacheLimit = 50_000;
+
     public ShapedText Shape(string text, float size, bool rtl, string? language = null)
     {
-        float scale = size / UnitsScale;
         lock (gate)
+        {
+            var key = (text, size, rtl, language);
+            if (cache.TryGetValue(key, out var hit)) return hit;
+            if (cache.Count >= CacheLimit) cache.Clear();
+            return cache[key] = ShapeUncached(text, size, rtl, language);
+        }
+    }
+
+    ShapedText ShapeUncached(string text, float size, bool rtl, string? language)
+    {
+        float scale = size / UnitsScale;
         {
             using var buffer = new HbBuffer();
             buffer.AddUtf16(text);

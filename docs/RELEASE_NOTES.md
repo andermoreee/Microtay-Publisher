@@ -5,7 +5,7 @@
 The first complete preview of Microtay's Publisher: a Hebrew, right-to-left desktop publishing program for Windows that opens Microsoft Publisher files.
 
 > **Status, plainly**
-> - Built and tested automatically on Linux (324 tests). **The Windows application has not yet been started by a person.** The Windows CI job builds it, starts it unattended (smoke test) and packages it, but its results have not been reviewed yet.
+> - Built and tested automatically on Linux (325 tests). **The Windows application has not yet been started by a person.** The Windows CI job builds it, starts it unattended (smoke test) and packages it, but its results have not been reviewed yet.
 > - .pub import is measured on 23 public sample files. **It has not been compared with Microsoft Publisher itself.**
 > - This is for testing, not for production work. Keep your original files; Microtay never changes them anyway.
 
@@ -35,7 +35,7 @@ The first complete preview of Microtay's Publisher: a Hebrew, right-to-left desk
 - **No .pub saving.**
 - **No mail merge, spelling, templates or building blocks; no CMYK or PDF/X.**
 - **Printing** sends pages as 300 DPI pictures.
-- **Typing in a very long linked story** (hundreds of boxes) takes about 0.4 s per key.
+- **Typing in a very long linked story** (hundreds of boxes) lays the whole story out again: about 0.1 s per key at 200 boxes, more beyond that.
 - **Not code-signed:** Windows SmartScreen warns on first run.
 
 ### Documents

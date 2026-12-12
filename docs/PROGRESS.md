@@ -231,6 +231,8 @@
 - Fixed a test race (a test changed the global .pub worker while others ran); the importer now takes the worker as a parameter.
 - 324 tests pass; Release build 0 warnings.
 
+- Layout caches (paragraph preparation, shaping): a keystroke in a 200-box linked story went from 0.43 s to about 0.08 s. 325 tests pass.
+
 ## What needs the project owner (cannot be done from here)
 1. **Run the Windows build** (CI artifact `MicrotayPublisher-win-x64` or the installer) and look at the smoke-test screenshots (`smoke-test-windows`). Report what looks wrong.
 2. **Paired test files from real Microsoft Publisher** (milestone R1): the same publication saved by Publisher as .pub and printed to PDF, ideally with Hebrew text. These settle the UNKNOWN items (paragraph direction, linked-box order, text wrap) and allow a .pub writer.
