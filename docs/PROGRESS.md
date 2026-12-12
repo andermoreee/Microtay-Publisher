@@ -173,7 +173,7 @@
 - **300 tests pass**; Release build with no warnings.
 
 **Not done / blocked**
-- **GitHub:** the account is now linked (`andermoreee`), but no repository for the project exists, and this session cannot create one. The work is still unpushed.
+- **GitHub:** pushed to https://github.com/andermoreee/Microtay-Publisher (branch `main`). Whether the Windows CI job passes has not been checked from here: this session cannot read GitHub Actions results.
 - Not read from the file (UNKNOWN or not in libmspub's output):
   - text wrap; paragraph direction; the order of linked boxes;
   - picture crop and recolour; arrowheads; table borders.
@@ -185,7 +185,7 @@
 - The WPF app has still never run.
 
 **Next**
-1. Create an empty GitHub repository, push, and let CI build on Windows.
+1. Check the first CI run on GitHub (Windows build of libmspub, pubbridge and the app) and fix what fails.
 2. Get paired files from real Publisher (R1), including Hebrew (R3): they unblock direction, wrap, chain order and the writer.
 3. Remaining importer work that needs no Publisher: EMF pictures, fields, lists, the Hebrew (complex-script) font from libmspub, and table borders if libmspub can be patched to pass them on.
 
