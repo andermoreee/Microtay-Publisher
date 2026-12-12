@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+artifacts/
+TestResults/
+*.swp
+__pycache__/
+/out/
+native/build/

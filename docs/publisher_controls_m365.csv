@@ -1,0 +1,1445 @@
+Control Name,Control Type,Tab Set,Tab,Group/Context Menu Name,Parent Control,Secondary Parent Control,Policy ID
+FileNewDefault,button,None (Quick Access Toolbar),Quick Access Toolbar,,,,2520
+FileOpenUsingBackstage,button,None (Quick Access Toolbar),Quick Access Toolbar,,,,25267
+FileSave,button,None (Quick Access Toolbar),Quick Access Toolbar,,,,3
+FilePrintQuick,button,None (Quick Access Toolbar),Quick Access Toolbar,,,,2521
+FilePrintPreview,toggleButton,None (Quick Access Toolbar),Quick Access Toolbar,,,,109
+Spelling,button,None (Quick Access Toolbar),Quick Access Toolbar,,,,2
+Undo,gallery,None (Quick Access Toolbar),Quick Access Toolbar,,,,128
+Redo,gallery,None (Quick Access Toolbar),Quick Access Toolbar,,,,129
+PointerModeOptions,gallery,None (Quick Access Toolbar),Quick Access Toolbar,,,,25419
+TabHome,tab,None (Core Tab),,,,,11954
+GroupClipboard,group,None (Core Tab),TabHome,,,,12597
+PasteMenu,splitButton,None (Core Tab),TabHome,GroupClipboard,,,15502
+Paste,button,None (Core Tab),TabHome,GroupClipboard,PasteMenu,,22
+PasteGallery,gallery,None (Core Tab),TabHome,GroupClipboard,PasteMenu,,18046
+PasteSpecialDialog,button,None (Core Tab),TabHome,GroupClipboard,PasteMenu,PasteGallery,755
+Cut,button,None (Core Tab),TabHome,GroupClipboard,,,21
+Copy,button,None (Core Tab),TabHome,GroupClipboard,,,19
+FormatPainter,control,None (Core Tab),TabHome,GroupClipboard,,,108
+ShowClipboard,button (dialogBoxLauncher),None (Core Tab),TabHome,GroupClipboard,,,809
+GroupFont,group,None (Core Tab),TabHome,,,,11543
+Font,comboBox,None (Core Tab),TabHome,GroupFont,,,1728
+FontSize,comboBox,None (Core Tab),TabHome,GroupFont,,,1731
+FontSizeIncrease,button,None (Core Tab),TabHome,GroupFont,,,403
+FontSizeDecrease,button,None (Core Tab),TabHome,GroupFont,,,404
+ClearFormatting,button,None (Core Tab),TabHome,GroupFont,,,11739
+AsianLayoutPhoneticGuide,button,None (Core Tab),TabHome,GroupFont,,,3511
+Bold,toggleButton,None (Core Tab),TabHome,GroupFont,,,113
+Italic,toggleButton,None (Core Tab),TabHome,GroupFont,,,114
+Underline,toggleButton,None (Core Tab),TabHome,GroupFont,,,115
+Subscript,toggleButton,None (Core Tab),TabHome,GroupFont,,,58
+Superscript,toggleButton,None (Core Tab),TabHome,GroupFont,,,57
+ChangeCaseGalleryPublisher,gallery,None (Core Tab),TabHome,GroupFont,,,20421
+CharacterSpacingGallery,gallery,None (Core Tab),TabHome,GroupFont,,,14015
+CharacterSpacingDialog,button,None (Core Tab),TabHome,GroupFont,CharacterSpacingGallery,,6559
+FontColorPicker,gallery,None (Core Tab),TabHome,GroupFont,,,11949
+FontColorMoreColorsDialogPowerPoint,button,None (Core Tab),TabHome,GroupFont,FontColorPicker,,4262
+FillTextTintShade,button,None (Core Tab),TabHome,GroupFont,FontColorPicker,,24112
+EyedropperFontColor,button,None (Core Tab),TabHome,GroupFont,FontColorPicker,,16185
+TextFillEffects,button,None (Core Tab),TabHome,GroupFont,FontColorPicker,,24322
+AsianLayoutCharactersEnclose,button,None (Core Tab),TabHome,GroupFont,,,3969
+FontDialog,button (dialogBoxLauncher),None (Core Tab),TabHome,GroupFont,,,253
+GroupParagraph,group,None (Core Tab),TabHome,,,,11544
+BulletsGallery,gallery,None (Core Tab),TabHome,GroupParagraph,,,11522
+BulletsAndNumberingBulletsDialog,button,None (Core Tab),TabHome,GroupParagraph,BulletsGallery,,783
+NumberingGallery,gallery,None (Core Tab),TabHome,GroupParagraph,,,11523
+BulletsAndNumberingNumberingDialogPublisher,button,None (Core Tab),TabHome,GroupParagraph,NumberingGallery,,20397
+OutdentClassic,button,None (Core Tab),TabHome,GroupParagraph,,,14
+IndentClassic,button,None (Core Tab),TabHome,GroupParagraph,,,15
+TextDirectionLeftToRight,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,1846
+TextDirectionRightToLeft,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,1847
+TableColumnsGallery,gallery,None (Core Tab),TabHome,GroupParagraph,,,11950
+TextboxColumnsPublisher,button,None (Core Tab),TabHome,GroupParagraph,TableColumnsGallery,,17236
+ParagraphMarks,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,119
+EastAsianEditingMarks,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,3900
+AlignLeft,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,120
+AlignCenter,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,122
+AlignRight,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,121
+AlignJustify,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,123
+AsianNewspaperJustify,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,6582
+DistributeAllLinesParagraph,toggleButton,None (Core Tab),TabHome,GroupParagraph,,,9246
+LineSpacingGalleryPowerPoint,gallery,None (Core Tab),TabHome,GroupParagraph,,,11524
+LineSpacingBaselines,toggleButton,None (Core Tab),TabHome,GroupParagraph,LineSpacingGalleryPowerPoint,,18119
+BaselineGuidesDialog,button,None (Core Tab),TabHome,GroupParagraph,LineSpacingGalleryPowerPoint,,18120
+LineSpacingOptions,button,None (Core Tab),TabHome,GroupParagraph,LineSpacingGalleryPowerPoint,,18121
+ParagraphSpacing,gallery,None (Core Tab),TabHome,GroupParagraph,,,16703
+ParagraphSpacingOptions,button,None (Core Tab),TabHome,GroupParagraph,ParagraphSpacing,,18122
+AsianLayoutHorizontalInVertical,button,None (Core Tab),TabHome,GroupParagraph,,,3963
+ParagraphDialog,button (dialogBoxLauncher),None (Core Tab),TabHome,GroupParagraph,,,779
+GroupStyles,group,None (Core Tab),TabHome,,,,11545
+ParagraphStylesGallery,gallery,None (Core Tab),TabHome,GroupStyles,,,18127
+ParagraphStylesImport,button,None (Core Tab),TabHome,GroupStyles,ParagraphStylesGallery,,18128
+ParagraphStylesNew,button,None (Core Tab),TabHome,GroupStyles,ParagraphStylesGallery,,18129
+GroupObjects,group,None (Core Tab),TabHome,,,,17249
+TextBoxInsert,toggleButton,None (Core Tab),TabHome,GroupObjects,,,139
+TextBoxInsertVertical,toggleButton,None (Core Tab),TabHome,GroupObjects,,,318
+InsertPictureDialog,button,None (Core Tab),TabHome,GroupObjects,,,24946
+TableInsertGallery,gallery,None (Core Tab),TabHome,GroupObjects,,,13821
+TableInsertDialog,button,None (Core Tab),TabHome,GroupObjects,TableInsertGallery,,3680
+ShapesInsertGallery,gallery,None (Core Tab),TabHome,GroupObjects,,,11529
+GroupTableArrange,group,None (Core Tab),TabHome,,,,17217
+TextWrappingGallery,gallery,None (Core Tab),TabHome,GroupTableArrange,,,17224
+TextWrappingInLineWithText,toggleButton,None (Core Tab),TabHome,GroupTableArrange,TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,None (Core Tab),TabHome,GroupTableArrange,TextWrappingGallery,,1372
+LayoutOptionsDialog,button,None (Core Tab),TabHome,GroupTableArrange,TextWrappingGallery,,14181
+ObjectBringForwardMenu,splitButton,None (Core Tab),TabHome,GroupTableArrange,,,17239
+ObjectBringForward,button,None (Core Tab),TabHome,GroupTableArrange,ObjectBringForwardMenu,,170
+ObjectBringToFront,button,None (Core Tab),TabHome,GroupTableArrange,ObjectBringForwardMenu,,166
+ObjectSendBackwardMenu,splitButton,None (Core Tab),TabHome,GroupTableArrange,,,17240
+ObjectSendBackward,button,None (Core Tab),TabHome,GroupTableArrange,ObjectSendBackwardMenu,,171
+ObjectSendToBack,button,None (Core Tab),TabHome,GroupTableArrange,ObjectSendBackwardMenu,,167
+ObjectAlignMenu,menu,None (Core Tab),TabHome,GroupTableArrange,,,11920
+ObjectsAlignLeft,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,664
+ObjectsAlignCenterHorizontal,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,668
+ObjectsAlignRight,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,665
+ObjectsAlignTop,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,666
+ObjectsAlignMiddleVertical,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,669
+ObjectsAlignBottom,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,667
+AlignDistributeHorizontallyClassic,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,408
+AlignDistributeVerticallyClassic,button,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,465
+AlignRelativeToPage,toggleButton,None (Core Tab),TabHome,GroupTableArrange,ObjectAlignMenu,,1039
+ObjectsGroup,button,None (Core Tab),TabHome,GroupTableArrange,,,164
+ObjectsUngroup,button,None (Core Tab),TabHome,GroupTableArrange,,,165
+ObjectRotateGallery,gallery,None (Core Tab),TabHome,GroupTableArrange,,,11924
+ObjectRotateFree,toggleButton,None (Core Tab),TabHome,GroupTableArrange,ObjectRotateGallery,,688
+ObjectRotationOptionsDialog,button,None (Core Tab),TabHome,GroupTableArrange,ObjectRotateGallery,,15678
+GroupEditing,group,None (Core Tab),TabHome,,,,12580
+SelectMenuExcel,splitButton,None (Core Tab),TabHome,GroupEditing,,,12581
+FindDialog,toggleButton,None (Core Tab),TabHome,GroupEditing,SelectMenuExcel,,141
+GoToPage,button,None (Core Tab),TabHome,GroupEditing,SelectMenuExcel,,6552
+ReplaceDialog,toggleButton,None (Core Tab),TabHome,GroupEditing,,,313
+SelectMenu,menu,None (Core Tab),TabHome,GroupEditing,,,11926
+SelectAll,button,None (Core Tab),TabHome,GroupEditing,SelectMenu,,756
+SelectAllTextboxText,button,None (Core Tab),TabHome,GroupEditing,SelectMenu,,17817
+TabInsert,tab,None (Core Tab),,,,,11536
+GroupInsertPages,group,None (Core Tab),TabInsert,,,,11547
+PageInsertMenu,splitButton,None (Core Tab),TabInsert,GroupInsertPages,,,17787
+PageInsertBlank,button,None (Core Tab),TabInsert,GroupInsertPages,PageInsertMenu,,17788
+PageDuplicate,button,None (Core Tab),TabInsert,GroupInsertPages,PageInsertMenu,,7229
+PageDuplicateDialog,button,None (Core Tab),TabInsert,GroupInsertPages,PageInsertMenu,,21323
+PageInsert,button,None (Core Tab),TabInsert,GroupInsertPages,PageInsertMenu,,6558
+CatalogPagesInsert,button,None (Core Tab),TabInsert,GroupInsertPages,,,18419
+GroupInsertTables,group,None (Core Tab),TabInsert,,,,12598
+TableInsertGallery,gallery,None (Core Tab),TabInsert,GroupInsertTables,,,13821
+TableInsertDialog,button,None (Core Tab),TabInsert,GroupInsertTables,TableInsertGallery,,3680
+GroupInsertIllustrations,group,None (Core Tab),TabInsert,,,,11548
+PictureInsertFromFile,button,None (Core Tab),TabInsert,GroupInsertIllustrations,,,2619
+ClipArtInsertDialog,button,None (Core Tab),TabInsert,GroupInsertIllustrations,,,20868
+ShapesInsertGallery,gallery,None (Core Tab),TabInsert,GroupInsertIllustrations,,,11529
+EmptyPictureInsert,toggleButton,None (Core Tab),TabInsert,GroupInsertIllustrations,,,9040
+GroupBuildingBlocks,group,None (Core Tab),TabInsert,,,,21442
+PagePartsGallery,gallery,None (Core Tab),TabInsert,GroupBuildingBlocks,,,17805
+AddSelectionToPagePartsLibrary,button,None (Core Tab),TabInsert,GroupBuildingBlocks,PagePartsGallery,,17810
+MorePagePartsInsert,button,None (Core Tab),TabInsert,GroupBuildingBlocks,PagePartsGallery,,17798
+CalendarsGallery,gallery,None (Core Tab),TabInsert,GroupBuildingBlocks,,,17784
+AddSelectionToCalendarsLibrary,button,None (Core Tab),TabInsert,GroupBuildingBlocks,CalendarsGallery,,17809
+MoreCalendarsInsert,button,None (Core Tab),TabInsert,GroupBuildingBlocks,CalendarsGallery,,17796
+DesignAccentsGallery,gallery,None (Core Tab),TabInsert,GroupBuildingBlocks,,,17783
+AddSelectionToAccentsLibrary,button,None (Core Tab),TabInsert,GroupBuildingBlocks,DesignAccentsGallery,,17808
+MoreDesignAccentsInsert,button,None (Core Tab),TabInsert,GroupBuildingBlocks,DesignAccentsGallery,,17795
+AdvertisementGallery,gallery,None (Core Tab),TabInsert,GroupBuildingBlocks,,,17782
+AddSelectionToAdvertisementLibrary,button,None (Core Tab),TabInsert,GroupBuildingBlocks,AdvertisementGallery,,17807
+MoreAdvertisementsInsert,button,None (Core Tab),TabInsert,GroupBuildingBlocks,AdvertisementGallery,,17794
+BuildingBlockLibrary,button (dialogBoxLauncher),None (Core Tab),TabInsert,GroupBuildingBlocks,,,22023
+GroupInsertText,group,None (Core Tab),TabInsert,,,,15291
+TextBoxInsert,toggleButton,None (Core Tab),TabInsert,GroupInsertText,,,139
+TextBoxInsertVertical,toggleButton,None (Core Tab),TabInsert,GroupInsertText,,,318
+BusinessInfoGallery,gallery,None (Core Tab),TabInsert,GroupInsertText,,,17791
+IdentityEdit,button,None (Core Tab),TabInsert,GroupInsertText,BusinessInfoGallery,,6596
+AddSelectionToBusinessInformationLibrary,button,None (Core Tab),TabInsert,GroupInsertText,BusinessInfoGallery,,17814
+MoreBusinessInformationInsert,button,None (Core Tab),TabInsert,GroupInsertText,BusinessInfoGallery,,17797
+WordArtInsertGallery,gallery,None (Core Tab),TabInsert,GroupInsertText,,,12119
+TextFromFileInsert,button,None (Core Tab),TabInsert,GroupInsertText,,,777
+SymbolInsertGallery,gallery,None (Core Tab),TabInsert,GroupInsertText,,,12322
+SymbolInsert,button,None (Core Tab),TabInsert,GroupInsertText,SymbolInsertGallery,,308
+DateAndTimeInsert,button,None (Core Tab),TabInsert,GroupInsertText,,,768
+OleObjectctInsert,button,None (Core Tab),TabInsert,GroupInsertText,,,546
+GroupInsertLinks,group,None (Core Tab),TabInsert,,,,12599
+HyperlinkInsert,button,None (Core Tab),TabInsert,GroupInsertLinks,,,1576
+BookmarkInsertPublisher,button,None (Core Tab),TabInsert,GroupInsertLinks,,,13798
+GroupHeaderFooter,group,None (Core Tab),TabInsert,,,,13980
+HeaderInsertPublisher,button,None (Core Tab),TabInsert,GroupHeaderFooter,,,17837
+FooterInsertPublisher,button,None (Core Tab),TabInsert,GroupHeaderFooter,,,17838
+PageNumbersGalleryPublisher,gallery,None (Core Tab),TabInsert,GroupHeaderFooter,,,17786
+PageNumber,button,None (Core Tab),TabInsert,GroupHeaderFooter,PageNumbersGalleryPublisher,,1554
+FormatPageNumbers,button,None (Core Tab),TabInsert,GroupHeaderFooter,PageNumbersGalleryPublisher,,21317
+ShowPageNumberOnFirstPage,toggleButton,None (Core Tab),TabInsert,GroupHeaderFooter,PageNumbersGalleryPublisher,,22639
+TabPageDesign,tab,None (Core Tab),,,,,20398
+GroupTemplate,group,None (Core Tab),TabPageDesign,,,,17218
+TemplateChange,button,None (Core Tab),TabPageDesign,GroupTemplate,,,17219
+PageOptionsDialog,button,None (Core Tab),TabPageDesign,GroupTemplate,,,6672
+GroupPageSetup,group,None (Core Tab),TabPageDesign,,,,11551
+PageMarginsGallery,gallery,None (Core Tab),TabPageDesign,GroupPageSetup,,,11475
+MarginsCustomMargins,button,None (Core Tab),TabPageDesign,GroupPageSetup,PageMarginsGallery,,12795
+PageOrientationGallery,gallery,None (Core Tab),TabPageDesign,GroupPageSetup,,,11533
+PageSizeGallery,gallery,None (Core Tab),TabPageDesign,GroupPageSetup,,,12610
+PageSetupDialog,button,None (Core Tab),TabPageDesign,GroupPageSetup,PageSizeGallery,,247
+PageSizeCreateNew,button,None (Core Tab),TabPageDesign,GroupPageSetup,PageSizeGallery,,21272
+PageSizesMorePreset,button,None (Core Tab),TabPageDesign,GroupPageSetup,PageSizeGallery,,21271
+PageSetupDialog,button (dialogBoxLauncher),None (Core Tab),TabPageDesign,GroupPageSetup,,,247
+GroupPageLayout,group,None (Core Tab),TabPageDesign,,,,17250
+LayoutGuidesGallery,gallery,None (Core Tab),TabPageDesign,GroupPageLayout,,,17251
+AddHorizontalRulerGuide,button,None (Core Tab),TabPageDesign,GroupPageLayout,LayoutGuidesGallery,,6573
+AddVerticalRulerGuide,button,None (Core Tab),TabPageDesign,GroupPageLayout,LayoutGuidesGallery,,6574
+FormatRulerGuides,button,None (Core Tab),TabPageDesign,GroupPageLayout,LayoutGuidesGallery,,9414
+LayoutGridGuides,button,None (Core Tab),TabPageDesign,GroupPageLayout,LayoutGuidesGallery,,19628
+AlignToLabel,labelControl,None (Core Tab),TabPageDesign,GroupPageLayout,,,21443
+SnapToGuides,checkBox,None (Core Tab),TabPageDesign,GroupPageLayout,,,6568
+SnapToObjects,checkBox,None (Core Tab),TabPageDesign,GroupPageLayout,,,21444
+GroupPages,group,None (Core Tab),TabPageDesign,,,,18336
+PageDelete,button,None (Core Tab),TabPageDesign,GroupPages,,,6551
+MovePage,button,None (Core Tab),TabPageDesign,GroupPages,,,7231
+RenamePagePublisher,button,None (Core Tab),TabPageDesign,GroupPages,,,7234
+GroupSchemes,group,None (Core Tab),TabPageDesign,,,,16729
+SchemeColorsGallery,gallery,None (Core Tab),TabPageDesign,GroupSchemes,,,20557
+ThemeColorsCreateNew,button,None (Core Tab),TabPageDesign,GroupSchemes,SchemeColorsGallery,,12680
+SchemeFontsGallery,gallery,None (Core Tab),TabPageDesign,GroupSchemes,,,20558
+ThemeFontsCreateNew,button,None (Core Tab),TabPageDesign,GroupSchemes,SchemeFontsGallery,,12681
+SchemeFontsOptions,button,None (Core Tab),TabPageDesign,GroupSchemes,SchemeFontsGallery,,18335
+GroupPageBackground,group,None (Core Tab),TabPageDesign,,,,13982
+ApplyImageToBackgroundMenu,splitButton,None (Core Tab),TabPageDesign,GroupPageBackground,,,24591
+ApplyImageBackgroundFill,button,None (Core Tab),TabPageDesign,GroupPageBackground,ApplyImageToBackgroundMenu,,24592
+ApplyImageBackgroundTile,button,None (Core Tab),TabPageDesign,GroupPageBackground,ApplyImageToBackgroundMenu,,24593
+FormatBackground,gallery,None (Core Tab),TabPageDesign,GroupPageBackground,,,3489
+MoreBackgrounds,button,None (Core Tab),TabPageDesign,GroupPageBackground,FormatBackground,,18334
+MasterPageGallery,gallery,None (Core Tab),TabPageDesign,GroupPageBackground,,,17252
+SendToMasterPage,button,None (Core Tab),TabPageDesign,GroupPageBackground,MasterPageGallery,,6570
+MasterPageView,toggleButton,None (Core Tab),TabPageDesign,GroupPageBackground,MasterPageGallery,,6553
+MasterPageApply,button,None (Core Tab),TabPageDesign,GroupPageBackground,MasterPageGallery,,7237
+TabMailings,tab,None (Core Tab),,,,,11539
+GroupMailMergeStartPublisher,group,None (Core Tab),TabMailings,,,,17827
+MailMergeStartMailMergeMenu,splitButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,,,12807
+MailMergeStart,toggleButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeStartMailMergeMenu,,17247
+MailMergeWizard,toggleButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeStartMailMergeMenu,,6070
+MailMergeStartEmailMergeMenu,splitButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,,,16764
+EmailMergeStart,toggleButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeStartEmailMergeMenu,,17248
+EmailMergeWizard,toggleButton,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeStartEmailMergeMenu,,12061
+MailMergeSelectRecipients,menu,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,,,12815
+MailMergeCreateList,button,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeSelectRecipients,,5912
+MailMergeRecepientsUseExistingList,button,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeSelectRecipients,,2246
+MailMergeRecepientsUseOutlookContacts,button,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeSelectRecipients,,15277
+MmpCancel,button,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,MailMergeSelectRecipients,,6656
+MailMergeRecipientsEditList,button,None (Core Tab),TabMailings,GroupMailMergeStartPublisher,,,6349
+GroupMailMergeWriteInsertFields,group,None (Core Tab),TabMailings,,,,11559
+MailMergeFieldInsertGallery,gallery,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,17828
+MailMergeAddressBlockInsert,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,6346
+MailMergeGreetingLineInsert,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,6347
+MailMergePictureFieldInsertGallery,gallery,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,17829
+MailMergePictureFieldInsert,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergePictureFieldInsertGallery,,17242
+PersonalizedHyperlinkInsert,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,12062
+MailMergeFieldFormatMenu,menu,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,,,17831
+MailMergeEditAddressBlock,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergeFieldFormatMenu,,6468
+MailMergeEditGreetingLine,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergeFieldFormatMenu,,6469
+MailMergeFieldDateTimeFormat,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergeFieldFormatMenu,,11696
+MailMergeFieldCurrencyFormat,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergeFieldFormatMenu,,11697
+MailMergeFieldNumberFormat,button,None (Core Tab),TabMailings,GroupMailMergeWriteInsertFields,MailMergeFieldFormatMenu,,11698
+GroupMailMergePreviewResults,group,None (Core Tab),TabMailings,,,,11560
+MailMergeResultsPreview,toggleButton,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,163
+MailMergeGoToFirstRecord,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,154
+MailMergeGoToPreviousRecord,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,155
+MailMergeGoToEntry,control,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,17241
+MailMergeGoToNextRecord,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,156
+MailMergeGotToLastRecord,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,157
+MailMergeFindRecipient,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,6539
+ExcludeSelectedRecord,button,None (Core Tab),TabMailings,GroupMailMergePreviewResults,,,17836
+GroupMailMergeFinish,group,None (Core Tab),TabMailings,,,,11561
+MailMergeFinishAndMergeMenu,menu,None (Core Tab),TabMailings,GroupMailMergeFinish,,,12796
+MergeToPrint,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFinishAndMergeMenu,,17243
+MergeToNewPublication,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFinishAndMergeMenu,,17244
+MergeToExistingPublication,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFinishAndMergeMenu,,17245
+MailMergeMergeToEMail,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFinishAndMergeMenu,,5908
+MailMergeFollowupMenu,menu,None (Core Tab),TabMailings,GroupMailMergeFinish,,,17832
+MailMergePrintRecipientList,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFollowupMenu,,17833
+MailMergeSaveRecipientList,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFollowupMenu,,17834
+MailMergeExportRecipientList,button,None (Core Tab),TabMailings,GroupMailMergeFinish,MailMergeFollowupMenu,,17835
+TabReviewWord,tab,None (Core Tab),,,,,11540
+GroupProofing,group,None (Core Tab),TabReviewWord,,,,11546
+Spelling,button,None (Core Tab),TabReviewWord,GroupProofing,,,2
+ResearchPane,toggleButton,None (Core Tab),TabReviewWord,GroupProofing,,,7343
+Thesaurus,button,None (Core Tab),TabReviewWord,GroupProofing,,,9056
+GroupLanguage,group,None (Core Tab),TabReviewWord,,,,19382
+TranslateSelected,button,None (Core Tab),TabReviewWord,GroupLanguage,,,22095
+LanguageCommands,menu,None (Core Tab),TabReviewWord,GroupLanguage,,,22144
+SetLanguage,button,None (Core Tab),TabReviewWord,GroupLanguage,LanguageCommands,,790
+LanguagePreferences,button,None (Core Tab),TabReviewWord,GroupLanguage,LanguageCommands,,22145
+ImeDictionaryUpdate,button,None (Core Tab),TabReviewWord,GroupLanguage,,,827
+HangulHanjaConversionPowerPoint,button,None (Core Tab),TabReviewWord,GroupLanguage,,,2978
+GroupChineseTranslation,group,None (Core Tab),TabReviewWord,,,,15600
+TranslateToSimplifiedChinese,button,None (Core Tab),TabReviewWord,GroupChineseTranslation,,,4025
+TranslateToTraditionalChinese,button,None (Core Tab),TabReviewWord,GroupChineseTranslation,,,3997
+ChineseTranslationDialog,button,None (Core Tab),TabReviewWord,GroupChineseTranslation,,,3958
+TabAddIns,tab,None (Core Tab),,,,,12308
+GroupAddInsMenuCommands,group,None (Core Tab),TabAddIns,,,,13950
+GroupAddInsToolbarCommands,group,None (Core Tab),TabAddIns,,,,13951
+GroupAddInsCustomToolbars,group,None (Core Tab),TabAddIns,,,,14337
+TabView,tab,None (Core Tab),,,,,11541
+GroupViewsPublisher,group,None (Core Tab),TabView,,,,20399
+ViewNormalView,toggleButton,None (Core Tab),TabView,GroupViewsPublisher,,,20400
+ViewMasterView,toggleButton,None (Core Tab),TabView,GroupViewsPublisher,,,20401
+GroupPublicationViews,group,None (Core Tab),TabView,,,,17225
+ViewSinglePage,toggleButton,None (Core Tab),TabView,GroupPublicationViews,,,17779
+ViewTwoPages,toggleButton,None (Core Tab),TabView,GroupPublicationViews,,,22260
+GroupViewShowHide,group,None (Core Tab),TabView,,,,15640
+BoundariesShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,6556
+GuidesShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,18108
+FieldsShowHidePublisher,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,17793
+ViewRulerPowerPoint,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,179
+PageNavigationShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,19616
+ScratchAreaShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,20394
+GraphicsManagerShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,6587
+BaselineGuidesShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,7766
+HorizontalBaselineGuidesShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,7767
+VerticalBaselineGuidesShowHide,checkBox,None (Core Tab),TabView,GroupViewShowHide,,,7768
+GroupZoom,group,None (Core Tab),TabView,,,,11813
+ZoomCurrent100,button,None (Core Tab),TabView,GroupZoom,,,16027
+ZoomOnePage,button,None (Core Tab),TabView,GroupZoom,,,5
+ZoomClassic,comboBox,None (Core Tab),TabView,GroupZoom,,,1733
+ZoomPageWidth,button,None (Core Tab),TabView,GroupZoom,,,6
+ZoomToSelectionPublisher,button,None (Core Tab),TabView,GroupZoom,,,6611
+GroupWindow,group,None (Core Tab),TabView,,,,15641
+WindowsArrangeAll,button,None (Core Tab),TabView,GroupWindow,,,298
+WindowsCascade,button,None (Core Tab),TabView,GroupWindow,,,1826
+WindowSwitchWindowsMenuWord,menu,None (Core Tab),TabView,GroupWindow,,,12670
+WindowMoreWindowsDialog,toggleButton,None (Core Tab),TabView,GroupWindow,WindowSwitchWindowsMenuWord,,959
+TabWeb,tab,None (Core Tab),,,,,20070
+GroupWebPreview,group,None (Core Tab),TabWeb,,,,20071
+WebPagePreview,button,None (Core Tab),TabWeb,GroupWebPreview,,,3655
+GroupWebPageNavigation,group,None (Core Tab),TabWeb,,,,20072
+HyperlinkInsert,button,None (Core Tab),TabWeb,GroupWebPageNavigation,,,1576
+Hotspot,button,None (Core Tab),TabWeb,GroupWebPageNavigation,,,6580
+NavigationBarInsert,button,None (Core Tab),TabWeb,GroupWebPageNavigation,,,7752
+BookmarkInsertPublisher,button,None (Core Tab),TabWeb,GroupWebPageNavigation,,,13798
+GroupWebCode,group,None (Core Tab),TabWeb,,,,20073
+FormControlInsertMenu,menu,None (Core Tab),TabWeb,GroupWebCode,,,20075
+WebControlTextBox,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3943
+WebControlTextArea,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3944
+WebControlCheckBox,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3939
+WebControlOptionButton,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3940
+WebControlListBox,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3942
+WebControlSubmit,toggleButton,None (Core Tab),TabWeb,GroupWebCode,FormControlInsertMenu,,3945
+GroupWebOptions,group,None (Core Tab),TabWeb,,,,20074
+WebPageOptions,button,None (Core Tab),TabWeb,GroupWebOptions,,,7675
+TabDeveloper,tab,None (Core Tab),,,,,12557
+GroupCode,group,None (Core Tab),TabDeveloper,,,,12556
+VisualBasic,button,None (Core Tab),TabDeveloper,GroupCode,,,1695
+MacroPlay,button,None (Core Tab),TabDeveloper,GroupCode,,,186
+MacroSecurity,button,None (Core Tab),TabDeveloper,GroupCode,,,3627
+GroupAddins,group,None (Core Tab),TabDeveloper,,,,18732
+AddInManager,button,None (Core Tab),TabDeveloper,GroupAddins,,,943
+HelpTab,tab,None (Core Tab),,,,,27543
+GroupHelpAndSupport,group,None (Core Tab),HelpTab,,,,27544
+Help,button,None (Core Tab),HelpTab,GroupHelpAndSupport,,,984
+ContactUs,button,None (Core Tab),HelpTab,GroupHelpAndSupport,,,7903
+OfficeFeedbackHelpTab,button,None (Core Tab),HelpTab,GroupHelpAndSupport,,,33241
+WhatsNewRecentUpdates,button,None (Core Tab),HelpTab,GroupHelpAndSupport,,,27055
+TabMasterPage,tab,None (Core Tab),,,,,17778
+GroupMasterPage,group,None (Core Tab),TabMasterPage,,,,17693
+MasterPageAddNew,button,None (Core Tab),TabMasterPage,GroupMasterPage,,,7437
+MasterPageTwoPages,toggleButton,None (Core Tab),TabMasterPage,GroupMasterPage,,,7486
+MasterPageApplyMenu,menu,None (Core Tab),TabMasterPage,GroupMasterPage,,,17781
+MasterPageApplyAll,button,None (Core Tab),TabMasterPage,GroupMasterPage,MasterPageApplyMenu,,17823
+MasterPageApplyCurrent,button,None (Core Tab),TabMasterPage,GroupMasterPage,MasterPageApplyMenu,,17824
+MasterPageApply,button,None (Core Tab),TabMasterPage,GroupMasterPage,MasterPageApplyMenu,,7237
+MasterPageDuplicate,button,None (Core Tab),TabMasterPage,GroupMasterPage,,,7438
+MasterPageRename,button,None (Core Tab),TabMasterPage,GroupMasterPage,,,7439
+MasterPageDelete,button,None (Core Tab),TabMasterPage,GroupMasterPage,,,7440
+GroupHeaderFooterPublisher,group,None (Core Tab),TabMasterPage,,,,17780
+HeaderOrFooterShow,button,None (Core Tab),TabMasterPage,GroupHeaderFooterPublisher,,,237
+MasterPageNumberInsert,button,None (Core Tab),TabMasterPage,GroupHeaderFooterPublisher,,,17815
+DateInsert,button,None (Core Tab),TabMasterPage,GroupHeaderFooterPublisher,,,125
+TimeInsert,button,None (Core Tab),TabMasterPage,GroupHeaderFooterPublisher,,,126
+GroupMasterClose,group,None (Core Tab),TabMasterPage,,,,13123
+MasterPageCloseEdit,button,None (Core Tab),TabMasterPage,GroupMasterClose,,,7441
+FileOpenUsingBackstage,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,25267
+FileSave,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,3
+FilePrintQuick,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,2521
+FilePrintPreview,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,109
+Spelling,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,2
+Undo,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,128
+Redo,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,129
+FileOpenRecentFile,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,21439
+PointerModeOptions,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,25419
+FileLinksToFiles,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,759
+OleObjectEdit,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1542
+OleObjectOpen,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1543
+OleConvert,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1967
+ImeReconvert,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,3720
+EditTextInWord,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6576
+SendCopySendToMailRecipient,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,3738
+EnvelopeSendAllPages,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,16845
+SendNotesAsAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,3739
+SendAsPdfAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,14385
+SendAsXpsAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,14386
+EmailPreview,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,9418
+RuledLinesDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6597
+ObjectsSelect,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,182
+TabsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,780
+TableAutoFormat,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,107
+PictureDisplay,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6555
+ObjectNudgeUp,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1035
+ObjectNudgeLeft,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1037
+ObjectNudgeRight,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1038
+ObjectNudgeDown,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1036
+CreateMap,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,1741
+BackgroundSound,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,7753
+PrintColorSchemeSample,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,13392
+FontManagerDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6588
+ColorSeparationsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6584
+AdvancedFileProperties,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,750
+PagePrevious,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,316
+PageNext,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,317
+AutoCorrect,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,793
+LaunchTrustCenter,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,13796
+ShareWithBuildingBlockCommunity,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,17801
+SnapToRulerMarks,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,6567
+DesignChecker,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,6566
+About,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,927
+MinimizeRibbon,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,16164
+ShareWithTemplateCommunity,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,17802
+FontFillEffects,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,7038
+FileOpen,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,23
+OfficeFeedbackBackstage,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,27302
+ManagePrivacy,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,33756
+GroupTextEffects,group,None (Not in the Ribbon),None (Not in the Ribbon),,,,20986
+FontShadow,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),GroupTextEffects,,,2804
+FontOutline,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),GroupTextEffects,,,2803
+FontEngrave,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),GroupTextEffects,,,6622
+FontEmboss,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),GroupTextEffects,,,6621
+ObjectBringToFront,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,166
+ClipArtInsertDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,20868
+Copy,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,19
+PictureCrop,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,732
+Cut,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,21
+FontSizeDecrease,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,404
+TextBoxInsert,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,139
+TextBoxInsertVertical,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,318
+Font,comboBox,None (Not in the Ribbon),None (Not in the Ribbon),,,,1728
+FontColorPicker,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,11949
+FontColorMoreColorsDialogPowerPoint,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FontColorPicker,,4262
+FillTextTintShade,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FontColorPicker,,24112
+EyedropperFontColor,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FontColorPicker,,16185
+TextFillEffects,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FontColorPicker,,24322
+FontSize,comboBox,None (Not in the Ribbon),None (Not in the Ribbon),,,,1731
+ObjectFormatDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,962
+FormatPainter,control,None (Not in the Ribbon),None (Not in the Ribbon),,,,108
+ObjectsGroup,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,164
+FontSizeIncrease,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,403
+PictureInsertFromFile,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,2619
+TableInsertGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,13821
+TableInsertDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),TableInsertGallery,,3680
+MacroPlay,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,186
+FileNew,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,18
+PagePartsGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,17805
+AddSelectionToPagePartsLibrary,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),PagePartsGallery,,17810
+MorePagePartsInsert,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),PagePartsGallery,,17798
+Paste,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,22
+FileSaveAs,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,748
+ObjectSendBackward,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,171
+ObjectSendToBack,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,167
+ShapeFillColorPicker,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,11689
+ObjectFillMoreColorsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,1051
+FillTintShade,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,24953
+EyedropperFillColor,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,16183
+ObjectPictureFill,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,12612
+ShapeFillGradientGalleryClassic,gallery,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,13870
+ShapeFillEffectMoreGradientsDialogClassic,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,ShapeFillGradientGalleryClassic,15174
+ShapeFillTextureGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,11531
+ShapeFillEffectMoreTexturesDialogClassic,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,ShapeFillTextureGallery,15175
+ShapeFillEffectPatternClassic,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ShapeFillColorPicker,,15176
+OutlineColorPicker,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,11690
+ObjectBorderOutlineColorMoreColorsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,1052
+LineTintShade,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,24954
+EyedropperLineColor,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,16184
+OutlineWeightGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,11866
+LineStylesDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,OutlineWeightGallery,1054
+OutlineDashesGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,11865
+LineStylesDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,OutlineDashesGallery,1054
+ArrowStyleGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,11864
+ArrowsMore,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,ArrowStyleGallery,1055
+OutlineLinePatternFill,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),OutlineColorPicker,,1053
+ShapesInsertGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,11529
+ParagraphStylesGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,18127
+ParagraphStylesImport,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ParagraphStylesGallery,,18128
+ParagraphStylesNew,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),ParagraphStylesGallery,,18129
+TextWrappingGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,17224
+TextWrappingInLineWithText,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),TextWrappingGallery,,1372
+LayoutOptionsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),TextWrappingGallery,,14181
+ObjectsUngroup,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,165
+WordArtInsertGallery,gallery,None (Not in the Ribbon),None (Not in the Ribbon),,,,12119
+ClipArtInsert,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,682
+IdentityEdit,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,6596
+FileEmailAsPdfEmailAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,15730
+FileEmailAsXpsEmailAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,15731
+FileExit,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,752
+ApplicationOptionsDialog,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,11323
+FilePrintMenu,splitButton,None (Not in the Ribbon),None (Not in the Ribbon),,,,14478
+FilePrint,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FilePrintMenu,,4
+FilePrintQuick,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FilePrintMenu,,2521
+FilePrintPreview,toggleButton,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FilePrintMenu,,109
+FilePrint,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,4
+FileSaveAsPdfOrXps,button,None (Not in the Ribbon),None (Not in the Ribbon),,,,12499
+FileSendMenu,menu,None (Not in the Ribbon),None (Not in the Ribbon),,,,11535
+SendCopySendToMailRecipient,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,3738
+EnvelopeSendAllPages,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,16845
+FileEmailAsPdfEmailAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,15730
+FileEmailAsXpsEmailAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,15731
+EmailPreview,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,9418
+SendNotesAsAttachment,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,3739
+EmailCloseEnvelope,button,None (Not in the Ribbon),None (Not in the Ribbon),None (Not in the Ribbon),FileSendMenu,,11840
+TabSetCatalogMerge,tabSet,,,,,,18410
+TabCatalogMerge,tab,TabSetCatalogMerge,,,,,18409
+GroupCatalogMergeStart,group,TabSetCatalogMerge,TabCatalogMerge,,,,18396
+CatalogMergeSelectRecipients,menu,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeStart,,,18408
+CatalogMergeCreateList,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeStart,CatalogMergeSelectRecipients,,18423
+CatalogMergeOpenDataSource,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeStart,CatalogMergeSelectRecipients,,18424
+CatalogMergeUseOutlookContacts,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeStart,CatalogMergeSelectRecipients,,18425
+CatalogMergeEditList,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeStart,,,18414
+GroupCatalogMergeLayoutCanvases,group,TabSetCatalogMerge,TabCatalogMerge,,,,18397
+CatalogMergePickCatalogPageLayout,gallery,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,,,18398
+CatalogMergeRowsColumnsGallery,gallery,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,,,18403
+CatalogMergeMoreRowsColumns,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,CatalogMergeRowsColumnsGallery,,18404
+CatalogMergeFillOrderMenu,menu,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,,,18402
+CatalogMergeFillAcross,toggleButton,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,CatalogMergeFillOrderMenu,,18400
+CatalogMergeFillDown,toggleButton,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,CatalogMergeFillOrderMenu,,18401
+CatalogMergePickLayoutCanvases,gallery,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeLayoutCanvases,,,18399
+GroupCatalogMergeInsertFields,group,TabSetCatalogMerge,TabCatalogMerge,,,,18406
+CatalogMergeInsertTextFieldsGallery,gallery,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeInsertFields,,,18416
+CatalogMergeInsertPictureFieldsGallery,gallery,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeInsertFields,,,18417
+CatalogMergeMorePictureOptions,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeInsertFields,CatalogMergeInsertPictureFieldsGallery,,18420
+GroupCatalogMergePreviewResults,group,TabSetCatalogMerge,TabCatalogMerge,,,,18415
+CatalogMergeResultsPreview,toggleButton,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18426
+CatalogMergeGoToFirstRecord,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18427
+CatalogMergeGoToPreviousRecord,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18428
+CatalogMergeGoToPage,control,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18421
+CatalogMergeGoToNextRecord,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18429
+CatalogMergeGoToLastRecord,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18430
+CatalogMergeFindRecipient,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,18433
+CatalogMergeExcludeSelectedRecord,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergePreviewResults,,,20884
+GroupCatalogMergeFinish,group,TabSetCatalogMerge,TabCatalogMerge,,,,18407
+CatalogMergeMergeToNewPublication,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeFinish,,,18431
+CatalogMergeMergeToExistingPublication,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeFinish,,,18432
+CatalogMergeMergeToPrinter,button,TabSetCatalogMerge,TabCatalogMerge,GroupCatalogMergeFinish,,,18418
+TabSetDrawingToolsClassic,tabSet,,,,,,14605
+TabDrawingToolsFormat,tab,TabSetDrawingToolsClassic,,,,,11528
+GroupShapes,group,TabSetDrawingToolsClassic,TabDrawingToolsFormat,,,,11549
+ShapesInsertGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,,,11529
+ObjectEditShapeMenu,menu,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,,,12317
+ObjectEditPoints,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,ObjectEditShapeMenu,,206
+TextWrappingEditWrapPoints,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,ObjectEditShapeMenu,,1372
+ShapeRerouteConnectors,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,ObjectEditShapeMenu,,1033
+ShapeChangeShapeGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,,,11530
+ObjectEditText,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapes,,,1401
+GroupShapeStyles,group,TabSetDrawingToolsClassic,TabDrawingToolsFormat,,,,11594
+ShapeStylesGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,,,11532
+ShapeFillColorPicker,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,,,11689
+ObjectFillMoreColorsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,1051
+FillTintShade,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,24953
+EyedropperFillColor,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,16183
+ObjectPictureFill,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,12612
+ShapeFillGradientGalleryClassic,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,13870
+ShapeFillEffectMoreGradientsDialogClassic,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,ShapeFillGradientGalleryClassic,15174
+ShapeFillTextureGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,11531
+ShapeFillEffectMoreTexturesDialogClassic,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,ShapeFillTextureGallery,15175
+ShapeFillEffectPatternClassic,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeFillColorPicker,,15176
+OutlineColorPicker,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,,,11690
+ObjectBorderOutlineColorMoreColorsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,1052
+LineTintShade,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,24954
+EyedropperLineColor,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,16184
+OutlineWeightGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,11866
+LineStylesDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,OutlineWeightGallery,1054
+OutlineDashesGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,11865
+LineStylesDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,OutlineDashesGallery,1054
+ArrowStyleGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,11864
+ArrowsMore,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,ArrowStyleGallery,1055
+OutlineLinePatternFill,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,OutlineColorPicker,,1053
+ShapeEffectsMenu,menu,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,,,14861
+ObjectEffectShadowGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,12118
+ShadowOptionsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,ObjectEffectShadowGallery,12684
+ReflectionGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,14229
+ReflectionsMoreOptions,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,ReflectionGallery,17742
+ObjectEffectGlowGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,12115
+GlowColorPicker,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,ObjectEffectGlowGallery,14766
+GlowsMoreOptions,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,ObjectEffectGlowGallery,17744
+ObjectEffectSoftEdgesGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,12102
+SoftEdgesMoreOptions,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,ObjectEffectSoftEdgesGallery,17746
+BevelShapeGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,14696
+_3DLightGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,BevelShapeGallery,14663
+_3DMaterialGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,BevelShapeGallery,14712
+_3DBevelOptionsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,BevelShapeGallery,13233
+_3DRotationGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,,11644
+_3DRotationOptionsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,ShapeEffectsMenu,_3DRotationGallery,13232
+ObjectFormatDialog,button (dialogBoxLauncher),TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupShapeStyles,,,962
+GroupTableArrange,group,TabSetDrawingToolsClassic,TabDrawingToolsFormat,,,,17217
+TextWrappingGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,17224
+TextWrappingInLineWithText,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,TextWrappingGallery,,1372
+LayoutOptionsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,TextWrappingGallery,,14181
+ObjectBringForwardMenu,splitButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,17239
+ObjectBringForward,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectBringForwardMenu,,170
+ObjectBringToFront,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectBringForwardMenu,,166
+ObjectSendBackwardMenu,splitButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,17240
+ObjectSendBackward,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectSendBackwardMenu,,171
+ObjectSendToBack,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectSendBackwardMenu,,167
+ObjectAlignMenu,menu,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,11920
+ObjectsAlignLeft,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,664
+ObjectsAlignCenterHorizontal,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,668
+ObjectsAlignRight,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,665
+ObjectsAlignTop,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,666
+ObjectsAlignMiddleVertical,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,669
+ObjectsAlignBottom,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,667
+AlignDistributeHorizontallyClassic,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,408
+AlignDistributeVerticallyClassic,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,465
+AlignRelativeToPage,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectAlignMenu,,1039
+ObjectsGroup,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,164
+ObjectsUngroup,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,165
+ObjectRotateGallery,gallery,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,,,11924
+ObjectRotateFree,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectRotateGallery,,688
+ObjectRotationOptionsDialog,button,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupTableArrange,ObjectRotateGallery,,15678
+GroupSizeClassic,group,TabSetDrawingToolsClassic,TabDrawingToolsFormat,,,,15284
+ShapeHeight,control,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupSizeClassic,,,13915
+ShapeWidth,control,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupSizeClassic,,,13916
+MeasurementsShow,toggleButton,TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupSizeClassic,,,17821
+ObjectSizeDialogClassic,button (dialogBoxLauncher),TabSetDrawingToolsClassic,TabDrawingToolsFormat,GroupSizeClassic,,,14606
+TabSetTextBoxTools,tabSet,,,,,,13944
+TabTextBoxToolsFormat,tab,TabSetTextBoxTools,,,,,14472
+GroupTextBoxText,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,11580
+TextFitMenuPublisher,menu,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,,,17234
+CopyFitUnmatched,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,TextFitMenuPublisher,,6562
+CopyFitHalfMatched,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,TextFitMenuPublisher,,6563
+CopyFitGrow,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,TextFitMenuPublisher,,17235
+CopyFitNone,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,TextFitMenuPublisher,,6561
+TextFlowVerticalToggle,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,,,2875
+HyphenationOptions,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,,,2800
+TextBoxFormat,button (dialogBoxLauncher),TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTextBoxText,,,3064
+GroupFont,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,11543
+Font,comboBox,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,1728
+FontSize,comboBox,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,1731
+FontSizeIncrease,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,403
+FontSizeDecrease,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,404
+ClearFormatting,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,11739
+AsianLayoutPhoneticGuide,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,3511
+Bold,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,113
+Italic,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,114
+Underline,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,115
+Subscript,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,58
+Superscript,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,57
+ChangeCaseGalleryPublisher,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,20421
+CharacterSpacingGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,14015
+CharacterSpacingDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,CharacterSpacingGallery,,6559
+FontColorPicker,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,11949
+FontColorMoreColorsDialogPowerPoint,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,FontColorPicker,,4262
+FillTextTintShade,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,FontColorPicker,,24112
+EyedropperFontColor,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,FontColorPicker,,16185
+TextFillEffects,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,FontColorPicker,,24322
+AsianLayoutCharactersEnclose,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,3969
+FontDialog,button (dialogBoxLauncher),TabSetTextBoxTools,TabTextBoxToolsFormat,GroupFont,,,253
+GroupAlignment,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,11871
+TextBoxAlignTopLeft,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20403
+TextBoxAlignTopCenter,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20404
+TextBoxAlignTopRight,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20405
+TextBoxAlignMiddleLeft,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20406
+TextBoxAlignMiddleCenter,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20407
+TextBoxAlignMiddleRight,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20408
+TextBoxAlignBottomLeft,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20409
+TextBoxAlignBottomCenter,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20410
+TextBoxAlignBottomRight,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,20411
+TableColumnsGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,11950
+TextboxColumnsPublisher,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,TableColumnsGallery,,17236
+TextBoxMarginGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,,,17237
+TextBoxMargins,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupAlignment,TextBoxMarginGallery,,17238
+GroupLinking,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,17232
+TextBoxLinkCreate,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupLinking,,,2308
+TextBoxLinkBreak,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupLinking,,,2309
+TextBoxNextLinked,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupLinking,,,2310
+TextBoxPreviousLinked,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupLinking,,,2311
+GroupWordArtStyles,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,14834
+TextStylesGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,,,14839
+TextFillColorPicker,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,,,14835
+FontColorMoreColorsDialogPowerPoint,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextFillColorPicker,,4262
+FillTextTintShade,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextFillColorPicker,,24112
+EyedropperFontColor,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextFillColorPicker,,16185
+TextFillEffects,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextFillColorPicker,,24322
+TextOutlineColorPicker,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,,,14836
+TextOutlineColorMoreColorsDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,14837
+LineTextTintShade,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,24113
+EyedropperLineColorText,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,24114
+TextOutlineWeightGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,14847
+TextOutlineDashesGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,14845
+TextOutlineEffects,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextOutlineColorPicker,,24323
+TextEffectsMenu,menu,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,,,14838
+TextEffectShadowGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,,14848
+TextEffectsMoreShadowsDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,TextEffectShadowGallery,14849
+TextReflectionGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,,14857
+TextEffectsReflectionsMoreOptions,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,TextReflectionGallery,17743
+TextEffectGlowGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,,14854
+TextGlowColorPicker,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,14855
+TextGlowColorMoreColorsDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,14856
+TextEffectsGlowsMoreOptions,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,17745
+BevelTextGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,,15075
+TextEffectsBevelMore3DOptionsDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,TextEffectsMenu,BevelTextGallery,14851
+TextFillEffects,button (dialogBoxLauncher),TabSetTextBoxTools,TabTextBoxToolsFormat,GroupWordArtStyles,,,24322
+GroupTypography,group,TabSetTextBoxTools,TabTextBoxToolsFormat,,,,20987
+DropCapGalleryPublisher,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,17789
+DropCapOptionsDialog,button,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,DropCapGalleryPublisher,,289
+NumberStyleGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,20988
+LigatureGallery,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,20989
+StylisticSetsMenu,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,20990
+Swash,toggleButton,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,20991
+StylisticAlternate,gallery,TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,20992
+FontDialog,button (dialogBoxLauncher),TabSetTextBoxTools,TabTextBoxToolsFormat,GroupTypography,,,253
+TabSetWordArtTools,tabSet,,,,,,13941
+TabWordArtToolsFormat,tab,TabSetWordArtTools,,,,,12806
+GroupWordArtText,group,TabSetWordArtTools,TabWordArtToolsFormat,,,,11550
+WordArtEditTextClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,,,2094
+WordArtSpacingMenu,menu,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,,,13134
+WordArtSpacingVeryTight,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1356
+WordArtSpacingTight,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1357
+WordArtSpacingNormal,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1358
+WordArtSpacingLoose,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1359
+WordArtSpacingVeryLoose,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1360
+WordArtSpacingKernCharacterPairs,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,WordArtSpacingMenu,,1361
+WordArtEvenTextHeightClassic,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,,,1063
+WordArtVerticalText,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,,,1061
+TextAlignMenu,menu,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,,,13135
+TextAlignLeft,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1108
+TextAlignCenter,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1109
+TextAlignRight,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1352
+TextAlignWordJustify,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1354
+TextAlignLetterJustify,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1353
+TextAlignStretchJustify,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtText,TextAlignMenu,,1355
+GroupWordArtStylesClassic,group,TabSetWordArtTools,TabWordArtToolsFormat,,,,15085
+WordArtStylesGalleryClassic,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,13819
+WordArtChangeShapeGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,13866
+Drawing1ColorPickerFill,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,15292
+ObjectFillMoreColorsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,1051
+FillTintShade,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,24953
+EyedropperFillColor,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,16183
+ObjectPictureFill,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,12612
+ShapeFillGradientGalleryClassic,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,13870
+ShapeFillEffectMoreGradientsDialogClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,ShapeFillGradientGalleryClassic,15174
+ShapeFillTextureGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,11531
+ShapeFillEffectMoreTexturesDialogClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,ShapeFillTextureGallery,15175
+ShapeFillEffectPatternClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,Drawing1ColorPickerFill,,15176
+ShapeOutlineColorPicker,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,15293
+ObjectBorderOutlineColorMoreColorsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,1052
+LineTintShade,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,24954
+EyedropperLineColor,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,16184
+OutlineWeightGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,11866
+LineStylesDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,OutlineWeightGallery,1054
+OutlineDashesGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,11865
+LineStylesDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,OutlineDashesGallery,1054
+ArrowStyleGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,11864
+ArrowsMore,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,ArrowStyleGallery,1055
+OutlineLinePatternFill,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeOutlineColorPicker,,1053
+ShapeEffectsMenu,menu,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,14861
+ObjectEffectShadowGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,12118
+ShadowOptionsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,ObjectEffectShadowGallery,12684
+ReflectionGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,14229
+ReflectionsMoreOptions,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,ReflectionGallery,17742
+ObjectEffectGlowGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,12115
+GlowColorPicker,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,ObjectEffectGlowGallery,14766
+GlowsMoreOptions,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,ObjectEffectGlowGallery,17744
+ObjectEffectSoftEdgesGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,12102
+SoftEdgesMoreOptions,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,ObjectEffectSoftEdgesGallery,17746
+BevelShapeGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,14696
+_3DLightGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,BevelShapeGallery,14663
+_3DMaterialGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,BevelShapeGallery,14712
+_3DBevelOptionsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,BevelShapeGallery,13233
+_3DRotationGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,,11644
+_3DRotationOptionsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,ShapeEffectsMenu,_3DRotationGallery,13232
+WordArtFormat,button (dialogBoxLauncher),TabSetWordArtTools,TabWordArtToolsFormat,GroupWordArtStylesClassic,,,3062
+GroupTableArrange,group,TabSetWordArtTools,TabWordArtToolsFormat,,,,17217
+TextWrappingGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,17224
+TextWrappingInLineWithText,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,TextWrappingGallery,,1372
+LayoutOptionsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,TextWrappingGallery,,14181
+ObjectBringForwardMenu,splitButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,17239
+ObjectBringForward,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectBringForwardMenu,,170
+ObjectBringToFront,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectBringForwardMenu,,166
+ObjectSendBackwardMenu,splitButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,17240
+ObjectSendBackward,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectSendBackwardMenu,,171
+ObjectSendToBack,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectSendBackwardMenu,,167
+ObjectAlignMenu,menu,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,11920
+ObjectsAlignLeft,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,664
+ObjectsAlignCenterHorizontal,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,668
+ObjectsAlignRight,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,665
+ObjectsAlignTop,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,666
+ObjectsAlignMiddleVertical,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,669
+ObjectsAlignBottom,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,667
+AlignDistributeHorizontallyClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,408
+AlignDistributeVerticallyClassic,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,465
+AlignRelativeToPage,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectAlignMenu,,1039
+ObjectsGroup,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,164
+ObjectsUngroup,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,165
+ObjectRotateGallery,gallery,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,,,11924
+ObjectRotateFree,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectRotateGallery,,688
+ObjectRotationOptionsDialog,button,TabSetWordArtTools,TabWordArtToolsFormat,GroupTableArrange,ObjectRotateGallery,,15678
+GroupSizeClassic,group,TabSetWordArtTools,TabWordArtToolsFormat,,,,15284
+ShapeHeight,control,TabSetWordArtTools,TabWordArtToolsFormat,GroupSizeClassic,,,13915
+ShapeWidth,control,TabSetWordArtTools,TabWordArtToolsFormat,GroupSizeClassic,,,13916
+MeasurementsShow,toggleButton,TabSetWordArtTools,TabWordArtToolsFormat,GroupSizeClassic,,,17821
+ObjectSizeDialogClassic,button (dialogBoxLauncher),TabSetWordArtTools,TabWordArtToolsFormat,GroupSizeClassic,,,14606
+TabSetPictureToolsClassic,tabSet,,,,,,14603
+TabPictureFormatClassic,tab,TabSetPictureToolsClassic,,,,,20559
+GroupInsert,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,11878
+InsertPictureDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupInsert,,,24946
+GroupPictureToolsAdjustClassic,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,21163
+PictureCorrectionsGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,24274
+CorrectionsOptions,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureCorrectionsGallery,,24471
+PictureRecolorGalleryWord,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,13976
+RecolorColorPicker,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureRecolorGalleryWord,,14767
+PictureSetTransparentColor,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureRecolorGalleryWord,,2827
+ColorOptions,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureRecolorGalleryWord,,24470
+PicturesCompress,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,6382
+PictureChangeMenu,menu,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,17825
+PictureChange,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureChangeMenu,,14826
+PictureRemovePicture,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,PictureChangeMenu,,18660
+PictureReset,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,1362
+PictureFormatDialog,button (dialogBoxLauncher),TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsAdjustClassic,,,1440
+GroupPictureToolsSwapClassic,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,21516
+PictureSwapMenu,splitButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsSwapClassic,,,21161
+PictureSwapTwoPicture,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsSwapClassic,PictureSwapMenu,,18658
+PictureSwapTwoPictureFormat,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureToolsSwapClassic,PictureSwapMenu,,18659
+GroupPictureStyles,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,15503
+PictureStylesGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,,,15504
+PictureStyleClear,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureStylesGallery,,18652
+PictureBorderColorPickerClassic,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,,,15784
+ObjectBorderOutlineColorMoreColorsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,1052
+LineTintShade,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,24954
+EyedropperLineColor,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,16184
+OutlineWeightGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,11866
+LineStylesDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,OutlineWeightGallery,1054
+OutlineDashesGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,11865
+LineStylesDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,OutlineDashesGallery,1054
+ArrowStyleGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,11864
+ArrowsMore,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,ArrowStyleGallery,1055
+OutlineLinePatternFill,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureBorderColorPickerClassic,,1053
+PictureEffectsMenu,menu,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,,,15782
+PictureEffectsShadowGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,15554
+ShadowOptionsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureEffectsShadowGallery,12684
+PictureReflectionGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,15562
+ReflectionsMoreOptions,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureReflectionGallery,17742
+PictureEffectsGlowGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,15557
+GlowColorPicker,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureEffectsGlowGallery,14766
+GlowsMoreOptions,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureEffectsGlowGallery,17744
+PictureEffectsSoftEdgesGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,15560
+SoftEdgesMoreOptions,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureEffectsSoftEdgesGallery,17746
+_3DBevelPictureTopGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,14711
+_3DLightGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,_3DBevelPictureTopGallery,14663
+_3DMaterialGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,_3DBevelPictureTopGallery,14712
+_3DBevelOptionsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,_3DBevelPictureTopGallery,13233
+PictureRotationGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,,15565
+_3DRotationOptionsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,PictureEffectsMenu,PictureRotationGallery,13232
+PictureCaptionGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,,,17230
+ObjectFormatDialog,button (dialogBoxLauncher),TabSetPictureToolsClassic,TabPictureFormatClassic,GroupPictureStyles,,,962
+GroupArrangePictures,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,25052
+ArrangeThumbnails,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,24004
+TextWrappingGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,17224
+TextWrappingInLineWithText,toggleButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,TextWrappingGallery,,1372
+LayoutOptionsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,TextWrappingGallery,,14181
+ObjectBringForwardMenu,splitButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,17239
+ObjectBringForward,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectBringForwardMenu,,170
+ObjectBringToFront,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectBringForwardMenu,,166
+ObjectSendBackwardMenu,splitButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,17240
+ObjectSendBackward,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectSendBackwardMenu,,171
+ObjectSendToBack,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectSendBackwardMenu,,167
+ObjectAlignMenu,menu,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,11920
+ObjectsAlignLeft,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,664
+ObjectsAlignCenterHorizontal,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,668
+ObjectsAlignRight,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,665
+ObjectsAlignTop,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,666
+ObjectsAlignMiddleVertical,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,669
+ObjectsAlignBottom,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,667
+AlignDistributeHorizontallyClassic,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,408
+AlignDistributeVerticallyClassic,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,465
+AlignRelativeToPage,toggleButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectAlignMenu,,1039
+ObjectsGroup,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,164
+ObjectsUngroup,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,165
+ObjectRotateGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,,,11924
+ObjectRotateFree,toggleButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectRotateGallery,,688
+ObjectRotationOptionsDialog,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupArrangePictures,ObjectRotateGallery,,15678
+GroupCrop,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,22686
+PictureCropShapeMenu,splitButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,,,24867
+PictureCrop,toggleButton,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,PictureCropShapeMenu,,732
+PictureShapeGallery,gallery,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,PictureCropShapeMenu,,15783
+PictureFitCrop,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,,,18653
+PictureFillCrop,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,,,18654
+PictureClearCrop,button,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupCrop,,,18651
+GroupSize,group,TabSetPictureToolsClassic,TabPictureFormatClassic,,,,11877
+ShapeHeight,control,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupSize,,,13915
+ShapeWidth,control,TabSetPictureToolsClassic,TabPictureFormatClassic,GroupSize,,,13916
+ObjectSizeDialogClassic,button (dialogBoxLauncher),TabSetPictureToolsClassic,TabPictureFormatClassic,GroupSize,,,14606
+TabSetTableTools,tabSet,,,,,,13262
+TabTableToolsDesign,tab,TabSetTableTools,,,,,14133
+GroupTableFormatsPublisher,group,TabSetTableTools,TabTableToolsDesign,,,,17220
+TableFormatsGalleryPublisher,gallery,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,,,17215
+TableAutoFormat,button,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,TableFormatsGalleryPublisher,,107
+TableFillColorPicker,gallery,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,,,17216
+ObjectFillMoreColorsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,TableFillColorPicker,,1051
+FillTintShade,button,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,TableFillColorPicker,,24953
+EyedropperFillColor,button,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,TableFillColorPicker,,16183
+TableFillEffects,button,TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,TableFillColorPicker,,25149
+ObjectFormatDialog,button (dialogBoxLauncher),TabSetTableTools,TabTableToolsDesign,GroupTableFormatsPublisher,,,962
+GroupTableBorders,group,TabSetTableTools,TabTableToolsDesign,,,,17221
+TableDrawBorderPenWeight,dropDown,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,,,2622
+BorderColorPicker,gallery,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,,,12834
+TableBorderColorMoreColorsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,BorderColorPicker,,14824
+TableBorderTintShade,button,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,BorderColorPicker,,24955
+EyedropperLineColor,button,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,BorderColorPicker,,16184
+TableBordersMenu,splitButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,,,12941
+BorderBottom,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,146
+BorderTop,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,145
+BorderLeft,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,147
+BorderRight,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,148
+BorderNone,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,151
+BordersAll,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,1704
+BorderOutside,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,150
+BorderInside,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,149
+BorderInsideHorizontal,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,1840
+BorderInsideVertical,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,1841
+BordersDiagonalPublisher,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTableBorders,TableBordersMenu,,17223
+GroupWordArtStyles,group,TabSetTableTools,TabTableToolsDesign,,,,14834
+TextStylesGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,,,14839
+TextFillColorPicker,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,,,14835
+FontColorMoreColorsDialogPowerPoint,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextFillColorPicker,,4262
+FillTextTintShade,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextFillColorPicker,,24112
+EyedropperFontColor,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextFillColorPicker,,16185
+TextFillEffects,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextFillColorPicker,,24322
+TextOutlineColorPicker,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,,,14836
+TextOutlineColorMoreColorsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,14837
+LineTextTintShade,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,24113
+EyedropperLineColorText,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,24114
+TextOutlineWeightGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,14847
+TextOutlineDashesGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,14845
+TextOutlineEffects,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextOutlineColorPicker,,24323
+TextEffectsMenu,menu,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,,,14838
+TextEffectShadowGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,,14848
+TextEffectsMoreShadowsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,TextEffectShadowGallery,14849
+TextReflectionGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,,14857
+TextEffectsReflectionsMoreOptions,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,TextReflectionGallery,17743
+TextEffectGlowGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,,14854
+TextGlowColorPicker,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,14855
+TextGlowColorMoreColorsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,14856
+TextEffectsGlowsMoreOptions,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,TextEffectGlowGallery,17745
+BevelTextGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,,15075
+TextEffectsBevelMore3DOptionsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,TextEffectsMenu,BevelTextGallery,14851
+TextFillEffects,button (dialogBoxLauncher),TabSetTableTools,TabTableToolsDesign,GroupWordArtStyles,,,24322
+GroupTypography,group,TabSetTableTools,TabTableToolsDesign,,,,20987
+DropCapGalleryPublisher,gallery,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,17789
+DropCapOptionsDialog,button,TabSetTableTools,TabTableToolsDesign,GroupTypography,DropCapGalleryPublisher,,289
+NumberStyleGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,20988
+LigatureGallery,gallery,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,20989
+StylisticSetsMenu,gallery,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,20990
+Swash,toggleButton,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,20991
+StylisticAlternate,gallery,TabSetTableTools,TabTableToolsDesign,GroupTypography,,,20992
+FontDialog,button (dialogBoxLauncher),TabSetTableTools,TabTableToolsDesign,GroupTypography,,,253
+TabTableToolsLayout,tab,TabSetTableTools,,,,,11869
+GroupTable,group,TabSetTableTools,TabTableToolsLayout,,,,14733
+TableSelectMenuPowerPoint,menu,TabSetTableTools,TabTableToolsLayout,GroupTable,,,15313
+TableSelectCell,button,TabSetTableTools,TabTableToolsLayout,GroupTable,TableSelectMenuPowerPoint,,3678
+TableColumnSelect,button,TabSetTableTools,TabTableToolsLayout,GroupTable,TableSelectMenuPowerPoint,,802
+TableRowSelect,button,TabSetTableTools,TabTableToolsLayout,GroupTable,TableSelectMenuPowerPoint,,801
+TableSelect,button,TabSetTableTools,TabTableToolsLayout,GroupTable,TableSelectMenuPowerPoint,,803
+TableShowGridlines,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTable,,,2626
+GroupTableRowsAndColumns,group,TabSetTableTools,TabTableToolsLayout,,,,11916
+TableDeleteRowsAndColumnsMenu,menu,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,,,15314
+TableColumnsDelete,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,TableDeleteRowsAndColumnsMenu,,294
+TableRowsDelete,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,TableDeleteRowsAndColumnsMenu,,293
+TableDelete,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,TableDeleteRowsAndColumnsMenu,,3679
+TableRowsInsertAboveWord,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,,,3681
+TableRowsInsertBelowWord,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,,,3683
+TableColumnsInsertLeft,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,,,3685
+TableColumnsInsertRight,button,TabSetTableTools,TabTableToolsLayout,GroupTableRowsAndColumns,,,3687
+GroupTableMerge,group,TabSetTableTools,TabTableToolsLayout,,,,12938
+MergeCells,button,TabSetTableTools,TabTableToolsLayout,GroupTableMerge,,,798
+SplitCells,button,TabSetTableTools,TabTableToolsLayout,GroupTableMerge,,,800
+CellDiagonalsGallery,gallery,TabSetTableTools,TabTableToolsLayout,GroupTableMerge,,,17820
+GroupTableAlignment,group,TabSetTableTools,TabTableToolsLayout,,,,11571
+TableCellAlignTopLeft,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3914
+TableCellAlignTopCenter,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3915
+TableCellAlignTopRight,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3916
+TableCellAlignMiddleLeft,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3917
+TableCellAlignMiddleCenter,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3918
+TableCellAlignMiddleRight,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3919
+TableCellAlignBottomLeft,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3920
+TableCellAlignBottomCenter,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3921
+TableCellAlignBottomRight,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,3922
+TextFlowVerticalToggle,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,2875
+HyphenationOptions,button,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,2800
+TableCellMarginsGallery,gallery,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,13219
+TableCellCustomMarginsDialog,button,TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,TableCellMarginsGallery,,13250
+ObjectFormatDialog,button (dialogBoxLauncher),TabSetTableTools,TabTableToolsLayout,GroupTableAlignment,,,962
+GroupTableArrange,group,TabSetTableTools,TabTableToolsLayout,,,,17217
+TextWrappingGallery,gallery,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,17224
+TextWrappingInLineWithText,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,TextWrappingGallery,,5934
+TextWrappingEditWrapPoints,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,TextWrappingGallery,,1372
+LayoutOptionsDialog,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,TextWrappingGallery,,14181
+ObjectBringForwardMenu,splitButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,17239
+ObjectBringForward,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectBringForwardMenu,,170
+ObjectBringToFront,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectBringForwardMenu,,166
+ObjectSendBackwardMenu,splitButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,17240
+ObjectSendBackward,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectSendBackwardMenu,,171
+ObjectSendToBack,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectSendBackwardMenu,,167
+ObjectAlignMenu,menu,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,11920
+ObjectsAlignLeft,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,664
+ObjectsAlignCenterHorizontal,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,668
+ObjectsAlignRight,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,665
+ObjectsAlignTop,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,666
+ObjectsAlignMiddleVertical,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,669
+ObjectsAlignBottom,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,667
+AlignDistributeHorizontallyClassic,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,408
+AlignDistributeVerticallyClassic,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,465
+AlignRelativeToPage,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectAlignMenu,,1039
+ObjectsGroup,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,164
+ObjectsUngroup,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,165
+ObjectRotateGallery,gallery,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,,,11924
+ObjectRotateFree,toggleButton,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectRotateGallery,,688
+ObjectRotationOptionsDialog,button,TabSetTableTools,TabTableToolsLayout,GroupTableArrange,ObjectRotateGallery,,15678
+GroupTableSizePublisher,group,TabSetTableTools,TabTableToolsLayout,,,,17222
+TableHeight,control,TabSetTableTools,TabTableToolsLayout,GroupTableSizePublisher,,,14812
+TableWidth,control,TabSetTableTools,TabTableToolsLayout,GroupTableSizePublisher,,,14811
+TableAutogrow,checkBox,TabSetTableTools,TabTableToolsLayout,GroupTableSizePublisher,,,6572
+ObjectSizeDialogClassic,button (dialogBoxLauncher),TabSetTableTools,TabTableToolsLayout,GroupTableSizePublisher,,,14606
+NoTcid,control,None (Backstage View),,,,,
+PlaceTabHome,tab,None (Backstage View),,,,,32704
+HomePageSlabCreateNew,group,None (Backstage View),PlaceTabHome,,,,33224
+HomePlaceRecommendedDocuments,group,None (Backstage View),PlaceTabHome,,,,33784
+GroupRecentDocuments,group,None (Backstage View),PlaceTabHome,,,,25167
+TabInfo,tab,None (Backstage View),,,,,18148
+GroupARMPreview,group,None (Backstage View),TabInfo,,,,25295
+GroupSecurityInformation,group,None (Backstage View),TabInfo,,,,34474
+AppGuardTrustPromotion,button,None (Backstage View),TabInfo,,,,33912
+GroupBusinessInformation,group,None (Backstage View),TabInfo,,,,21134
+GroupDesignChecker,group,None (Backstage View),TabInfo,,,,21130
+GropuCommercialPrintInformation,group,None (Backstage View),TabInfo,,,,20295
+GroupThumbnail,group,None (Backstage View),TabInfo,,,,18792
+GroupFileProperties,group,None (Backstage View),TabInfo,,,,20294
+TabOfficeStart,tab,None (Backstage View),,,,,24132
+GroupOfficeStart,group,None (Backstage View),TabOfficeStart,,,,24264
+TabNew,tab,None (Backstage View),,,,,19949
+GroupNewFormTemplates,group,None (Backstage View),TabNew,,,,19143
+TabRecent,tab,None (Backstage View),,,,,19950
+GroupOpenPlaces,taskFormGroup,None (Backstage View),TabRecent,,,,25166
+ButtonCategoryRecentDocuments,category,None (Backstage View),TabRecent,GroupOpenPlaces,,,25168
+ButtonTaskRecentDocuments,task,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,,25169
+GroupRecentDocuments,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskRecentDocuments,25167
+ButtonOpenBrowse,button,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskRecentDocuments,24088
+ButtonTaskFixItHub,task,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,,33246
+FixItHub,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskFixItHub,33245
+ButtonTaskSharedWithMe,task,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,,27308
+GroupSharedWithMeDocuments,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskSharedWithMe,27307
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,,24860
+GroupRecentPlaces,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskDynamicServiceProvider,22688
+GroupGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskDynamicServiceProvider,26728
+SkyDriveUpsellGroup,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskDynamicServiceProvider,24962
+LoadingServicesGroup,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskDynamicServiceProvider,24963
+GroupAddLocation,group,None (Backstage View),TabRecent,GroupOpenPlaces,ButtonCategoryRecentDocuments,ButtonTaskDynamicServiceProvider,24980
+GroupModernOpenPlaces,group,None (Backstage View),TabRecent,,,,34382
+ButtonGroupRecentDocuments,control,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,25170
+ButtonGroupCloudServices,control,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34333
+ButtonCategoryCloudServices,category,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34335
+ButtonTaskRecentDocuments,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,,25169
+GroupRecentDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskRecentDocuments,34337
+ButtonOpenBrowse,button,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskRecentDocuments,24088
+ButtonTaskFixItHub,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,,33246
+CloudFixItHub,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskFixItHub,34339
+ButtonTaskSharedWithMe,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,,27308
+GroupSharedWithMeDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskSharedWithMe,34340
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,,24860
+GroupRecentCloudPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskDynamicServiceProvider,34347
+GroupCloudGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskDynamicServiceProvider,34365
+ButtonTaskDynamicServiceProvider,control,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,,24860
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskDynamicServiceProvider,34357
+LoadingCloudServicesGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryCloudServices,ButtonTaskDynamicServiceProvider,34358
+ButtonTaskRecentDocuments,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,25169
+GroupRecentDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskRecentDocuments,,34337
+ButtonOpenBrowse,button,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskRecentDocuments,GroupRecentDocumentsNew,24088
+GroupRecentDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34337
+ButtonOpenBrowse,button,None (Backstage View),TabRecent,GroupModernOpenPlaces,GroupRecentDocumentsNew,,24088
+ButtonOpenBrowse,button,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,24088
+ButtonTaskFixItHub,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,33246
+CloudFixItHub,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskFixItHub,,34339
+CloudFixItHub,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34339
+ButtonTaskSharedWithMe,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,27308
+GroupSharedWithMeDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskSharedWithMe,,34340
+GroupSharedWithMeDocumentsNew,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34340
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,24860
+GroupRecentCloudPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34347
+GroupCloudGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34365
+GroupRecentCloudPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34347
+GroupCloudGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34365
+ButtonTaskDynamicServiceProvider,control,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,24860
+GroupRecentPinnableCloudPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34675
+PinnableGroupCloudGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34677
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34357
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34357
+LoadingCloudServicesGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34358
+LoadingCloudServicesGroup,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34358
+ButtonGroupLocalServices,control,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34334
+ButtonCategoryLocalServices,category,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34336
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryLocalServices,,24860
+GroupRecentLocalPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryLocalServices,ButtonTaskDynamicServiceProvider,34348
+GroupLocalGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryLocalServices,ButtonTaskDynamicServiceProvider,34366
+GroupAddLocationLocal,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonCategoryLocalServices,ButtonTaskDynamicServiceProvider,34360
+GroupRecentLocalPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34348
+GroupLocalGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34366
+GroupRecentLocalPlaces,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34348
+GroupLocalGettingStartedOpenMRUPlacesOrNavSlab,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34366
+GroupAddLocationLocal,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,ButtonTaskDynamicServiceProvider,,34360
+GroupAddLocationLocal,group,None (Backstage View),TabRecent,GroupModernOpenPlaces,,,34360
+FileSave,button,None (Backstage View),,,,,3
+TabSave,tab,None (Backstage View),,,,,24190
+SaveGroup,taskFormGroup,None (Backstage View),TabSave,,,,24191
+Save,category,None (Backstage View),TabSave,SaveGroup,,,24193
+AppGuardTrustPromotion,button,None (Backstage View),TabSave,SaveGroup,Save,,33912
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabSave,SaveGroup,Save,,24860
+GroupDynamicServiceProvider,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,24861
+TabSave,control,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,24190
+SlabSaveAsAccessibility,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,33856
+GroupGettingStartedSaveAsMRUPlacesOrNavSlab,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,26729
+SkyDriveUpsellGroup,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,24962
+LoadingServicesGroup,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,24963
+GroupAddLocation,group,None (Backstage View),TabSave,SaveGroup,Save,ButtonTaskDynamicServiceProvider,24980
+ModernSaveGroup,group,None (Backstage View),TabSave,,,,34496
+ButtonGroupsSave,control,None (Backstage View),TabSave,ModernSaveGroup,,,34371
+ButtonGroupItemSaveCloudServices,control,None (Backstage View),TabSave,ModernSaveGroup,,,34372
+SaveCloudServices,category,None (Backstage View),TabSave,ModernSaveGroup,,,34375
+AppGuardTrustPromotion,button,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,,33912
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,,24860
+GroupDynamicSaveCloudServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,34377
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,24190
+SlabCloudSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,34367
+GroupGettingStartedSaveAsMRUCloudPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,34379
+ButtonTaskDynamicServiceProvider,control,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,,24860
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,34357
+LoadingCloudServicesGroup,group,None (Backstage View),TabSave,ModernSaveGroup,SaveCloudServices,ButtonTaskDynamicServiceProvider,34358
+AppGuardTrustPromotion,button,None (Backstage View),TabSave,ModernSaveGroup,,,33912
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabSave,ModernSaveGroup,,,24860
+GroupDynamicSaveCloudServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34377
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,GroupDynamicSaveCloudServiceProvider,24190
+SlabCloudSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34367
+GroupGettingStartedSaveAsMRUCloudPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34379
+GroupDynamicSaveCloudServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,,,34377
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,GroupDynamicSaveCloudServiceProvider,,24190
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,,,24190
+SlabCloudSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,,,34367
+GroupGettingStartedSaveAsMRUCloudPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,,,34379
+ButtonTaskDynamicServiceProvider,control,None (Backstage View),TabSave,ModernSaveGroup,,,24860
+GroupDynamicSavePinnableCloudServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,,,34702
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,GroupDynamicSavePinnableCloudServiceProvider,,24190
+GroupPinnableCloudSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,,,34704
+GroupPinnableGettingStartedSaveAsMRUCloudPlacesOrNav,group,None (Backstage View),TabSave,ModernSaveGroup,,,34703
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34357
+CloudSkyDriveUpsellGroup,group,None (Backstage View),TabSave,ModernSaveGroup,,,34357
+LoadingCloudServicesGroup,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34358
+LoadingCloudServicesGroup,group,None (Backstage View),TabSave,ModernSaveGroup,,,34358
+ButtonGroupItemSaveLocalServices,control,None (Backstage View),TabSave,ModernSaveGroup,,,34373
+LocalSave,category,None (Backstage View),TabSave,ModernSaveGroup,,,34356
+ButtonTaskDynamicServiceProvider,task,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,,24860
+GroupDynamicSaveLocalServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,ButtonTaskDynamicServiceProvider,34378
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,ButtonTaskDynamicServiceProvider,24190
+SlabLocalSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,ButtonTaskDynamicServiceProvider,34368
+GroupGettingStartedSaveAsMRULocalPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,ButtonTaskDynamicServiceProvider,34380
+GroupAddLocationLocal,group,None (Backstage View),TabSave,ModernSaveGroup,LocalSave,ButtonTaskDynamicServiceProvider,34360
+GroupDynamicSaveLocalServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34378
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,GroupDynamicSaveLocalServiceProvider,24190
+SlabLocalSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34368
+GroupGettingStartedSaveAsMRULocalPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34380
+GroupDynamicSaveLocalServiceProvider,group,None (Backstage View),TabSave,ModernSaveGroup,,,34378
+TabSave,control,None (Backstage View),TabSave,ModernSaveGroup,GroupDynamicSaveLocalServiceProvider,,24190
+SlabLocalSaveAsAccessibility,group,None (Backstage View),TabSave,ModernSaveGroup,,,34368
+GroupGettingStartedSaveAsMRULocalPlacesOrNavSlab,group,None (Backstage View),TabSave,ModernSaveGroup,,,34380
+GroupAddLocationLocal,group,None (Backstage View),TabSave,ModernSaveGroup,ButtonTaskDynamicServiceProvider,,34360
+GroupAddLocationLocal,group,None (Backstage View),TabSave,ModernSaveGroup,,,34360
+TabPrint,tab,None (Backstage View),,,,,18244
+GroupPrintSettings,group,None (Backstage View),TabPrint,,,,19139
+GroupPrintPreview,group,None (Backstage View),TabPrint,,,,19140
+TabShare,tab,None (Backstage View),,,,,18147
+GroupShare,taskFormGroup,None (Backstage View),TabShare,,,,18791
+Share,category,None (Backstage View),TabShare,GroupShare,,,18198
+ShareWithNetwork,task,None (Backstage View),TabShare,GroupShare,Share,,24436
+GroupShareWithNetwork,group,None (Backstage View),TabShare,GroupShare,Share,ShareWithNetwork,24437
+EmailPages,task,None (Backstage View),TabShare,GroupShare,Share,,18172
+GroupSendUsingEmail,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18166
+GroupEmailPage,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18173
+GroupEmailAllPages,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18174
+GroupSendAsAttachment,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18169
+GroupSendAsPdf,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18170
+GroupSendAsXps,group,None (Backstage View),TabShare,GroupShare,Share,EmailPages,18171
+EmailPreview,task,None (Backstage View),TabShare,GroupShare,Share,,9418
+GroupEmailPreview,group,None (Backstage View),TabShare,GroupShare,Share,EmailPreview,22015
+SpecialLocations,category,None (Backstage View),TabShare,GroupShare,,,18197
+ShareWithTemplateCommunity,task,None (Backstage View),TabShare,GroupShare,SpecialLocations,,17802
+GroupShareWithTemplateCommunity,group,None (Backstage View),TabShare,GroupShare,SpecialLocations,ShareWithTemplateCommunity,22021
+TabPublish,tab,None (Backstage View),,,,,22227
+PublishGroup,taskFormGroup,None (Backstage View),TabPublish,,,,24532
+FileTypes,category,None (Backstage View),TabPublish,PublishGroup,,,18196
+FileSaveAsPdfOrXps,task,None (Backstage View),TabPublish,PublishGroup,FileTypes,,12499
+GroupCreatePdfOrXpsDocument,group,None (Backstage View),TabPublish,PublishGroup,FileTypes,FileSaveAsPdfOrXps,18161
+PublishToWeb,task,None (Backstage View),TabPublish,PublishGroup,FileTypes,,9339
+GroupPublishToWeb,group,None (Backstage View),TabPublish,PublishGroup,FileTypes,PublishToWeb,22016
+FileTypeChange,task,None (Backstage View),TabPublish,PublishGroup,FileTypes,,18202
+GroupFileSave,group,None (Backstage View),TabPublish,PublishGroup,FileTypes,FileTypeChange,18159
+PackAndGo,category,None (Backstage View),TabPublish,PublishGroup,,,22019
+PackAndGoPictures,task,None (Backstage View),TabPublish,PublishGroup,PackAndGo,,24209
+GroupPackAndGoPictures,group,None (Backstage View),TabPublish,PublishGroup,PackAndGo,PackAndGoPictures,24212
+PackAndGoPrinter,task,None (Backstage View),TabPublish,PublishGroup,PackAndGo,,18848
+GroupPackAndGoPrinter,group,None (Backstage View),TabPublish,PublishGroup,PackAndGo,PackAndGoPrinter,22017
+PackAndGoComputer,task,None (Backstage View),TabPublish,PublishGroup,PackAndGo,,18847
+GroupPackAndGoComputer,group,None (Backstage View),TabPublish,PublishGroup,PackAndGo,PackAndGoComputer,22018
+FileClose,button,None (Backstage View),,,,,106
+TabHelp,tab,None (Backstage View),,,,,20802
+GroupBackstageIdentity,group,None (Backstage View),TabHelp,,,,24423
+GroupBackstagePrivacy,group,None (Backstage View),TabHelp,,,,33755
+ManagePrivacy,button,None (Backstage View),TabHelp,GroupBackstagePrivacy,,,33756
+Personalization,group,None (Backstage View),TabHelp,,,,24850
+Theming,group,None (Backstage View),TabHelp,,,,25368
+ManageServices,group,None (Backstage View),TabHelp,,,,24207
+GroupBackstageSignInDisabled,group,None (Backstage View),TabHelp,,,,24952
+GroupBackstageSignIn,group,None (Backstage View),TabHelp,,,,24424
+GroupOfficeBranding,group,None (Backstage View),TabHelp,,,,22547
+GroupClickToRunUpdateStatus,group,None (Backstage View),TabHelp,,,,20511
+GroupUpdateChannel,group,None (Backstage View),TabHelp,,,,34138
+UpdateChannel,button,None (Backstage View),TabHelp,GroupUpdateChannel,,,34139
+GroupOfficeInsider,group,None (Backstage View),TabHelp,,,,27331
+GroupOfficeInsiderRegistration,button,None (Backstage View),TabHelp,GroupOfficeInsider,,,27363
+GroupOfficeInsiderChannel,button,None (Backstage View),TabHelp,GroupOfficeInsider,,,27364
+GroupOfficeInsiderAbout,button,None (Backstage View),TabHelp,GroupOfficeInsider,,,27365
+GroupOfficeInsiderHelp,button,None (Backstage View),TabHelp,GroupOfficeInsider,,,27366
+GroupAboutOfficeProducts,group,None (Backstage View),TabHelp,,,,18158
+GroupWhatsNewInOfficeProducts,group,None (Backstage View),TabHelp,,,,26945
+TabOfficeFeedback,tab,None (Backstage View),,,,,27265
+GroupOfficeSendSmile,group,None (Backstage View),TabOfficeFeedback,,,,27266
+GroupOfficeSendFrown,group,None (Backstage View),TabOfficeFeedback,,,,27267
+GroupOfficeSendSuggestion,group,None (Backstage View),TabOfficeFeedback,,,,27268
+OfficeFeedbackBackstage,button,None (Backstage View),,,,,27302
+ApplicationOptionsDialog,button,None (Backstage View),,,,,11323
+ContextMenuWorkspace,contextMenu,None (Context Menu),None (Context Menu),,,,18794
+ContextMenuRulerGuide,contextMenu,None (Context Menu),None (Context Menu),,,,18795
+ContextMenuMultiple,contextMenu,None (Context Menu),None (Context Menu),,,,18796
+ContextMenuMultipleText,contextMenu,None (Context Menu),None (Context Menu),,,,21517
+ContextMenuRightDragDrop,contextMenu,None (Context Menu),None (Context Menu),,,,17922
+ContextMenuObjectsGroup,contextMenu,None (Context Menu),None (Context Menu),,,,15146
+ContextMenuOleObject,contextMenu,None (Context Menu),None (Context Menu),,,,17963
+ContextMenuHtmlCodeFragment,contextMenu,None (Context Menu),None (Context Menu),,,,18797
+ContextMenuHtmlControl,contextMenu,None (Context Menu),None (Context Menu),,,,18798
+ContextMenuPicture,contextMenu,None (Context Menu),None (Context Menu),,,,14388
+ContextMenuDrawnObject,contextMenu,None (Context Menu),None (Context Menu),,,,17957
+ContextMenuCurveNode,contextMenu,None (Context Menu),None (Context Menu),,,,17959
+ContextMenuCurveSegment,contextMenu,None (Context Menu),None (Context Menu),,,,17960
+ContextMenuCurve,contextMenu,None (Context Menu),None (Context Menu),,,,17958
+ContextMenuText,contextMenu,None (Context Menu),None (Context Menu),,,,17943
+ContextMenuTextInsertionPoint,contextMenu,None (Context Menu),None (Context Menu),,,,19797
+ContextMenuTextEdit,contextMenu,None (Context Menu),None (Context Menu),,,,14390
+ContextMenuSpell,contextMenu,None (Context Menu),None (Context Menu),,,,17948
+ContextMenuPreview,contextMenu,None (Context Menu),None (Context Menu),,,,18802
+PageInsertDialogPublisher,button,None (Context Menu),None (Context Menu),,,,7232
+PageDeleteSingle,button,None (Context Menu),None (Context Menu),,,,21325
+RenamePagePublisher,button,None (Context Menu),None (Context Menu),,,,7234
+SectionInsertDialogPublisher,button,None (Context Menu),None (Context Menu),,,,7233
+PageNumbersGalleryPublisher,gallery,None (Context Menu),None (Context Menu),,,,17786
+PageNumber,button,None (Context Menu),None (Context Menu),,PageNumbersGalleryPublisher,,1554
+FormatPageNumbers,button,None (Context Menu),None (Context Menu),,PageNumbersGalleryPublisher,,21317
+ShowPageNumberOnFirstPage,toggleButton,None (Context Menu),None (Context Menu),,PageNumbersGalleryPublisher,,22639
+MasterPageGallery,gallery,None (Context Menu),None (Context Menu),,,,17252
+SendToMasterPage,button,None (Context Menu),None (Context Menu),,MasterPageGallery,,6570
+MasterPageView,toggleButton,None (Context Menu),None (Context Menu),,MasterPageGallery,,6553
+MasterPageApply,button,None (Context Menu),None (Context Menu),,MasterPageGallery,,7237
+TwoPageSpreadToggle,toggleButton,None (Context Menu),None (Context Menu),,,,7235
+PageDuplicateDialog,button,None (Context Menu),None (Context Menu),,,,21323
+PageDeleteDialog,button,None (Context Menu),None (Context Menu),,,,21324
+ContextMenuPageNavigationMaster,contextMenu,None (Context Menu),None (Context Menu),,,,18799
+LayoutGuidesDialog,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationMaster,,,6569
+ContextMenuPageNavigationSection,contextMenu,None (Context Menu),None (Context Menu),,,,21026
+SectionMergeWithPreviousPublisher,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,,,21024
+PageNumbersGalleryPublisher,gallery,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,,,17786
+PageNumber,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,PageNumbersGalleryPublisher,,1554
+FormatPageNumbers,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,PageNumbersGalleryPublisher,,21317
+ShowPageNumberOnFirstPage,toggleButton,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,PageNumbersGalleryPublisher,,22639
+SectionExpandCollapse,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationSection,,,21025
+ContextMenuPageNavigationContextualBetweenPages,contextMenu,None (Context Menu),None (Context Menu),,,,21330
+PageInsertInSection,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationContextualBetweenPages,,,21023
+SectionInsertDialogPublisher,button,None (Context Menu),None (Context Menu),ContextMenuPageNavigationContextualBetweenPages,,,7233
+TwoPageSpreadToggle,toggleButton,None (Context Menu),None (Context Menu),ContextMenuPageNavigationContextualBetweenPages,,,7235
+ContextMenuPageNavPaneForegroundView,contextMenu,None (Context Menu),None (Context Menu),,,,21331
+PageInsertBlank,button,None (Context Menu),None (Context Menu),ContextMenuPageNavPaneForegroundView,,,17788
+TwoPageSpreadToggle,toggleButton,None (Context Menu),None (Context Menu),ContextMenuPageNavPaneForegroundView,,,7235
+ContextMenuPageNavPaneMasterView,contextMenu,None (Context Menu),None (Context Menu),,,,21332
+MasterPageAddNew,button,None (Context Menu),None (Context Menu),ContextMenuPageNavPaneMasterView,,,7437
+ContextMenuTextOverflow,contextMenu,None (Context Menu),None (Context Menu),,,,19798
+CopyFitUnmatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,6562
+CopyFitHalfMatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,6563
+CopyFitGrow,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,17235
+CopyFitNone,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,6561
+TextBoxLinkCreate,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,2308
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,21181
+DeleteText,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,6549
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,6550
+MailMergeFieldDateTimeFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,11696
+MailMergeFieldNumberFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,11698
+MailMergeFieldCurrencyFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,11697
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,5736
+TextPopupTextMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,31209
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,20909
+TextBoxFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,3065
+LookUp,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,7685
+Translate,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,7021
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,30108
+NavigationBarProps,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,7758
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuTextOverflow,,,3626
+ContextMenuTextInsertionPointOverflow,contextMenu,None (Context Menu),None (Context Menu),,,,19799
+CopyFitUnmatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6562
+CopyFitHalfMatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6563
+CopyFitGrow,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,17235
+CopyFitNone,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6561
+TextBoxLinkCreate,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,2308
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,21181
+DeleteText,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6549
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6550
+MailMergeEditAddressBlock,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6468
+MailMergeEditGreetingLine,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,6469
+MailMergeFieldDateTimeFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,11696
+MailMergeFieldNumberFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,11698
+MailMergeFieldCurrencyFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,11697
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,5736
+TextPopupTextMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,31209
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,20909
+TextBoxFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,3065
+LookUp,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,7685
+Translate,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,7021
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,30108
+NavigationBarProps,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,7758
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuTextInsertionPointOverflow,,,3626
+ContextMenuTextEditOverflow,contextMenu,None (Context Menu),None (Context Menu),,,,19800
+CopyFitUnmatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6562
+CopyFitHalfMatched,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6563
+CopyFitGrow,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,17235
+CopyFitNone,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6561
+TextBoxLinkCreate,toggleButton,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,2308
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,21181
+DeleteText,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6549
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6550
+MailMergeEditAddressBlock,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6468
+MailMergeEditGreetingLine,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,6469
+MailMergeFieldDateTimeFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,11696
+MailMergeFieldNumberFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,11698
+MailMergeFieldCurrencyFormat,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,11697
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,5736
+TextPopupTextMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,31209
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,20909
+TextBoxFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,3065
+LookUp,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,7685
+Translate,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,7021
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,30108
+NavigationBarProps,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,7758
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuTextEditOverflow,,,3626
+ContextMenuTable,contextMenu,None (Context Menu),None (Context Menu),,,,14601
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuTable,,,21181
+DeleteText,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,6549
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,6550
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,5736
+TablePopupTextMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTable,,,31212
+FontDialog,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,,253
+ParagraphDialog,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,,779
+CharacterSpacingDialog,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,,6559
+BulletsAndNumberingBulletsDialog,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,,783
+FormatAsianLayoutMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,,30463
+AsianLayoutPhoneticGuide,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,FormatAsianLayoutMenu,3511
+AsianLayoutCharactersEnclose,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,FormatAsianLayoutMenu,3969
+AsianLayoutHorizontalInVertical,button,None (Context Menu),None (Context Menu),ContextMenuTable,TablePopupTextMenu,FormatAsianLayoutMenu,3963
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,20909
+TableFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,3854
+LookUp,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,7685
+Translate,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,7021
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTable,,,30108
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuTable,,,3626
+ContextMenuTextTable,contextMenu,None (Context Menu),None (Context Menu),,,,17941
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,21181
+TableInsertRowsAndColumnsContextualMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,22404
+TableColumnsInsertLeft,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableInsertRowsAndColumnsContextualMenu,,3685
+TableColumnsInsertRight,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableInsertRowsAndColumnsContextualMenu,,3687
+TableRowsInsertAboveWord,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableInsertRowsAndColumnsContextualMenu,,3681
+TableRowsInsertBelowWord,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableInsertRowsAndColumnsContextualMenu,,3683
+TableDeleteRowsAndColumnsContextualMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,22403
+TableColumnsDelete,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableDeleteRowsAndColumnsContextualMenu,,294
+TableRowsDelete,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableDeleteRowsAndColumnsContextualMenu,,293
+TableDelete,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableDeleteRowsAndColumnsContextualMenu,,3679
+TableSelectRowsAndColumnsContextualMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,22405
+TableSelectCell,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableSelectRowsAndColumnsContextualMenu,,3678
+TableColumnSelect,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableSelectRowsAndColumnsContextualMenu,,802
+TableRowSelect,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableSelectRowsAndColumnsContextualMenu,,801
+TableSelect,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TableSelectRowsAndColumnsContextualMenu,,803
+DeleteText,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,6549
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,6550
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,5736
+TablePopupTextMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,31212
+FontDialog,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,,253
+ParagraphDialog,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,,779
+CharacterSpacingDialog,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,,6559
+BulletsAndNumberingBulletsDialog,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,,783
+FormatAsianLayoutMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,,30463
+AsianLayoutPhoneticGuide,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,FormatAsianLayoutMenu,3511
+AsianLayoutCharactersEnclose,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,FormatAsianLayoutMenu,3969
+AsianLayoutHorizontalInVertical,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,TablePopupTextMenu,FormatAsianLayoutMenu,3963
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,20909
+TableFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,3854
+LookUp,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,7685
+Translate,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,7021
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,30108
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuTextTable,,,3626
+ContextMenuWordArt,contextMenu,None (Context Menu),None (Context Menu),,,,18801
+Cut,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,21
+Copy,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,19
+PasteGalleryMini,gallery,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,21181
+DeleteObject,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,6550
+AddToContentStore,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,11645
+ObjectSaveAsPicture,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,5736
+ObjectsGroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,20908
+ObjectsUngroupMultiple,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,20909
+DrawingObjectFormatPublisher,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,2620
+ZoomMenu,menu,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,30108
+HyperlinkInsertPowerPoint,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,4885
+HyperlinkEdit,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,1577
+HyperlinkOpen,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,2664
+HyperlinkRemove,button,None (Context Menu),None (Context Menu),ContextMenuWordArt,,,3626
+ContextMenuBuildingBlockFormatting,contextMenu,None (Context Menu),None (Context Menu),,,,21155
+BuildingBlockKeepFormatting,toggleButton,None (Context Menu),None (Context Menu),ContextMenuBuildingBlockFormatting,,,21156
+BuildingBlockRecoverFormatting,toggleButton,None (Context Menu),None (Context Menu),ContextMenuBuildingBlockFormatting,,,21157
