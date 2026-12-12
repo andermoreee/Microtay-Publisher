@@ -146,6 +146,8 @@ public sealed class EditorSession
     internal void SetTextEdit(TextEditState? state) { TextEdit = state; OnChanged(); }
     /// <summary>Format Painter: formats picked up, waiting to be applied to the next text or object selected.</summary>
     public PainterFormat? FormatPainter { get; set; }
+    /// <summary>The last find or replace, for Find Next (F3) and to fill the dialog again.</summary>
+    public FindOptions? LastFind { get; set; }
 
     /// <summary>Selected range of table cells (for merging, alignment, fill); null when none.</summary>
     public TableCellSelection? TableSelection { get => tableSelection; set { if (tableSelection == value) return; tableSelection = value; OnChanged(); } }

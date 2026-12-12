@@ -31,6 +31,15 @@ public sealed record CharacterFormat
     public double Superscript { get; init; } // >0 superscript, <0 subscript, as a fraction of the size
     public double ScalingPercent { get; init; } = 100;
     public double TrackingPoints { get; init; }
+    /// <summary>Hyperlink target: a web address, a "mailto:" address, or "#name" for a bookmark in this publication. Null: not a link.</summary>
+    public string? Hyperlink { get; init; }
+    /// <summary>Name of a bookmark (a link target) on this text. Microtay keeps bookmarks on text, as Word does; Publisher's bookmarks are page objects.</summary>
+    public string? Bookmark { get; init; }
+    /// <summary>Text outline (WordArt, font dialog "outline"). Null: no outline.</summary>
+    public ColorRef? OutlineColor { get; init; }
+    public double OutlineWidthPoints { get; init; }
+    /// <summary>Drop shadow behind the text. Null: no shadow.</summary>
+    public ColorRef? ShadowColor { get; init; }
 }
 
 public sealed record ParagraphFormat

@@ -264,13 +264,30 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
     void DrawText(SKCanvas c, FrameText text, Shape frame, bool screen)
     {
         using var paint = new SKPaint { IsAntialias = true };
+        var destinations = new HashSet<string>(); // a bookmark broken over lines gets one destination
         foreach (var run in text.Runs)
         {
             paint.Color = Color(run.Format.Color);
             using var font = new SKFont(run.Typeface, run.Size) { Subpixel = true, Edging = SKFontEdging.SubpixelAntialias };
             if (run.Format.ScalingPercent is > 0 and not 100) font.ScaleX = (float)(run.Format.ScalingPercent / 100);
             using var blob = Blob(run, font);
-            if (blob is not null) c.DrawText(blob, run.Origin.X, run.Origin.Y, paint);
+            if (blob is not null)
+            {
+                if (run.Format.ShadowColor is { } sc)
+                {
+                    using var shadow = new SKPaint { IsAntialias = true, Color = Color(sc) };
+                    float d = Math.Max(1f, run.Size * 0.06f);
+                    c.DrawText(blob, run.Origin.X + d, run.Origin.Y + d, shadow);
+                }
+                c.DrawText(blob, run.Origin.X, run.Origin.Y, paint);
+                if (run.Format.OutlineColor is { } oc && run.Format.OutlineWidthPoints > 0)
+                {
+                    using var outline = new SKPaint { IsAntialias = true, Color = Color(oc), Style = SKPaintStyle.Stroke,
+                        StrokeWidth = (float)run.Format.OutlineWidthPoints, StrokeJoin = SKStrokeJoin.Round };
+                    c.DrawText(blob, run.Origin.X, run.Origin.Y, outline);
+                }
+            }
+            if (!screen) Annotate(c, run, destinations);
             if (run.Format.Underline != UnderlineStyle.None)
             {
                 float uy = run.Origin.Y + (font.Metrics.UnderlinePosition ?? run.Size * 0.1f);
@@ -279,6 +296,21 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
                 c.DrawLine(run.Origin.X, uy, run.Origin.X + run.Width, uy, line);
             }
         }
+    }
+
+    /// <summary>
+    /// PDF only (other canvases ignore annotations): a link over linked text, and a named destination at a
+    /// bookmark. Links to "#name" go to the bookmark's destination.
+    /// </summary>
+    static void Annotate(SKCanvas c, LaidOutRun run, HashSet<string> destinations)
+    {
+        var rect = new SKRect(run.Origin.X, run.Origin.Y - run.Size * 0.9f, run.Origin.X + run.Width, run.Origin.Y + run.Size * 0.25f);
+        if (run.Format.Hyperlink is { Length: > 1 } link)
+        {
+            if (link.StartsWith('#')) c.DrawLinkDestinationAnnotation(rect, link[1..]);
+            else c.DrawUrlAnnotation(rect, link);
+        }
+        if (run.Format.Bookmark is { } name && destinations.Add(name)) c.DrawNamedDestinationAnnotation(new SKPoint(rect.Left, rect.Top), name);
     }
 
     static SKTextBlob? Blob(LaidOutRun run, SKFont font)

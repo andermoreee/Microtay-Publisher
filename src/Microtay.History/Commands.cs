@@ -424,3 +424,12 @@ public sealed class TableEditCommand(ObjectId tableId, string description, Actio
 
     public void Undo(Publication doc) => Restore(Table(doc), doc, before!);
 }
+
+/// <summary>Sets one publication-level value (business information, font scheme ...).</summary>
+public sealed class SetDocumentValueCommand<T>(string description, Func<Publication, T> get, Action<Publication, T> set, T value) : IDocumentCommand
+{
+    T? old; bool done;
+    public string Description => description;
+    public void Execute(Publication doc) { if (!done) { old = get(doc); done = true; } set(doc, value); }
+    public void Undo(Publication doc) => set(doc, old!);
+}

@@ -27,6 +27,7 @@ public static class Icons
         "table", "online", "wrap", "replace", "find", "guides", "spelling", "masterview", "link", "crop",
         "rowabove", "rowbelow", "colleft", "colright", "rowdelete", "coldelete", "tabledelete", "mergecells", "splitcells",
         "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl", "textfit", "pagenumber",
+        "business", "wordart", "textfile", "symbol", "datetime", "hyperlink", "bookmark",
     ];
 
     public static bool Has(string? key) => key is not null && Known.Contains(key);
@@ -221,6 +222,27 @@ public static class Icons
             case "wrap": c.DrawRect(5.5f, 5, 5, 6, accentFill); Lines(c, 1.5f, 14.5f, 2.5f, 1); Lines(c, 1.5f, 4, 6, 3, 2.5f); Lines(c, 12, 14.5f, 6, 3, 2.5f); Lines(c, 1.5f, 14.5f, 13.5f, 1); break;
             case "replace": Letter(c, "a", 4.5f, 7, 8, Ink); Letter(c, "b", 11.5f, 14, 8, Accent); Arrow(c, 4, 10, 4, 14, Warm, 1f); Arrow(c, 12, 6, 12, 2, Warm, 1f); break;
             case "find": Magnifier(c); break;
+            case "business": // a business card
+                using (var f = Fill(Paper)) c.DrawRoundRect(1.5f, 3.5f, 13, 9, 1, 1, f);
+                using (var p = Stroke(Ink, 1f)) c.DrawRoundRect(1.5f, 3.5f, 13, 9, 1, 1, p);
+                using (var f = Fill(Accent)) c.DrawCircle(11, 7, 1.8f, f);
+                Lines(c, 3.5f, 8, 6, 3, 2f); break;
+            case "wordart": Letter(c, "A", 8, 14, 15, Accent, bold: true); using (var p = Stroke(Warm, 0.8f)) c.DrawLine(2, 14.5f, 14, 14.5f, p); break;
+            case "textfile":
+                Sheet(c, 3, 1.5f, 13, 14.5f); Lines(c, 5, 11, 5, 4, 2.2f);
+                Arrow(c, 8, 9, 8, 15, Accent, 1.4f); break;
+            case "symbol": Letter(c, "\u03A9", 8, 13.5f, 13, Ink); break;
+            case "datetime":
+                using (var f = Fill(Paper)) c.DrawRect(2, 3, 12, 11, f);
+                using (var p = Stroke(Ink, 1f)) c.DrawRect(2, 3, 12, 11, p);
+                using (var f = Fill(Warm)) c.DrawRect(2, 3, 12, 3, f);
+                using (var f = Fill(Ink)) for (int r = 0; r < 2; r++) for (int k = 0; k < 3; k++) c.DrawRect(4 + k * 3.2f, 8 + r * 3, 1.8f, 1.6f, f);
+                break;
+            case "hyperlink":
+                using (var p = Stroke(Accent, 1.4f)) { c.DrawRoundRect(1.5f, 3.5f, 7.5f, 4.5f, 2.2f, 2.2f, p); c.DrawRoundRect(7, 3.5f, 7.5f, 4.5f, 2.2f, 2.2f, p); }
+                using (var p = Stroke(Accent, 1.2f)) c.DrawLine(2, 12.5f, 14, 12.5f, p); break;
+            case "bookmark":
+                Path(c, accentFill, (4.5f, 1.5f), (11.5f, 1.5f), (11.5f, 14.5f), (8, 11), (4.5f, 14.5f)); break;
             case "guides": Sheet(c, 2.5f, 1.5f, 13.5f, 14.5f); using (var p = Stroke(new SKColor(0x2E, 0x9C, 0xD8), 1f)) { c.DrawLine(8, 1.5f, 8, 14.5f, p); c.DrawLine(2.5f, 8, 13.5f, 8, p); } break;
             case "spelling": Lines(c, 2, 14, 3, 2, 3, Ink, 1.4f); using (var p = Stroke(Green, 1.6f)) { c.DrawLine(4, 12, 7, 14.5f, p); c.DrawLine(7, 14.5f, 13, 10, p); } break;
             case "masterview": Sheet(c, 1.5f, 1.5f, 10.5f, 12.5f); Sheet(c, 5.5f, 3.5f, 14.5f, 14.5f); c.DrawRect(7, 5, 6, 2, accentFill); break;

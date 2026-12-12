@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**120 of 160 commands implemented.**
+**130 of 161 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -73,8 +73,8 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ObjectsGroup` | קיבוץ | implemented | Ctrl+Shift+G |
 | `ObjectsUngroup` | פירוק קבוצה | implemented | Ctrl+Shift+H |
 | `ObjectRotateGallery` | סיבוב | implemented |  |
-| `MtpFind` | חיפוש | planned (שלב 4 (מנוע המסמך)) |  |
-| `ReplaceDialog` | החלפה | planned (שלב 4 (מנוע המסמך)) |  |
+| `MtpFind` | חיפוש | implemented | Ctrl+F |
+| `ReplaceDialog` | החלפה | implemented | Ctrl+H |
 | `SelectMenu` | בחירת הכול | implemented | Ctrl+A |
 
 ## הוספה
@@ -92,13 +92,13 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `DesignAccentsGallery` | גבולות והדגשות | planned (שלב 6 (תבניות ואבני בניין)) |  |
 | `AdvertisementGallery` | פרסומות | planned (שלב 6 (תבניות ואבני בניין)) |  |
 | `TextBoxInsert` | תיבת טקסט | implemented |  |
-| `BusinessInfoGallery` | פרטי עסק | planned (שלב 4 (מנוע המסמך)) |  |
-| `WordArtInsertGallery` | WordArt | planned (שלב 4 (מנוע המסמך)) |  |
-| `TextFromFileInsert` | הוספת קובץ | planned (שלב 4 (מנוע המסמך)) |  |
-| `SymbolInsertGallery` | סמל | planned (שלב 4 (מנוע המסמך)) |  |
-| `DateAndTimeInsert` | תאריך ושעה | planned (שלב 4 (מנוע המסמך)) |  |
-| `HyperlinkInsert` | קישור | planned (שלב 4 (מנוע המסמך)) |  |
-| `BookmarkInsertPublisher` | סימניה | planned (שלב 4 (מנוע המסמך)) |  |
+| `BusinessInfoGallery` | פרטי עסק | implemented |  |
+| `WordArtInsertGallery` | WordArt | implemented |  |
+| `TextFromFileInsert` | הוספת קובץ | implemented |  |
+| `SymbolInsertGallery` | סמל | implemented |  |
+| `DateAndTimeInsert` | תאריך ושעה | implemented | Alt+Shift+D |
+| `HyperlinkInsert` | קישור | implemented | Ctrl+K |
+| `BookmarkInsertPublisher` | סימניה | implemented |  |
 | `HeaderInsertPublisher` | כותרת עליונה | planned (שלב 4 (מנוע המסמך)) |  |
 | `FooterInsertPublisher` | כותרת תחתונה | planned (שלב 4 (מנוע המסמך)) |  |
 | `PageNumbersGalleryPublisher` | מספרי עמודים | implemented | Alt+Shift+P |
@@ -275,6 +275,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 |---|---|---|---|
 | `MtpDelete` | מחיקה | implemented | Delete |
 | `MtpDuplicate` | שכפול | implemented | Ctrl+D |
+| `MtpFindNext` | חיפוש הבא | implemented | F3 |
 | `MtpPasteFormat` | הדבקת עיצוב | implemented | Ctrl+Shift+V |
 | `TextBoxInsertVertical` | תיבת טקסט אנכית | planned (שלב 4 (מנוע המסמך)) |  |
 

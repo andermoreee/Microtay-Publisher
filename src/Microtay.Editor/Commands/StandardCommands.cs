@@ -298,8 +298,19 @@ public static class StandardCommands
                     default: Rotate(S(a), 90); break;
                 }
             } });
-        Planned("ReplaceDialog", "החלפה", Phase4, icon: "replace");
-        Planned("MtpFind", "חיפוש", Phase4, icon: "find");
+        Add(new() { Id = "MtpFind", Label = "חיפוש", Icon = "find", Shortcut = "Ctrl+F",
+            Description = "חיפוש טקסט בכל תיבות הטקסט, הצורות והטבלאות בעמודים. אפשר להתעלם מניקוד. החיפוש ממשיך מהסמן ועובר לעמוד שבו נמצא הטקסט.",
+            Execute = (a, _) => FindReplace.ShowDialog(a, replace: false) });
+        Add(new() { Id = "ReplaceDialog", Label = "החלפה", Icon = "replace", Shortcut = "Ctrl+H",
+            Description = "החלפת טקסט: החלפה אחת בכל פעם, או החלפת הכול כצעד ביטול אחד. הטקסט החדש מקבל את העיצוב של הטקסט שהוחלף.",
+            Execute = (a, _) => FindReplace.ShowDialog(a, replace: true) });
+        Add(new() { Id = "MtpFindNext", Label = "חיפוש הבא", Icon = "find", Shortcut = "F3",
+            Description = "חוזר על החיפוש האחרון בלי לפתוח את תיבת הדו-שיח.",
+            Execute = (a, _) =>
+            {
+                if (S(a).LastFind is not { } o) FindReplace.ShowDialog(a, replace: false);
+                else if (!FindReplace.Next(S(a), o)) a.Host.ShowMessage("חיפוש", "הטקסט לא נמצא.");
+            } });
         Add(new() { Id = "SelectMenu", Label = "בחירת הכול", Shortcut = "Ctrl+A", Icon = "selectall",
             Description = "בעת עריכת טקסט: כל הטקסט של התיבה; אחרת כל האובייקטים בעמוד.",
             Execute = (a, _) => { if (S(a).TextEdit is not null) TextEditor.SelectAll(S(a)); else SelectAll(S(a)); } });
@@ -311,9 +322,48 @@ public static class StandardCommands
         foreach (var (id, label) in new[] { ("PagePartsGallery", "חלקי עמוד"), ("CalendarsGallery", "לוחות שנה"),
                      ("DesignAccentsGallery", "גבולות והדגשות"), ("AdvertisementGallery", "פרסומות") })
             Planned(id, label, "שלב 6 (תבניות ואבני בניין)", ControlKind.Gallery);
-        foreach (var (id, label) in new[] { ("BusinessInfoGallery", "פרטי עסק"), ("WordArtInsertGallery", "WordArt"), ("TextFromFileInsert", "הוספת קובץ"),
-                     ("SymbolInsertGallery", "סמל"), ("DateAndTimeInsert", "תאריך ושעה"), ("HyperlinkInsert", "קישור"), ("BookmarkInsertPublisher", "סימניה"),
-                     ("HeaderInsertPublisher", "כותרת עליונה"), ("FooterInsertPublisher", "כותרת תחתונה") })
+        Add(new() { Id = "BusinessInfoGallery", Label = "פרטי עסק", Kind = ControlKind.Gallery, Icon = "business",
+            Description = "פרטי העסק נשמרים בפרסום. בחירת פרט מוסיפה אותו במקום הסמן, או בתיבת טקסט חדשה כשלא עורכים טקסט.",
+            Choices = a => InsertTools.BusinessChoices(S(a).Document),
+            Execute = (a, arg) => InsertTools.InsertBusinessInfo(a, arg) });
+        Add(new() { Id = "WordArtInsertGallery", Label = "WordArt", Kind = ControlKind.Gallery, Icon = "wordart",
+            Description = "טקסט מעוצב: מילוי, קו מתאר וצל. כשטקסט נבחר הסגנון חל עליו; אחרת נוספת תיבת טקסט חדשה. עיוותים ותלת-ממד של WordArt ב-Publisher אינם זמינים.",
+            Choices = _ => InsertTools.WordArtStyles.Select(w => new UiChoice(w.Id, w.Label)).ToList(),
+            Execute = (a, arg) => InsertTools.WordArt(S(a), arg) });
+        Add(new() { Id = "TextFromFileInsert", Label = "הוספת קובץ", Icon = "textfile",
+            Description = "הוספת טקסט מקובץ טקסט (UTF-8, UTF-16 או Windows-1255) במקום הסמן, או בתיבת טקסט חדשה בשולי העמוד. קובצי Word עדיין לא נתמכים.",
+            Execute = (a, _) => InsertTools.InsertTextFile(a) });
+        Add(new() { Id = "SymbolInsertGallery", Label = "סמל", Kind = ControlKind.Gallery, Icon = "symbol",
+            Description = "הוספת סמל במקום הסמן. \"סמלים נוספים\" מקבל קוד יוניקוד (למשל U+20AA) או את התו עצמו.",
+            CanExecute = a => S(a).TextEdit is not null,
+            Choices = _ => [.. InsertTools.Symbols.Select(x => new UiChoice(x.Text, x.Text.Trim().Length > 0 && !char.IsControl(x.Text[0]) && x.Text[0] is not ('\u200E' or '\u200F') ? $"{x.Text}  {x.Label}" : x.Label)), new UiChoice("more", "סמלים נוספים...")],
+            Execute = (a, arg) =>
+            {
+                var text = arg;
+                if (arg is null or "more")
+                {
+                    var fields = new[] { FormField.Text("code", "קוד יוניקוד או תו:", "") };
+                    if (a.Host.ShowForm("סמל", fields) is not { } r) return;
+                    text = InsertTools.ParseSymbol(r.Get("code"));
+                    if (text is null) { a.Host.ShowMessage("סמל", "הקוד אינו תקין. לדוגמה: U+20AA לסימן השקל.", true); return; }
+                }
+                TextEditor.Paste(S(a), text!);
+            } });
+        Add(new() { Id = "DateAndTimeInsert", Label = "תאריך ושעה", Icon = "datetime", Shortcut = "Alt+Shift+D",
+            Description = "הוספת התאריך או השעה הנוכחיים כטקסט, כולל תאריך עברי. התאריך אינו מתעדכן לבד (שדה תאריך מתעדכן עדיין לא קיים).",
+            Execute = (a, _) =>
+            {
+                var formats = InsertTools.DateFormats(DateTime.Now);
+                var fields = new[] { FormField.Choice("format", "תבנית:", formats[0].Arg, formats) };
+                if (a.Host.ShowForm("תאריך ושעה", fields) is { } r && r.Get("format").Length > 0) InsertTools.InsertText(S(a), r.Get("format"));
+            } });
+        Add(new() { Id = "HyperlinkInsert", Label = "קישור", Icon = "hyperlink", Shortcut = "Ctrl+K", CanExecute = HasTextOrEditing,
+            Description = "קישור לאתר, לכתובת דואר אלקטרוני או לסימניה בפרסום. הקישורים פעילים בקובץ PDF.",
+            Execute = (a, _) => InsertTools.HyperlinkDialog(a) });
+        Add(new() { Id = "BookmarkInsertPublisher", Label = "סימניה", Icon = "bookmark",
+            Description = "סימניה על טקסט: יעד לקישורים (גם ב-PDF). אפשר גם לעבור לסימניה או למחוק אותה. ב-Publisher סימניה היא אובייקט בעמוד; כאן היא על הטקסט, כמו ב-Word.",
+            Execute = (a, _) => InsertTools.BookmarkDialog(a) });
+        foreach (var (id, label) in new[] { ("HeaderInsertPublisher", "כותרת עליונה"), ("FooterInsertPublisher", "כותרת תחתונה") })
             Planned(id, label, Phase4);
 
         // Page numbers go into the text box being edited. (Publisher's positions put them on the master page;

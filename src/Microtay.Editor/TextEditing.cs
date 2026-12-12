@@ -145,7 +145,7 @@ public static class TextEditor
     {
         if (s.TextEdit is not { } e || Story(s) is not { } story || text.Length == 0) return false;
         text = text.Replace("\r\n", "\n").Replace('\r', '\n');
-        var format = e.Pending ?? StoryText.FormatAt(story, e.From) ?? EditorActions.DefaultCharacterFormat(s.Document);
+        var format = e.Pending ?? TypingFormat(story, e.From) ?? EditorActions.DefaultCharacterFormat(s.Document);
         var (from, to) = (e.From, e.To);
         // Plain typing joins the previous typing step (moving the caret seals it); replacing a selection or a new paragraph is its own step.
         string? mergeKey = !e.HasRange && !text.Contains('\n') ? "typing" : null;
@@ -162,6 +162,21 @@ public static class TextEditor
         e.Pending = null; e.DesiredX = null;
         s.OnChanged();
         return true;
+    }
+
+    /// <summary>
+    /// The format typed text takes: the text before the caret, except that a link or bookmark goes on only when the
+    /// caret is inside it (typing just after a link is plain text, as in Word).
+    /// </summary>
+    static CharacterFormat? TypingFormat(Story story, TextPosition at)
+    {
+        var f = StoryText.FormatAt(story, at);
+        if (f is null || (f.Hyperlink is null && f.Bookmark is null)) return f;
+        var next = StoryText.NextChar(story, at);
+        var after = next == at ? null : StoryText.FormatsIn(story, at, next).FirstOrDefault();
+        if (after?.Hyperlink != f.Hyperlink) f = f with { Hyperlink = null };
+        if (after?.Bookmark != f.Bookmark) f = f with { Bookmark = null };
+        return f;
     }
 
     /// <summary>Pastes plain text (formatted like the text at the caret) as one undo step.</summary>

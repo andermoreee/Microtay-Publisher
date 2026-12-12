@@ -192,6 +192,8 @@ public static class TextTools
             FormField.Check("allCaps", "כל האותיות רישיות", Check(f => f.AllCaps) == "true"),
             new FormField("scaling", "קנה מידה אופקי (%)", FieldKind.Number, Num(s, f => f.ScalingPercent)) { Min = 1, Max = 600 },
             new FormField("tracking", "מרווח תווים (נק')", FieldKind.Number, Num(s, f => f.TrackingPoints)) { Min = -100, Max = 100 },
+            FormField.Check("outline", "קו מתאר", Check(f => f.OutlineColor is not null) == "true"),
+            FormField.Check("shadow", "צל", Check(f => f.ShadowColor is not null) == "true"),
         ];
     }
 
@@ -222,6 +224,9 @@ public static class TextTools
             if (B("allCaps") is { } ac) f = f with { AllCaps = ac };
             if (N("scaling") is { } sx) f = f with { ScalingPercent = sx };
             if (N("tracking") is { } tr) f = f with { TrackingPoints = tr };
+            if (B("outline") is { } ol) f = ol ? f.OutlineColor is null ? f with { OutlineColor = f.Color, OutlineWidthPoints = 0.75, Color = new SchemeColor(SchemeSlot.Background) } : f
+                                               : f with { OutlineColor = null, OutlineWidthPoints = 0 };
+            if (B("shadow") is { } sh) f = f with { ShadowColor = sh ? f.ShadowColor ?? new RgbColor(128, 128, 128) : null };
             return f;
         });
     }

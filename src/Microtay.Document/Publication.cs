@@ -64,6 +64,8 @@ public sealed class Publication
     public List<TextStyle> Styles { get; init; } = new();
     public TextStyle? FindStyle(string name) => Styles.FirstOrDefault(s => s.Name == name);
     public Dictionary<string, string> Metadata { get; init; } = new();
+    /// <summary>Business information (Insert → Business Information). Stored in the publication; Publisher also keeps sets per user in the registry, which Microtay does not.</summary>
+    public BusinessInfo BusinessInfo { get; set; } = new();
     public List<ForeignData> Foreign { get; init; } = new();
 
     public Story NewStory()
@@ -112,4 +114,18 @@ public sealed class Publication
         [SchemeSlot.Hyperlink] = new(0x05, 0x63, 0xC1),
         [SchemeSlot.FollowedHyperlink] = new(0x95, 0x4F, 0x72),
     });
+}
+
+/// <summary>The business information set: the fields of Publisher's Business Information dialog.</summary>
+public sealed record BusinessInfo
+{
+    public string IndividualName { get; init; } = "";
+    public string JobTitle { get; init; } = "";
+    public string OrganizationName { get; init; } = "";
+    public string Address { get; init; } = "";
+    public string Phone { get; init; } = "";
+    public string Fax { get; init; } = "";
+    public string Email { get; init; } = "";
+    public string Website { get; init; } = "";
+    public string Tagline { get; init; } = "";
 }
