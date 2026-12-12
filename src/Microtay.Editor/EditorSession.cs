@@ -31,6 +31,8 @@ public sealed class ViewOptions
     public bool SnapToObjects { get; set; } = true;
     /// <summary>Formatting marks: ¶ at paragraph ends, ↵ at line breaks, · for spaces (screen only).</summary>
     public bool ShowFormattingMarks { get; set; }
+    /// <summary>Baseline guides (View → Baselines): lines at the baseline spacing inside the margins.</summary>
+    public bool ShowBaselineGuides { get; set; }
     /// <summary>1.0 = 100 %.</summary>
     public double Zoom { get; set; } = 1.0;
     public ZoomMode ZoomMode { get; set; } = ZoomMode.WholePage;
@@ -118,6 +120,29 @@ public sealed class EditorSession
         }
     }
     public Page ActivePage => Document.Pages[activePage];
+
+    // ---- master view ----
+    /// <summary>
+    /// Master view (View → Master Page): the canvas shows and edits the master page of the active page instead of
+    /// the page. Turning it on or off ends text editing and clears the selection.
+    /// </summary>
+    public bool EditingMaster
+    {
+        get => editingMaster && ActiveMaster is not null;
+        set
+        {
+            if (value == editingMaster) return;
+            editingMaster = value;
+            selection.Clear();
+            TextEdit = null;
+            OnChanged();
+        }
+    }
+    bool editingMaster;
+    /// <summary>The master page of the active page, if it has one.</summary>
+    public MasterPage? ActiveMaster => Document.MasterFor(ActivePage);
+    /// <summary>What new objects go on and what clicks select: the active page, or its master in master view.</summary>
+    public PageBase ActiveSurface => EditingMaster ? ActiveMaster! : ActivePage;
     void ClampActivePage() => activePage = Math.Clamp(activePage, 0, Document.Pages.Count - 1);
 
     // ---- selection ----
@@ -163,7 +188,7 @@ public sealed class EditorSession
 
     /// <summary>The shapes that are visible and editable with the active page: the page's own shapes and the scratch area.</summary>
     public IEnumerable<(Shape Shape, IList<Shape> Owner)> EditableShapes(int pageIndex) =>
-        Document.Pages[pageIndex].Shapes.Select(s => (s, (IList<Shape>)Document.Pages[pageIndex].Shapes))
+        (EditingMaster && pageIndex == activePage ? ActiveMaster!.Shapes : Document.Pages[pageIndex].Shapes).Select(s => (s, (IList<Shape>)(EditingMaster && pageIndex == activePage ? ActiveMaster!.Shapes : Document.Pages[pageIndex].Shapes)))
             .Concat(View.ShowScratchArea ? Document.ScratchArea.Select(s => (s, (IList<Shape>)Document.ScratchArea)) : []);
 
     /// <summary>Stories of the selected shapes (for text formatting applied to whole frames).</summary>

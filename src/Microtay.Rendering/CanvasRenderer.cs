@@ -36,9 +36,11 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             c.ClipRect(rect);
             c.Translate(rect.Left, rect.Top);
             c.Scale(pxPerPt);
-            pages.DrawPage(c, page, screen: true);
+            if (session.EditingMaster && session.Document.MasterFor(page) is { } master) pages.DrawMasterPage(c, master, screen: true);
+            else pages.DrawPage(c, page, screen: true);
             c.RestoreToCount(save);
-            if (session.View.ShowGuides) DrawMargins(c, page, rect, pxPerPt, pl.PageIndex, layout);
+            if (session.View.ShowBaselineGuides) DrawBaselineGuides(c, rect, pxPerPt, pl.PageIndex);
+            if (session.View.ShowGuides) { DrawMargins(c, page, rect, pxPerPt, pl.PageIndex, layout); DrawGridGuides(c, rect, pxPerPt, pl.PageIndex); }
         }
 
         // Scratch-area objects and the parts of page objects that stick out beyond the page.
@@ -55,7 +57,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
                 c.SaveLayer(dim);
                 var pageRect = SKRect.Create(0, 0, PageRenderer.Pt(layout.PageWidth), PageRenderer.Pt(layout.PageHeight));
                 c.ClipRect(pageRect, SKClipOperation.Difference);
-                pages.DrawShapes(c, session.ActivePage.Shapes, screen: true);
+                pages.DrawShapes(c, session.ActiveSurface.Shapes, screen: true);
                 c.Restore();
             }
             pages.DrawShapes(c, session.Document.ScratchArea, screen: true);
@@ -63,7 +65,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
         c.RestoreToCount(s2);
 
         // On-screen aids for the active page, in pixels.
-        IEnumerable<Shape> visible = session.ActivePage.Shapes;
+        IEnumerable<Shape> visible = session.ActiveSurface.Shapes;
         if (session.View.ShowScratchArea) visible = visible.Concat(session.Document.ScratchArea);
         if (session.View.ShowBoundaries)
             foreach (var s in visible) Outline(c, t, active, s, Boundary, dashed: true);
@@ -82,6 +84,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
             var r = new SKRect((float)x0, (float)y0, (float)x1, (float)y1);
             c.DrawRect(r, f); c.DrawRect(r, p);
         }
+        if (session.EditingMaster) MasterBanner(c);
         foreach (var line in interaction.SnapLines)
         {
             var pl = layout.Placement(line.PageIndex);
@@ -215,6 +218,58 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
         if (r.Width <= 0 || r.Height <= 0) return;
         using var p = new SKPaint { Color = Guide, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([3, 3], 0) };
         c.DrawRect(r, p);
+    }
+
+    static readonly SKColor GridGuide = new(0x3C, 0x8C, 0xD8);       // grid guides (blue)
+    static readonly SKColor BaselineGuide = new(0xE0, 0xA0, 0x40, 0xB0); // baseline guides (light orange)
+
+    /// <summary>The column and row guides inside the margins: a pair of lines at each gap.</summary>
+    void DrawGridGuides(SKCanvas c, SKRect pageRect, float pxPerPt, int index)
+    {
+        var g = session.Document.Guides;
+        if (g.Columns <= 1 && g.Rows <= 1) return;
+        var mb = session.MarginBox(index);
+        using var p = new SKPaint { Color = GridGuide, Style = SKPaintStyle.Stroke, StrokeWidth = 1, PathEffect = SKPathEffect.CreateDash([3, 3], 0) };
+        float X(Emu e) => pageRect.Left + PageRenderer.Pt(e) * pxPerPt;
+        float Y(Emu e) => pageRect.Top + PageRenderer.Pt(e) * pxPerPt;
+        foreach (var x in PageTools.GridLines(mb.X, mb.Width, g.Columns, g.ColumnGap)) c.DrawLine(X(x), Y(mb.Y), X(x), Y(mb.Bottom), p);
+        foreach (var y in PageTools.GridLines(mb.Y, mb.Height, g.Rows, g.RowGap)) c.DrawLine(X(mb.X), Y(y), X(mb.Right), Y(y), p);
+    }
+
+    void DrawBaselineGuides(SKCanvas c, SKRect pageRect, float pxPerPt, int index)
+    {
+        var g = session.Document.Guides;
+        float spacing = PageRenderer.Pt(g.BaselineSpacing) * pxPerPt;
+        if (spacing < 3) return; // too dense to be of use at this zoom
+        var mb = session.MarginBox(index);
+        using var p = new SKPaint { Color = BaselineGuide, StrokeWidth = 1 };
+        float left = pageRect.Left + PageRenderer.Pt(mb.X) * pxPerPt, right = pageRect.Left + PageRenderer.Pt(mb.Right) * pxPerPt;
+        float bottom = pageRect.Top + PageRenderer.Pt(mb.Bottom) * pxPerPt;
+        for (float y = pageRect.Top + PageRenderer.Pt(mb.Y + g.BaselineOffset) * pxPerPt; y <= bottom + 0.5f; y += spacing)
+        {
+            float py = MathF.Floor(y) + 0.5f; // on a pixel row, so every guide looks the same
+            c.DrawLine(left, py, right, py, p);
+        }
+    }
+
+    /// <summary>The note across the top of the canvas in master view.</summary>
+    void MasterBanner(SKCanvas c)
+    {
+        var name = session.ActiveMaster?.Name ?? "";
+        var text = $"עמוד מאסטר {name} — התוכן כאן מופיע בכל העמודים שמשתמשים בו. לחזרה: תצוגה, רגילה";
+        // All Hebrew (the master's name is a letter or two), so one right-to-left run shapes it correctly.
+        var tf = FontCache.Shared.Resolve("Arial", false, false, hebrew: true);
+        var shaped = FontCache.Shared.Shaper(tf).Shape(text, 13, rtl: true, "he");
+        using var font = new SKFont(tf, 13);
+        using var bg = new SKPaint { Color = new SKColor(0xFF, 0xF4, 0xCC) };
+        using var ink = new SKPaint { Color = new SKColor(0x5A, 0x46, 0x00), IsAntialias = true };
+        c.DrawRect(8, 8, shaped.Advance + 24, 24, bg);
+        using var builder = new SKTextBlobBuilder();
+        var run = builder.AllocatePositionedRun(font, shaped.Glyphs.Length);
+        run.SetGlyphs(shaped.Glyphs);
+        run.SetPositions(shaped.Positions);
+        using var blob = builder.Build();
+        if (blob is not null) c.DrawText(blob, 20, 25, ink);
     }
 
     static SKPoint[] Corners(ViewTransform t, PagePlacement pl, Shape s)

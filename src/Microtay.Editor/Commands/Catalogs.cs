@@ -130,7 +130,9 @@ public sealed class SetPageBackgroundCommand(IReadOnlyList<ObjectId> pageIds, Fi
     public string Description => "רקע עמוד";
     public void Execute(Publication doc)
     {
-        foreach (var p in doc.Pages.Where(p => pageIds.Contains(p.Id))) { old.TryAdd(p.Id, p.Background); p.Background = fill; }
+        foreach (var p in Surfaces(doc).Where(p => pageIds.Contains(p.Id))) { old.TryAdd(p.Id, p.Background); p.Background = fill; }
     }
-    public void Undo(Publication doc) { foreach (var p in doc.Pages) if (old.TryGetValue(p.Id, out var f)) p.Background = f; }
+    public void Undo(Publication doc) { foreach (var p in Surfaces(doc)) if (old.TryGetValue(p.Id, out var f)) p.Background = f; }
+    // Pages and master pages.
+    static IEnumerable<PageBase> Surfaces(Publication doc) => doc.Pages.Cast<PageBase>().Concat(doc.MasterPages);
 }

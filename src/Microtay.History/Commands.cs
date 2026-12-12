@@ -433,3 +433,25 @@ public sealed class SetDocumentValueCommand<T>(string description, Func<Publicat
     public void Execute(Publication doc) { if (!done) { old = get(doc); done = true; } set(doc, value); }
     public void Undo(Publication doc) => set(doc, old!);
 }
+
+public sealed class AddMasterPageCommand(MasterPage master) : IDocumentCommand
+{
+    public string Description => "הוספת עמוד מאסטר";
+    public void Execute(Publication doc) => doc.MasterPages.Add(master);
+    public void Undo(Publication doc) => doc.MasterPages.Remove(master);
+}
+
+/// <summary>Sets which master pages use (null master with ignore = no master).</summary>
+public sealed class SetPageMasterCommand(IReadOnlyList<ObjectId> pageIds, ObjectId? masterId, bool ignore) : IDocumentCommand
+{
+    readonly Dictionary<ObjectId, (ObjectId?, bool)> old = new();
+    public string Description => "החלת עמוד מאסטר";
+    public void Execute(Publication doc)
+    {
+        foreach (var p in doc.Pages.Where(p => pageIds.Contains(p.Id))) { old.TryAdd(p.Id, (p.MasterId, p.IgnoreMaster)); p.MasterId = masterId; p.IgnoreMaster = ignore; }
+    }
+    public void Undo(Publication doc)
+    {
+        foreach (var p in doc.Pages) if (old.TryGetValue(p.Id, out var v)) (p.MasterId, p.IgnoreMaster) = v;
+    }
+}

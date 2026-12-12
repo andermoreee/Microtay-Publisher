@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**130 of 161 commands implemented.**
+**139 of 161 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -99,8 +99,8 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `DateAndTimeInsert` | תאריך ושעה | implemented | Alt+Shift+D |
 | `HyperlinkInsert` | קישור | implemented | Ctrl+K |
 | `BookmarkInsertPublisher` | סימניה | implemented |  |
-| `HeaderInsertPublisher` | כותרת עליונה | planned (שלב 4 (מנוע המסמך)) |  |
-| `FooterInsertPublisher` | כותרת תחתונה | planned (שלב 4 (מנוע המסמך)) |  |
+| `HeaderInsertPublisher` | כותרת עליונה | implemented |  |
+| `FooterInsertPublisher` | כותרת תחתונה | implemented |  |
 | `PageNumbersGalleryPublisher` | מספרי עמודים | implemented | Alt+Shift+P |
 
 ## עיצוב עמוד
@@ -111,18 +111,18 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `PageMarginsGallery` | שוליים | implemented |  |
 | `PageOrientationGallery` | כיוון הדף | implemented |  |
 | `PageSizeGallery` | גודל | implemented |  |
-| `PageSetupDialog` | הגדרת עמוד | planned (שלב 4 (מנוע המסמך)) |  |
-| `LayoutGuidesGallery` | קווים מנחים | planned (שלב 4 (מנוע המסמך)) |  |
+| `PageSetupDialog` | הגדרת עמוד | implemented |  |
+| `LayoutGuidesGallery` | קווים מנחים | implemented |  |
 | `SnapToGuides` | הצמדה לקווים מנחים | implemented |  |
 | `SnapToObjects` | הצמדה לאובייקטים | implemented |  |
 | `PageDelete` | מחיקת עמוד | implemented |  |
 | `MovePage` | העברת עמוד | implemented |  |
 | `RenamePagePublisher` | שינוי שם עמוד | implemented |  |
 | `SchemeColorsGallery` | ערכות צבעים | implemented |  |
-| `SchemeFontsGallery` | ערכות גופנים | planned (שלב 4 (מנוע המסמך)) |  |
-| `ApplyImageToBackgroundMenu` | תמונה כרקע | planned (שלב 4 (מנוע המסמך)) |  |
+| `SchemeFontsGallery` | ערכות גופנים | implemented |  |
+| `ApplyImageToBackgroundMenu` | תמונה כרקע | implemented |  |
 | `FormatBackground` | רקע | implemented |  |
-| `MasterPageGallery` | עמודי מאסטר | planned (שלב 5 (תאימות Publisher)) |  |
+| `MasterPageGallery` | עמודי מאסטר | implemented |  |
 
 ## דברי דואר
 
@@ -148,7 +148,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | Id | Label | Status | Shortcut |
 |---|---|---|---|
 | `ViewNormalView` | רגילה | implemented |  |
-| `ViewMasterView` | עמוד מאסטר | planned (שלב 5 (תאימות Publisher)) |  |
+| `ViewMasterView` | עמוד מאסטר | implemented | Ctrl+M |
 | `ViewSinglePage` | עמוד בודד | implemented |  |
 | `ViewTwoPages` | שני עמודים | implemented |  |
 | `BoundariesShowHide` | גבולות | implemented |  |
@@ -157,7 +157,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `ViewRulerPowerPoint` | סרגלים | implemented |  |
 | `PageNavigationShowHide` | ניווט בעמודים | implemented |  |
 | `ScratchAreaShowHide` | אזור עבודה | implemented |  |
-| `BaselineGuidesShowHide` | קווי בסיס | planned (שלב 4 (מנוע המסמך)) |  |
+| `BaselineGuidesShowHide` | קווי בסיס | implemented |  |
 | `ZoomCurrent100` | 100% | implemented |  |
 | `ZoomOnePage` | עמוד שלם | implemented | Ctrl+Shift+L |
 | `ZoomClassic` | מרחק מתצוגה | implemented |  |

@@ -26,14 +26,14 @@ public static class EditorActions
         using (s.History.BeginTransaction("הוספת תיבת טקסט"))
         {
             s.Execute(new AddStoriesCommand([story]));
-            s.Execute(new AddShapeCommand(s.ActivePage.Shapes, frame));
+            s.Execute(new AddShapeCommand(s.ActiveSurface.Shapes, frame));
         }
         return frame;
     }
 
     public static CharacterFormat DefaultCharacterFormat(Publication doc) => new()
     {
-        LatinFont = "Arial", ComplexScriptFont = "David", SizePoints = 12, ComplexScriptSizePoints = 12,
+        LatinFont = doc.FontScheme.MinorLatin, ComplexScriptFont = doc.FontScheme.MinorComplexScript, SizePoints = 12, ComplexScriptSizePoints = 12,
         Language = doc.DefaultDirection == TextDirection.RightToLeft ? "he-IL" : null,
     };
 
@@ -45,14 +45,14 @@ public static class EditorActions
             Line = new LineStyle(new SchemeColor(SchemeSlot.Accent1), Emu.FromPoints(1)),
         };
         if (preset == "line") { shape.Fill = Fill.None; }
-        s.Execute(new AddShapeCommand(s.ActivePage.Shapes, shape));
+        s.Execute(new AddShapeCommand(s.ActiveSurface.Shapes, shape));
         return shape;
     }
 
     public static PictureFrame InsertPicturePlaceholder(EditorSession s, EmuRect bounds)
     {
         var p = new PictureFrame(s.Document.Ids.Next(), bounds, null) { Wrap = TextWrap.Square };
-        s.Execute(new AddShapeCommand(s.ActivePage.Shapes, p));
+        s.Execute(new AddShapeCommand(s.ActiveSurface.Shapes, p));
         return p;
     }
 
@@ -75,7 +75,7 @@ public static class EditorActions
         using (s.History.BeginTransaction("הוספת תמונה"))
         {
             if (!doc.Assets.ContainsKey(assetId)) s.Execute(new AddAssetCommand(assetId, imageBytes));
-            s.Execute(new AddShapeCommand(s.ActivePage.Shapes, frame));
+            s.Execute(new AddShapeCommand(s.ActiveSurface.Shapes, frame));
         }
         s.Select(frame.Id);
         return frame;
@@ -111,7 +111,7 @@ public static class EditorActions
         var stories = new List<Story>();
         var shapes = clip.Shapes.Select(sh => ShapeOps.Clone(sh, clip.Source, doc, stories)).ToList();
         // Pasting onto the page the objects came from: offset the copy so it doesn't hide the original.
-        var page = s.ActivePage;
+        var page = s.ActiveSurface;
         if (shapes.Any(n => page.Shapes.Any(o => o.Bounds == n.Bounds)))
             foreach (var sh in shapes) ShapeOps.SetBounds(sh, sh.Bounds.Offset(Emu.FromCentimeters(0.5), Emu.FromCentimeters(0.5)));
         using (s.History.BeginTransaction("הדבקה"))
@@ -127,7 +127,7 @@ public static class EditorActions
 
     public static bool Duplicate(EditorSession s) => Copy(s) && Paste(s);
 
-    public static void SelectAll(EditorSession s) => s.Select(s.ActivePage.Shapes.Select(x => x.Id));
+    public static void SelectAll(EditorSession s) => s.Select(s.ActiveSurface.Shapes.Select(x => x.Id));
 
     // ------------------------------------------------------------------ arrange
 

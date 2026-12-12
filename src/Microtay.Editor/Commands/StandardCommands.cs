@@ -363,16 +363,30 @@ public static class StandardCommands
         Add(new() { Id = "BookmarkInsertPublisher", Label = "סימניה", Icon = "bookmark",
             Description = "סימניה על טקסט: יעד לקישורים (גם ב-PDF). אפשר גם לעבור לסימניה או למחוק אותה. ב-Publisher סימניה היא אובייקט בעמוד; כאן היא על הטקסט, כמו ב-Word.",
             Execute = (a, _) => InsertTools.BookmarkDialog(a) });
-        foreach (var (id, label) in new[] { ("HeaderInsertPublisher", "כותרת עליונה"), ("FooterInsertPublisher", "כותרת תחתונה") })
-            Planned(id, label, Phase4);
+        Add(new() { Id = "HeaderInsertPublisher", Label = "כותרת עליונה", Icon = "header",
+            Description = "עובר לעמוד המאסטר ועורך את תיבת הכותרת העליונה שבשוליים העליונים. היא מופיעה בכל העמודים שמשתמשים במאסטר.",
+            Execute = (a, _) => PageTools.HeaderFooter(S(a), header: true) });
+        Add(new() { Id = "FooterInsertPublisher", Label = "כותרת תחתונה", Icon = "footer",
+            Description = "עובר לעמוד המאסטר ועורך את תיבת הכותרת התחתונה שבשוליים התחתונים. אפשר להוסיף בה מספר עמוד (הוספה ← מספרי עמודים).",
+            Execute = (a, _) => PageTools.HeaderFooter(S(a), header: false) });
 
-        // Page numbers go into the text box being edited. (Publisher's positions put them on the master page;
-        // master pages are not shown yet, so those choices are not offered.)
+        // Page numbers: in the text box being edited, or in the master's footer or header (on every page).
         Add(new() { Id = "PageNumbersGalleryPublisher", Label = "מספרי עמודים", Kind = ControlKind.Menu, Icon = "pagenumber", Shortcut = "Alt+Shift+P",
-            Description = "הוספת שדה מספר עמוד במקום הסמן, בתיבת הטקסט שבעריכה. המספר מתעדכן לבד כשעמודים נוספים או זזים.",
-            CanExecute = a => S(a).TextEdit is not null,
-            Choices = _ => [new("page", "מספר העמוד"), new("count", "מספר העמודים בפרסום")],
-            Execute = (a, arg) => EditorActions.InsertField(S(a), arg == "count" ? StoryText.PageCountField : StoryText.PageNumberField) });
+            Description = "שדה מספר עמוד שמתעדכן לבד: בכותרת התחתונה או העליונה של עמוד המאסטר (בכל העמודים), או במקום הסמן בתיבת הטקסט שבעריכה.",
+            Choices = a => S(a).TextEdit is not null
+                ? [new("page", "מספר העמוד במקום הסמן"), new("count", "מספר העמודים בפרסום במקום הסמן"), new("footer", "בכותרת התחתונה"), new("header", "בכותרת העליונה")]
+                : [new("footer", "בכותרת התחתונה"), new("header", "בכותרת העליונה")],
+            Execute = (a, arg) =>
+            {
+                if (arg is "footer" or "header")
+                {
+                    PageTools.HeaderFooter(S(a), header: arg == "header");
+                    if (!S(a).Document.Stories[S(a).TextEdit!.StoryId].PlainText.Contains(StoryText.PageNumberField))
+                        EditorActions.InsertField(S(a), StoryText.PageNumberField);
+                }
+                else if (S(a).TextEdit is null) a.Host.ShowMessage("מספרי עמודים", "כדי להוסיף מספר עמוד במקום הסמן, יש ללחוץ קודם בתוך תיבת טקסט.");
+                else EditorActions.InsertField(S(a), arg == "count" ? StoryText.PageCountField : StoryText.PageNumberField);
+            } });
 
         // ---------------------------------------------------------------- Page Design
         Planned("TemplateChange", "שינוי תבנית", "שלב 6 (תבניות ואבני בניין)");
@@ -393,8 +407,22 @@ public static class StandardCommands
                 var p = Catalogs.PageSizes.First(x => x.Id == (arg ?? "A4"));
                 SetPageSize(S(a), Emu.FromCentimeters(p.WidthCm), Emu.FromCentimeters(p.HeightCm));
             } });
-        Planned("PageSetupDialog", "הגדרת עמוד", Phase4);
-        Planned("LayoutGuidesGallery", "קווים מנחים", Phase4, ControlKind.Gallery, "guides");
+        Add(new() { Id = "PageSetupDialog", Label = "הגדרת עמוד", Icon = "pagesize",
+            Description = "גודל הדף (מהרשימה או מותאם), כיוון, שוליים לכל העמודים וצד הכריכה, כצעד ביטול אחד.",
+            Execute = (a, _) =>
+            {
+                var fields = PageTools.PageSetupFields(S(a));
+                if (a.Host.ShowForm("הגדרת עמוד", fields) is { } r) PageTools.ApplyPageSetup(S(a), fields, r);
+            } });
+        Add(new() { Id = "LayoutGuidesGallery", Label = "קווים מנחים", Kind = ControlKind.Gallery, Icon = "guides",
+            Description = "רשת של עמודות ושורות בתוך השוליים, להצמדת אובייקטים. חלה על כל העמודים.",
+            Choices = _ => [.. PageTools.GridPresets.Select(p => new UiChoice(p.Id, p.Label)), new UiChoice("dialog", "קווים מנחים של רשת ובסיס...")],
+            Execute = (a, arg) =>
+            {
+                if (PageTools.GridPresets.FirstOrDefault(p => p.Id == arg) is { Id: not null } p)
+                    PageTools.SetGuides(S(a), S(a).Document.Guides with { Columns = p.Columns, Rows = p.Rows });
+                else PageTools.GridAndBaselineDialog(a);
+            } });
         Add(new() { Id = "SnapToGuides", Label = "הצמדה לקווים מנחים", Kind = ControlKind.CheckBox, IsChecked = a => S(a).View.SnapToGuides,
             Execute = (a, _) => S(a).View.SnapToGuides = !S(a).View.SnapToGuides });
         Add(new() { Id = "SnapToObjects", Label = "הצמדה לאובייקטים", Kind = ControlKind.CheckBox, IsChecked = a => S(a).View.SnapToObjects,
@@ -418,7 +446,10 @@ public static class StandardCommands
             Choices = _ => Catalogs.Schemes.Select(c => new UiChoice(c.Name, c.Name)).ToList(),
             IsChecked = _ => false,
             Execute = (a, arg) => S(a).Execute(new SetColorSchemeCommand(Catalogs.Schemes.First(c => c.Name == arg))) });
-        Planned("SchemeFontsGallery", "ערכות גופנים", Phase4, ControlKind.Gallery);
+        Add(new() { Id = "SchemeFontsGallery", Label = "ערכות גופנים", Kind = ControlKind.Gallery, Icon = "schemefonts",
+            Description = "גופן לכותרות וגופן לגוף הטקסט, בעברית ובלטינית. טקסט בגופני הערכה הקודמת מקבל את הגופנים החדשים; גופנים שנבחרו ידנית נשארים.",
+            Choices = _ => PageTools.FontSchemes.Select(f => new UiChoice(f.Name, $"{f.Name} ({f.MajorComplexScript} / {f.MinorComplexScript})")).ToList(),
+            Execute = (a, arg) => PageTools.ApplyFontScheme(S(a), PageTools.FontSchemes.FirstOrDefault(f => f.Name == arg) ?? PageTools.FontSchemes[0]) });
         Add(new() { Id = "FormatBackground", Label = "רקע", Kind = ControlKind.Gallery, Icon = "background",
             Choices = _ => Catalogs.Colors(includeNone: true),
             Execute = (a, arg) =>
@@ -426,8 +457,17 @@ public static class StandardCommands
                 var c = Catalogs.ParseColor(arg);
                 S(a).Execute(new SetPageBackgroundCommand([S(a).ActivePage.Id], c is null ? Fill.None : Fill.Solid(c)));
             } });
-        Planned("ApplyImageToBackgroundMenu", "תמונה כרקע", Phase4);
-        Planned("MasterPageGallery", "עמודי מאסטר", Phase5, ControlKind.Gallery);
+        Add(new() { Id = "ApplyImageToBackgroundMenu", Label = "תמונה כרקע", Kind = ControlKind.Menu, Icon = "picture",
+            Description = "תמונה מקובץ כרקע של העמוד הנוכחי (או של עמוד המאסטר בתצוגת מאסטר), מתוחה על כל הדף או בפריסת אריחים.",
+            Choices = a => S(a).ActiveSurface.Background.Kind == FillKind.Picture
+                ? [new("fill", "תמונה מתוחה על הדף..."), new("tile", "תמונה באריחים..."), new("remove", "הסרת תמונת הרקע")]
+                : [new("fill", "תמונה מתוחה על הדף..."), new("tile", "תמונה באריחים...")],
+            Execute = (a, arg) => PageTools.BackgroundPicture(a, arg) });
+        Add(new() { Id = "MasterPageGallery", Label = "עמודי מאסטר", Kind = ControlKind.Gallery, Icon = "masterview",
+            Description = "בחירת עמוד המאסטר של העמוד הנוכחי, עמוד ללא מאסטר, הוספת מאסטר ועריכת עמודי המאסטר.",
+            Choices = a => PageTools.MasterChoices(S(a)),
+            IsChecked = a => S(a).EditingMaster,
+            Execute = (a, arg) => PageTools.MasterCommand(S(a), arg) });
 
         // ---------------------------------------------------------------- Mailings and Review
         foreach (var (id, label) in new[] { ("MailMergeStartMailMergeMenu", "מיזוג דואר"), ("MailMergeStartEmailMergeMenu", "מיזוג דואר אלקטרוני"),
@@ -446,8 +486,11 @@ public static class StandardCommands
             } });
 
         // ---------------------------------------------------------------- View
-        Add(new() { Id = "ViewNormalView", Label = "רגילה", Kind = ControlKind.ToggleButton, Icon = "normalview", IsChecked = _ => true, Execute = (_, _) => { } });
-        Planned("ViewMasterView", "עמוד מאסטר", Phase5, ControlKind.ToggleButton, "masterview");
+        Add(new() { Id = "ViewNormalView", Label = "רגילה", Kind = ControlKind.ToggleButton, Icon = "normalview", IsChecked = a => !S(a).EditingMaster,
+            Execute = (a, _) => PageTools.SetMasterView(S(a), false) });
+        Add(new() { Id = "ViewMasterView", Label = "עמוד מאסטר", Kind = ControlKind.ToggleButton, Icon = "masterview", Shortcut = "Ctrl+M",
+            Description = "עריכת עמוד המאסטר של העמוד הנוכחי: מה שמונח עליו מופיע מאחורי התוכן של כל עמוד שמשתמש בו. אם אין מאסטר, נוצר מאסטר A.",
+            IsChecked = a => S(a).EditingMaster, Execute = (a, _) => PageTools.SetMasterView(S(a), !S(a).EditingMaster) });
         Add(new() { Id = "ViewSinglePage", Label = "עמוד בודד", Kind = ControlKind.ToggleButton, Icon = "singlepage", IsChecked = a => !S(a).View.TwoPageSpread,
             Execute = (a, _) => S(a).View.TwoPageSpread = false });
         Add(new() { Id = "ViewTwoPages", Label = "שני עמודים", Kind = ControlKind.ToggleButton, Icon = "twopages", IsChecked = a => S(a).View.TwoPageSpread,
@@ -460,7 +503,7 @@ public static class StandardCommands
         ViewToggle("PageNavigationShowHide", "ניווט בעמודים", v => v.ShowPageNavigation, (v, x) => v.ShowPageNavigation = x);
         ViewToggle("ScratchAreaShowHide", "אזור עבודה", v => v.ShowScratchArea, (v, x) => v.ShowScratchArea = x);
         Planned("FieldsShowHidePublisher", "שדות", Phase6, ControlKind.CheckBox);
-        Planned("BaselineGuidesShowHide", "קווי בסיס", Phase4, ControlKind.CheckBox);
+        ViewToggle("BaselineGuidesShowHide", "קווי בסיס", v => v.ShowBaselineGuides, (v, x) => v.ShowBaselineGuides = x);
         Add(new() { Id = "ZoomCurrent100", Label = "100%", Icon = "zoom100", Execute = (a, _) => SetZoom(S(a), 1) });
         Add(new() { Id = "ZoomOnePage", Label = "עמוד שלם", Shortcut = "Ctrl+Shift+L", Icon = "zoompage",
             Execute = (a, _) => { S(a).View.ZoomMode = ZoomMode.WholePage; } });

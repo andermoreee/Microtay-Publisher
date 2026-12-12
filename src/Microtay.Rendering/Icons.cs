@@ -27,7 +27,7 @@ public static class Icons
         "table", "online", "wrap", "replace", "find", "guides", "spelling", "masterview", "link", "crop",
         "rowabove", "rowbelow", "colleft", "colright", "rowdelete", "coldelete", "tabledelete", "mergecells", "splitcells",
         "cell-tr", "cell-tc", "cell-tl", "cell-mr", "cell-mc", "cell-ml", "cell-br", "cell-bc", "cell-bl", "textfit", "pagenumber",
-        "business", "wordart", "textfile", "symbol", "datetime", "hyperlink", "bookmark",
+        "business", "wordart", "textfile", "symbol", "datetime", "hyperlink", "bookmark", "header", "footer", "schemefonts",
     ];
 
     public static bool Has(string? key) => key is not null && Known.Contains(key);
@@ -227,6 +227,9 @@ public static class Icons
                 using (var p = Stroke(Ink, 1f)) c.DrawRoundRect(1.5f, 3.5f, 13, 9, 1, 1, p);
                 using (var f = Fill(Accent)) c.DrawCircle(11, 7, 1.8f, f);
                 Lines(c, 3.5f, 8, 6, 3, 2f); break;
+            case "header": Sheet(c); using (var f = Fill(Accent)) c.DrawRect(5, 3, 6, 2, f); Lines(c, 5, 11, 7.5f, 3, 2f); break;
+            case "footer": Sheet(c); Lines(c, 5, 11, 4, 3, 2f); using (var f = Fill(Accent)) c.DrawRect(5, 11, 6, 2, f); break;
+            case "schemefonts": Letter(c, "א", 5, 13, 11, Accent, bold: true); Letter(c, "a", 11.5f, 13, 9, Ink); break;
             case "wordart": Letter(c, "A", 8, 14, 15, Accent, bold: true); using (var p = Stroke(Warm, 0.8f)) c.DrawLine(2, 14.5f, 14, 14.5f, p); break;
             case "textfile":
                 Sheet(c, 3, 1.5f, 13, 14.5f); Lines(c, 5, 11, 5, 4, 2.2f);

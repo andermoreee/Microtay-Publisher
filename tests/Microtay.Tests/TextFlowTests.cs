@@ -71,13 +71,13 @@ public class TextFlowTests
     }
 
     [Fact]
-    public void PageNumberCommandNeedsTextEditing()
+    public void PageNumberGoesAtTheCaretOnlyWhileEditing()
     {
         var app = new EditorApp(new FakeHost());
         var cmd = StandardCommands.Create()["PageNumbersGalleryPublisher"];
         var f = EditorActions.InsertTextBox(app.Session, Ed.Cm(2, 2, 5, 2));
         TextEditor.End(app.Session);
-        Assert.False(cmd.IsEnabled(app));
+        Assert.Equal(["footer", "header"], cmd.Choices!(app).Select(c => c.Arg)); // without a caret: only the master's footer or header
         TextEditor.Begin(app.Session, f);
         Assert.True(cmd.Run(app, "page"));
         Assert.Equal(StoryText.PageNumberField.ToString(), app.Session.Document.Stories[f.StoryId].PlainText);

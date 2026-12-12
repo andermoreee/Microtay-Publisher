@@ -233,7 +233,7 @@ public sealed class CanvasInteraction(EditorSession session)
             case NavigationKey.Delete:
                 return EditorActions.DeleteSelection(session);
             case NavigationKey.Tab:
-                var shapes = session.ActivePage.Shapes;
+                var shapes = session.ActiveSurface.Shapes;
                 if (shapes.Count == 0) return false;
                 int cur = session.SelectedShapes.Count == 1 ? shapes.IndexOf(session.SelectedShapes[0]) : -1;
                 int next = (mods & PointerModifiers.Shift) != 0 ? (cur <= 0 ? shapes.Count - 1 : cur - 1) : (cur + 1) % shapes.Count;
@@ -485,12 +485,15 @@ public sealed class CanvasInteraction(EditorSession session)
         var lines = new List<SnapLine>();
         long tol = Px(SnapDistancePx).Value;
         var xs = new List<long>(); var ys = new List<long>();
-        var pg = session.ActivePage;
+        var pg = session.ActiveSurface;
         if (session.View.SnapToGuides)
         {
             var mb = session.MarginBox(session.ActivePageIndex);
             xs.AddRange([0, Layout.PageWidth.Value, mb.X.Value, mb.Right.Value, Layout.PageWidth.Value / 2]);
             ys.AddRange([0, Layout.PageHeight.Value, mb.Y.Value, mb.Bottom.Value, Layout.PageHeight.Value / 2]);
+            var g = session.Document.Guides;
+            xs.AddRange(PageTools.GridLines(mb.X, mb.Width, g.Columns, g.ColumnGap).Select(e => e.Value));
+            ys.AddRange(PageTools.GridLines(mb.Y, mb.Height, g.Rows, g.RowGap).Select(e => e.Value));
         }
         if (session.View.SnapToObjects)
             foreach (var s in pg.Shapes.Where(s => !original.ContainsKey(s.Id)))

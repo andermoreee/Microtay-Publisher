@@ -48,7 +48,7 @@ public static class TableActions
         using (s.History.BeginTransaction("הוספת טבלה"))
         {
             s.Execute(new AddStoriesCommand(stories));
-            s.Execute(new AddShapeCommand(s.ActivePage.Shapes, t));
+            s.Execute(new AddShapeCommand(s.ActiveSurface.Shapes, t));
         }
         s.Select(t.Id);
         return t;

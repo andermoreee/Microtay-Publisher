@@ -69,9 +69,11 @@ public sealed record TextArea(ObjectId FrameId, SKRect Inner, int Columns, float
     public int PageCount { get; init; }
     /// <summary>Objects the text wraps around, in the same coordinates as Inner.</summary>
     public IReadOnlyList<WrapObstacle> Obstacles { get; init; } = [];
+    /// <summary>Baseline guides (first guide and spacing, page points) for paragraphs that align to them; null: none.</summary>
+    public (float Origin, float Spacing)? BaselineGrid { get; init; }
 
     public bool SameAs(TextArea o) => FrameId == o.FrameId && Inner == o.Inner && Columns == o.Columns && ColumnGap == o.ColumnGap
-        && VerticalAlignment == o.VerticalAlignment && PageNumber == o.PageNumber && PageCount == o.PageCount && Obstacles.SequenceEqual(o.Obstacles);
+        && VerticalAlignment == o.VerticalAlignment && PageNumber == o.PageNumber && PageCount == o.PageCount && BaselineGrid == o.BaselineGrid && Obstacles.SequenceEqual(o.Obstacles);
 }
 
 /// <summary>An area text keeps out of: beside it (square wrap), or above and below only (top and bottom).</summary>
@@ -187,6 +189,13 @@ public static class TextLayoutEngine
                     y = column.Bottom + 1; // nothing free below the object in this column: next column or frame
                 }
                 float desc = Metrics(p, pos, end).Descent;
+                // Align to baseline guides: the line moves down until its baseline is on a guide.
+                if (p.Format.AlignToBaselineGrid && boxes[box].Area.BaselineGrid is { Spacing: > 0.5f } grid && pendingBand is null)
+                {
+                    float natural = y + height - desc;
+                    float snapped = grid.Origin + MathF.Ceiling((natural - grid.Origin - 0.01f) / grid.Spacing) * grid.Spacing;
+                    if (snapped > natural) y += snapped - natural;
+                }
                 if (y + height > column.Bottom + 0.01f && !boxEmpty || y > column.Bottom)
                 {
                     boxBottom[box] = Math.Min(y, column.Bottom);

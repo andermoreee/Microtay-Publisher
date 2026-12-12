@@ -11,8 +11,10 @@ public static class StyleActions
     /// <summary>Microtay's built-in styles (original definitions), based on the publication's default text format.</summary>
     public static IReadOnlyList<TextStyle> BuiltIn(Publication doc)
     {
+        // Body styles use the font scheme's body fonts (as the default format does); headings its heading fonts.
         var d = EditorActions.DefaultCharacterFormat(doc);
-        CharacterFormat Sized(double pt, bool bold = false, bool italic = false, ColorRef? color = null) => d with
+        var head = d with { ComplexScriptFont = doc.FontScheme.MajorComplexScript, LatinFont = doc.FontScheme.MajorLatin };
+        CharacterFormat Sized(double pt, bool bold = false, bool italic = false, ColorRef? color = null, bool heading = false) => (heading ? head : d) with
         {
             SizePoints = pt, ComplexScriptSizePoints = pt, Bold = bold, ComplexScriptBold = bold,
             Italic = italic, ComplexScriptItalic = italic, Color = color ?? d.Color,
@@ -21,10 +23,10 @@ public static class StyleActions
         return
         [
             new() { Name = Normal, Character = d },
-            new() { Name = "כותרת ראשית", Character = Sized(36, bold: true, color: new SchemeColor(SchemeSlot.Accent1)), Paragraph = new() { SpaceAfter = Pt(12) } },
-            new() { Name = "כותרת 1", Character = Sized(24, bold: true, color: new SchemeColor(SchemeSlot.Accent1)), Paragraph = new() { SpaceBefore = Pt(12), SpaceAfter = Pt(6) } },
-            new() { Name = "כותרת 2", Character = Sized(18, bold: true), Paragraph = new() { SpaceBefore = Pt(10), SpaceAfter = Pt(4) } },
-            new() { Name = "כותרת 3", Character = Sized(14, bold: true), Paragraph = new() { SpaceBefore = Pt(8), SpaceAfter = Pt(3) } },
+            new() { Name = "כותרת ראשית", Character = Sized(36, bold: true, color: new SchemeColor(SchemeSlot.Accent1), heading: true), Paragraph = new() { SpaceAfter = Pt(12) } },
+            new() { Name = "כותרת 1", Character = Sized(24, bold: true, color: new SchemeColor(SchemeSlot.Accent1), heading: true), Paragraph = new() { SpaceBefore = Pt(12), SpaceAfter = Pt(6) } },
+            new() { Name = "כותרת 2", Character = Sized(18, bold: true, heading: true), Paragraph = new() { SpaceBefore = Pt(10), SpaceAfter = Pt(4) } },
+            new() { Name = "כותרת 3", Character = Sized(14, bold: true, heading: true), Paragraph = new() { SpaceBefore = Pt(8), SpaceAfter = Pt(3) } },
             new() { Name = "גוף טקסט", Character = Sized(11), Paragraph = new() { Alignment = ParagraphAlignment.Justify, SpaceAfter = Pt(6), LineSpacingMultiple = 1.1 } },
             new() { Name = "ציטוט", Character = Sized(14, italic: true, color: new SchemeColor(SchemeSlot.Accent2)), Paragraph = new() { Alignment = ParagraphAlignment.Center, SpaceBefore = Pt(6), SpaceAfter = Pt(6) } },
             new() { Name = "כיתוב", Character = Sized(9, italic: true), Paragraph = new() { SpaceAfter = Pt(3) } },

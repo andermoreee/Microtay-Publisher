@@ -45,9 +45,53 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
     {
         var size = SKRect.Create(0, 0, Pt(doc.PageSetup.Width), Pt(doc.PageSetup.Height));
         using (var paper = new SKPaint { Color = SKColors.White }) c.DrawRect(size, paper);
-        if (page.Background is { Kind: FillKind.Solid, Color: { } bg })
-            using (var paint = new SKPaint { Color = Color(bg, page.Background.Opacity) }) c.DrawRect(size, paint);
+        var master = doc.MasterFor(page);
+        // The page's own background wins over the master's.
+        DrawBackground(c, size, page.Background.Kind != FillKind.None || master is null ? page.Background : master.Background);
+        if (master is not null)
+        {
+            // Master objects are drawn behind the page's own, with page-number fields showing this page's number.
+            masterContextPage = doc.Pages.IndexOf(page);
+            try { DrawShapes(c, master.Shapes, screen); }
+            finally { masterContextPage = null; }
+        }
         DrawShapes(c, page.Shapes, screen);
+    }
+
+    /// <summary>Draws a master page on its own (master view). Page-number fields show "#".</summary>
+    public void DrawMasterPage(SKCanvas c, MasterPage master, bool screen)
+    {
+        var size = SKRect.Create(0, 0, Pt(doc.PageSetup.Width), Pt(doc.PageSetup.Height));
+        using (var paper = new SKPaint { Color = SKColors.White }) c.DrawRect(size, paper);
+        DrawBackground(c, size, master.Background);
+        DrawShapes(c, master.Shapes, screen);
+    }
+
+    /// <summary>While a page's master objects are drawn: the page's index, so page-number fields show its number.</summary>
+    int? masterContextPage;
+
+    void DrawBackground(SKCanvas c, SKRect size, Fill fill)
+    {
+        switch (fill)
+        {
+            case { Kind: FillKind.Solid, Color: { } bg }:
+                using (var paint = new SKPaint { Color = Color(bg, fill.Opacity) }) c.DrawRect(size, paint);
+                break;
+            case { Kind: FillKind.Picture, AssetId: { } id } when Image(id) is { } img:
+                using (var paint = new SKPaint { IsAntialias = true, Color = SKColors.White.WithAlpha((byte)Math.Round(255 * Math.Clamp(fill.Opacity, 0, 1))) })
+                {
+                    var sampling = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
+                    if (fill.Tile)
+                    {
+                        // Tiles at the picture's size taken as 96 dpi (72 pt per 96 px).
+                        using var shader = img.ToShader(SKShaderTileMode.Repeat, SKShaderTileMode.Repeat, sampling, SKMatrix.CreateScale(0.75f, 0.75f));
+                        paint.Shader = shader;
+                        c.DrawRect(size, paint);
+                    }
+                    else c.DrawImage(img, size, sampling, paint);
+                }
+                break;
+        }
     }
 
     public void DrawShapes(SKCanvas c, IEnumerable<Shape> shapes, bool screen)
@@ -174,12 +218,23 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         if (inner.Width < 1) inner.Right = inner.Left + 1;
         if (inner.Height < 1) inner.Bottom = inner.Top + 1;
         var (page, top) = PageOf(f.Id);
+        int number = page >= 0 ? page + 1 : masterContextPage is { } mp ? mp + 1 : 0;
         return new TextArea(f.Id, inner, f.Columns, Pt(f.ColumnGap), f.VerticalAlignment)
         {
-            PageNumber = page + 1, PageCount = doc.Pages.Count,
+            PageNumber = number, PageCount = doc.Pages.Count,
+            BaselineGrid = BaselineGrid(page >= 0 ? page : masterContextPage ?? 0),
             // Wrapping applies to text boxes that are not rotated, around objects in front of them on the same page.
             Obstacles = page >= 0 && f.Rotation == 0 ? ObstaclesFor(f, doc.Pages[page], top) : [],
         };
+    }
+
+    /// <summary>The baseline guides in page points: the first guide (top margin plus offset) and the spacing.</summary>
+    (float Origin, float Spacing)? BaselineGrid(int page)
+    {
+        var g = doc.Guides;
+        if (g.BaselineSpacing.Value <= 0 || doc.Pages.Count == 0) return null;
+        var top = doc.Pages[Math.Clamp(page, 0, doc.Pages.Count - 1)].Margins.Top;
+        return (Pt(top + g.BaselineOffset), Pt(g.BaselineSpacing));
     }
 
     /// <summary>Page index (-1 when not on a page) and the index of the top-level shape that holds a shape.</summary>

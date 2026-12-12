@@ -66,6 +66,14 @@ public sealed class Publication
     public Dictionary<string, string> Metadata { get; init; } = new();
     /// <summary>Business information (Insert → Business Information). Stored in the publication; Publisher also keeps sets per user in the registry, which Microtay does not.</summary>
     public BusinessInfo BusinessInfo { get; set; } = new();
+    /// <summary>Layout guides (column and row grid) and baseline guides; they apply to every page.</summary>
+    public GuideSettings Guides { get; set; } = new();
+    /// <summary>The font scheme last applied (Page Design → Fonts).</summary>
+    public FontScheme FontScheme { get; set; } = FontScheme.Default;
+
+    /// <summary>The master page a page uses: its own, else the first master; none when the page ignores masters.</summary>
+    public MasterPage? MasterFor(Page page) =>
+        page.IgnoreMaster ? null : page.MasterId is { } id ? MasterPages.FirstOrDefault(m => m.Id == id) : MasterPages.FirstOrDefault();
     public List<ForeignData> Foreign { get; init; } = new();
 
     public Story NewStory()
@@ -128,4 +136,26 @@ public sealed record BusinessInfo
     public string Email { get; init; } = "";
     public string Website { get; init; } = "";
     public string Tagline { get; init; } = "";
+}
+
+/// <summary>
+/// Grid guides (columns and rows inside the margins) and baseline guides. Paragraphs set to align to the baseline
+/// guides put each line's baseline on the next guide.
+/// </summary>
+public sealed record GuideSettings
+{
+    public int Columns { get; init; } = 1;
+    public int Rows { get; init; } = 1;
+    public Emu ColumnGap { get; init; } = Emu.FromInches(0.2);
+    public Emu RowGap { get; init; } = Emu.FromInches(0.2);
+    public Emu BaselineSpacing { get; init; } = Emu.FromPoints(12);
+    /// <summary>Distance of the first baseline guide below the top margin.</summary>
+    public Emu BaselineOffset { get; init; } = Emu.Zero;
+}
+
+/// <summary>A font scheme: heading (major) and body (minor) fonts, each for Hebrew and for Latin text.</summary>
+public sealed record FontScheme(string Name, string MajorComplexScript, string MajorLatin, string MinorComplexScript, string MinorLatin)
+{
+    /// <summary>Matches the default text format (David and Arial).</summary>
+    public static FontScheme Default { get; } = new("ברירת מחדל", "David", "Arial", "David", "Arial");
 }

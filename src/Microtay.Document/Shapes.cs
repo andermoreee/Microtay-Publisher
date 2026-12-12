@@ -6,6 +6,11 @@ public sealed record Fill(FillKind Kind, ColorRef? Color = null, double Opacity 
 {
     public static Fill None { get; } = new(FillKind.None);
     public static Fill Solid(ColorRef c, double opacity = 1.0) => new(FillKind.Solid, c, opacity);
+    /// <summary>A picture fill: stretched over the area, or tiled at the picture's own size.</summary>
+    public static Fill Picture(string assetId, bool tile = false) => new(FillKind.Picture) { AssetId = assetId, Tile = tile };
+    /// <summary>The picture of a picture fill (an asset id).</summary>
+    public string? AssetId { get; init; }
+    public bool Tile { get; init; }
 }
 
 public sealed record LineStyle(ColorRef? Color, Emu Width, string Dash = "solid")
