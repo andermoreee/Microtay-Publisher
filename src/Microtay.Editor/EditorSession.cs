@@ -81,7 +81,13 @@ public sealed class EditorSession
 
     public bool IsDirty => History.Version != savedVersion;
     public string DisplayName => FilePath is not null ? Path.GetFileNameWithoutExtension(FilePath)
+        : RecoveredFrom is { } r ? $"{r.DisplayName} (משוחזר)"
         : SourcePath is not null ? Path.GetFileName(SourcePath) : $"פרסום{UntitledNumber}";
+    /// <summary>Set for a publication opened from an AutoRecover copy.</summary>
+    public RecoveryInfo? RecoveredFrom { get; init; }
+
+    /// <summary>Marks the publication as having unsaved changes (a recovered copy).</summary>
+    public void MarkUnsaved() { savedVersion = -1; OnChanged(); }
 
     public void MarkSaved(string path)
     {

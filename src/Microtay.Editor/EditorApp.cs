@@ -49,8 +49,27 @@ public sealed class EditorApp(IEditorHost host)
         return new EditorSession(doc, DocumentOrigin.New) { UntitledNumber = Interlocked.Increment(ref untitledCounter) };
     }
 
+    /// <summary>AutoRecover for the current publication; null when the UI did not set it up (tests).</summary>
+    public AutoRecovery? Recovery { get; private set; }
+    /// <summary>Clock for AutoRecover (tests replace it).</summary>
+    public Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
+
+    /// <summary>Turns AutoRecover on for this window, starting with the current publication.</summary>
+    public void EnableRecovery(AutoRecovery recovery)
+    {
+        Recovery = recovery;
+        recovery.Attach(Session, UtcNow());
+    }
+
+    /// <summary>Called by the UI's timer.</summary>
+    public bool AutoSaveTick() => Recovery?.SaveIfNeeded(UtcNow()) ?? false;
+
+    /// <summary>The window is closing (after <see cref="ConfirmDiscard"/>): this session's copy is no longer needed.</summary>
+    public void Shutdown() => Recovery?.Detach();
+
     void Replace(EditorSession s)
     {
+        Recovery?.Attach(s, UtcNow());
         Session = s;
         SessionChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -61,6 +80,40 @@ public sealed class EditorApp(IEditorHost host)
         if (!Session.IsDirty) return true;
         var answer = Host.Ask("Microtay", $"האם לשמור את השינויים ב-\"{Session.DisplayName}\"?");
         return answer switch { null => false, true => Save(), false => true };
+    }
+
+    /// <summary>
+    /// On start: offers the AutoRecover copies of sessions that ended without closing, newest first.
+    /// Yes opens the copy (as an unsaved publication), No deletes it, Cancel keeps it for the next start.
+    /// Only one copy can be opened per window; the rest stay for later.
+    /// </summary>
+    public bool OfferRecovery()
+    {
+        if (Recovery is null) return false;
+        foreach (var info in AutoRecovery.FindOrphans(Recovery.Directory))
+        {
+            var when = info.SavedAtUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm");
+            var where = info.FilePath ?? info.SourcePath;
+            var answer = Host.Ask("שחזור מסמכים",
+                $"Microtay לא נסגר כראוי. נמצא עותק שנשמר אוטומטית של \"{info.DisplayName}\" מ-{when}." +
+                (where is null ? "" : $"\nהקובץ המקורי: {where} (לא שונה).") +
+                "\n\nכן – לפתוח את העותק המשוחזר\nלא – למחוק את העותק\nביטול – להחליט בפעם הבאה");
+            if (answer is null) continue;
+            if (answer == false) { AutoRecovery.Delete(Recovery.Directory, info); continue; }
+            if (!ConfirmDiscard()) return false;
+            try
+            {
+                Replace(AutoRecovery.Open(info));
+                // The recovered publication gets its own copy at once; only then the old copy goes.
+                if (Recovery.SaveNow(UtcNow())) AutoRecovery.Delete(Recovery.Directory, info);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or InvalidDataException or System.Text.Json.JsonException)
+            {
+                Host.ShowMessage("שחזור מסמכים", $"לא ניתן לפתוח את העותק המשוחזר.\n{Message(e)}\nהעותק נשאר בתיקייה {Recovery.Directory}.", isError: true);
+            }
+        }
+        return false;
     }
 
     public bool New(PageSetup setup, bool landscape = false)
@@ -116,7 +169,7 @@ public sealed class EditorApp(IEditorHost host)
 
     public bool SaveAs()
     {
-        var suggested = Path.GetFileNameWithoutExtension(Session.FilePath ?? Session.SourcePath ?? Session.DisplayName) + MtpPackage.Extension;
+        var suggested = Path.GetFileNameWithoutExtension(Session.FilePath ?? Session.RecoveredFrom?.FilePath ?? Session.SourcePath ?? Session.DisplayName) + MtpPackage.Extension;
         var path = Host.PickFileToSave("שמירה בשם", MtpFilter, suggested);
         if (path is null) return false;
         // A publication is saved only as .mtp; picking the .pub it came from gives a .mtp next to it.
@@ -136,6 +189,7 @@ public sealed class EditorApp(IEditorHost host)
         {
             MtpPackage.Save(Session.Document, path);
             Session.MarkSaved(path);
+            Recovery?.OnUserSaved();
             AddRecent(path);
             return true;
         }

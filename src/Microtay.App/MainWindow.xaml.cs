@@ -24,6 +24,9 @@ public partial class MainWindow : RibbonWindow
     readonly RibbonBuilder ribbon;
     readonly CanvasView canvas = new();
     readonly List<(KeyGesture Gesture, UiCommand Command)> shortcuts = new();
+    readonly DispatcherTimer autoSaveTimer = new() { Interval = TimeSpan.FromSeconds(30) };
+    /// <summary>The editor application behind this window.</summary>
+    public EditorApp Editor => app;
     readonly DispatcherTimer thumbnailTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     EditorSession? boundSession;
     long thumbnailsVersion = -1;
@@ -49,10 +52,21 @@ public partial class MainWindow : RibbonWindow
         FitPageButton.Click += (_, _) => Run(registry["ZoomOnePage"], null);
         thumbnailTimer.Tick += (_, _) => { thumbnailTimer.Stop(); RebuildThumbnails(); };
         PreviewKeyDown += OnPreviewKeyDown;
-        Closing += (_, e) => e.Cancel = !app.ConfirmDiscard();
+        Closing += (_, e) =>
+        {
+            e.Cancel = !app.ConfirmDiscard();
+            if (!e.Cancel) { autoSaveTimer.Stop(); app.Shutdown(); }
+        };
+        // AutoRecover: a copy of unsaved work every few minutes, in the user's local app data (never over their file).
+        app.EnableRecovery(new AutoRecovery(AutoRecovery.DefaultDirectory));
+        autoSaveTimer.Tick += (_, _) => { if (app.AutoSaveTick() || app.Recovery?.LastError is not null) Refresh(); };
+        autoSaveTimer.Start();
         BindSession();
         Loaded += (_, _) => canvas.FocusCanvas();
     }
+
+    /// <summary>Offers AutoRecover copies left by a session that did not close normally.</summary>
+    public void OfferRecovery() => app.OfferRecovery();
 
     public void OpenFromCommandLine(string path)
     {
@@ -346,6 +360,8 @@ public partial class MainWindow : RibbonWindow
         else SelectionText.Text = "";
         var notices = new List<string>();
         if (s.Origin == DocumentOrigin.ImportedPub) notices.Add("יובא מ-Publisher: השמירה תיצור קובץ ‎.mtp‎ חדש");
+        if (s.RecoveredFrom is not null) notices.Add("פרסום משוחזר: יש לשמור אותו בשם");
+        if (app.Recovery?.LastError is { } err) notices.Add($"השמירה האוטומטית נכשלה: {err}");
         var missing = FontCache.Shared.MissingFonts;
         if (missing.Count > 0) notices.Add($"גופנים חסרים (מוצגים בגופן חלופי): {string.Join(", ", missing.Take(3))}{(missing.Count > 3 ? "…" : "")}");
         NoticeText.Text = string.Join("   |   ", notices);

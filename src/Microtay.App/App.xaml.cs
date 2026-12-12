@@ -24,12 +24,18 @@ public partial class App : Application
         window.Show();
         // A file passed on the command line (Explorer "Open with", drag onto the .exe) is opened, never modified.
         if (e.Args.Length > 0) window.OpenFromCommandLine(e.Args[0]);
+        window.OfferRecovery();
     }
 
     void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         // Keep the window (and the user's unsaved work) alive; report the error instead of crashing.
-        MessageBox.Show(MainWindow, $"אירעה שגיאה בלתי צפויה. העבודה שלך לא נשמרה אוטומטית; מומלץ לשמור בשם קובץ חדש.\n\n{e.Exception.Message}",
+        // Save an AutoRecover copy first, in case the error leaves the program unusable.
+        bool saved = false;
+        try { if (MainWindow is MainWindow w && w.Editor.Recovery is { } r) { r.SaveNow(DateTime.UtcNow); saved = r.LastError is null; } }
+        catch (Exception) { }
+        var note = saved ? "עותק של העבודה נשמר לשחזור אוטומטי." : "לא ניתן היה לשמור עותק לשחזור.";
+        MessageBox.Show(MainWindow, $"אירעה שגיאה בלתי צפויה. {note} מומלץ לשמור בשם קובץ חדש.\n\n{e.Exception.Message}",
             "המוציא לאור של מיקרוטיי", MessageBoxButton.OK, MessageBoxImage.Error, MessageBoxResult.OK,
             MessageBoxOptions.RtlReading | MessageBoxOptions.RightAlign);
         e.Handled = true;
