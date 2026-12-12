@@ -72,7 +72,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
                     if (!ShapeGeometry.IsOpen(a.Preset)) FillPath(c, path, s.Fill);
                     StrokePath(c, path, s.Line, defaultForOpen: ShapeGeometry.IsOpen(a.Preset));
                 }
-                if (a.StoryId is { } sid) DrawText(c, TextFor(sid, [new TextArea(a.Id, Inset(r, 7.2f), 1, 0, VerticalTextAlignment.Middle)])[a.Id], s, screen);
+                if (a.StoryId is { } sid) DrawText(c, TextFor(sid, [AreaOf(a)])[a.Id], s, screen);
                 break;
             case TextFrame t:
                 using (var path = ShapeGeometry.Rect(r)) { FillPath(c, path, s.Fill); StrokePath(c, path, s.Line); }
@@ -130,6 +130,35 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         var areas = chain.Select(id => doc.FindShape(id)?.Shape).OfType<TextFrame>().Select(AreaOf).ToList();
         if (areas.All(a => a.FrameId != frame.Id)) areas = [AreaOf(frame)];
         return TextFor(frame.StoryId, areas).GetValueOrDefault(frame.Id);
+    }
+
+    /// <summary>Text area of a shape with text: inside 0.1 inch, vertically centred (Publisher's default for shapes).</summary>
+    static TextArea AreaOf(AutoShape a) => new(a.Id, Inset(Pt(a.Bounds), 7.2f), 1, 0, VerticalTextAlignment.Middle);
+
+    /// <summary>
+    /// The whole story laid out, frame by frame in reading order (for text editing). Each entry is the shape that
+    /// shows part of the story and the text it shows.
+    /// </summary>
+    public IReadOnlyList<(Shape Host, FrameText Text)> StoryLayout(ObjectId storyId)
+    {
+        if (!doc.Stories.TryGetValue(storyId, out var story)) return [];
+        if (story.FrameChain.Count > 0)
+        {
+            var frames = story.FrameChain.Select(id => doc.FindShape(id)?.Shape).OfType<TextFrame>().ToList();
+            if (frames.Count > 0)
+            {
+                var laid = TextFor(storyId, frames.Select(AreaOf).ToList());
+                return frames.Where(f => laid.ContainsKey(f.Id)).Select(f => ((Shape)f, laid[f.Id])).ToList();
+            }
+        }
+        var host = doc.Pages.SelectMany(p => p.Shapes).Concat(doc.ScratchArea).SelectMany(ShapeOps.SelfAndDescendants)
+            .FirstOrDefault(x => x is TextFrame t && t.StoryId == storyId || x is AutoShape { StoryId: { } id } && id == storyId);
+        return host switch
+        {
+            TextFrame t when LayoutFor(t) is { } text => [(t, text)],
+            AutoShape a => [(a, TextFor(storyId, [AreaOf(a)])[a.Id])],
+            _ => [],
+        };
     }
 
     static TextArea AreaOf(TextFrame f)

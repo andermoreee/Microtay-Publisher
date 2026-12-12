@@ -41,9 +41,7 @@ public partial class MainWindow : RibbonWindow
         BuildShortcuts();
 
         CanvasHost.Content = canvas;
-        canvas.EditTextRequested += (_, _) => app.RequestTextEdit();
         canvas.Changed += Refresh;
-        app.TextEditRequested += EditText;
         app.SessionChanged += (_, _) => BindSession();
         PageList.SelectionChanged += OnPageSelected;
         PageList.ContextMenu = PageContextMenu();
@@ -379,18 +377,5 @@ public partial class MainWindow : RibbonWindow
         {
             if (File.Exists(temp)) File.Delete(temp);
         }
-    }
-
-    void EditText(EditorSession s, Shape shape)
-    {
-        ObjectId? storyId = shape switch { TextFrame t => t.StoryId, AutoShape a => a.StoryId, _ => null };
-        if (storyId is not { } id || !s.Document.Stories.TryGetValue(id, out var story)) return;
-        var first = story.Paragraphs.FirstOrDefault();
-        bool rtl = first is null || EditorActions.IsRtl(first, s.Document);
-        var font = first?.Runs.FirstOrDefault()?.Format.ComplexScriptFont ?? "David";
-        var text = Dialogs.EditText(this, story.PlainText, rtl, font);
-        if (text is null || text == story.PlainText) return;
-        s.Execute(new ReplaceStoryTextCommand(id, text));
-        s.OnChanged();
     }
 }

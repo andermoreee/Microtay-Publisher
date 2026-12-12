@@ -60,7 +60,7 @@ public sealed class EditorSession
         else SourcePath = path;
         ImportReport = importReport;
         History = new HistoryStack(doc);
-        History.Changed += (_, _) => { ClampActivePage(); PruneSelection(); OnChanged(); };
+        History.Changed += (_, _) => { ClampActivePage(); PruneSelection(); TextEditor.Validate(this); OnChanged(); };
         if (doc.Pages.Count == 0) doc.AddPage();
     }
 
@@ -105,6 +105,7 @@ public sealed class EditorSession
             if (v == activePage) return;
             activePage = v;
             selection.Clear();
+            TextEdit = null;
             OnChanged();
         }
     }
@@ -123,10 +124,19 @@ public sealed class EditorSession
     {
         selection.Clear();
         selection.AddRange(ids.Distinct());
+        // Selecting anything other than the shape being edited ends text editing.
+        if (TextEdit is { } e && (selection.Count != 1 || selection[0] != e.HostId)) TextEdit = null;
         OnChanged();
     }
     public void Select(ObjectId id) => Select([id]);
-    public void ClearSelection() { if (selection.Count == 0) return; selection.Clear(); OnChanged(); }
+    public void ClearSelection() { TextEdit = null; if (selection.Count == 0) return; selection.Clear(); OnChanged(); }
+
+    // ---- text editing ----
+    /// <summary>In-place text editing state; null when not editing text.</summary>
+    public TextEditState? TextEdit { get; private set; }
+    internal void SetTextEdit(TextEditState? state) { TextEdit = state; OnChanged(); }
+    /// <summary>Where laid-out text is; set by the UI (the renderer implements it). Needed for clicks, Up/Down and Home/End.</summary>
+    public ITextGeometry? TextGeometry { get; set; }
     public void ToggleSelection(ObjectId id)
     {
         if (!selection.Remove(id)) selection.Add(id);

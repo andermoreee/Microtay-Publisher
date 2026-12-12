@@ -88,8 +88,6 @@ public class CanvasInteractionTests
     public void DrawingATextBoxCreatesFrameAndStoryAsOneUndoStep()
     {
         var (s, i, p) = Ed.Session();
-        Shape? editing = null;
-        i.EditTextRequested += (shape, _) => editing = shape;
         s.Tool = EditorTool.TextBox;
         Ed.Drag(i, p, (2, 3), (12, 6));
         var frame = Assert.IsType<TextFrame>(Assert.Single(s.ActivePage.Shapes));
@@ -97,7 +95,7 @@ public class CanvasInteractionTests
         Assert.True(s.Document.Stories.ContainsKey(frame.StoryId));
         Assert.Equal(EditorTool.Select, s.Tool);
         Assert.Equal([frame.Id], s.Selection);
-        Assert.Same(frame, editing);
+        Assert.Equal(frame.Id, s.TextEdit?.HostId); // ready for typing
         s.History.Undo();
         Assert.Empty(s.ActivePage.Shapes);
         Assert.Empty(s.Document.Stories);

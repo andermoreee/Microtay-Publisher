@@ -308,3 +308,53 @@ public sealed class RenamePageCommand(ObjectId pageId, string? name) : IDocument
     public void Execute(Publication doc) { var p = doc.Pages.First(p => p.Id == pageId); if (!done) { old = p.Name; done = true; } p.Name = name; }
     public void Undo(Publication doc) => doc.Pages.First(p => p.Id == pageId).Name = old;
 }
+
+/// <summary>
+/// Any change to a story's text or character formatting (typing, deleting, pasting, formatting a range).
+/// Undo and redo restore snapshots of the story's paragraphs while keeping the same <see cref="Paragraph"/> objects,
+/// so other commands that hold paragraph references stay valid. Consecutive typing merges into one undo step
+/// when <see cref="MergeKey"/> matches.
+/// </summary>
+public sealed class StoryEditCommand(ObjectId storyId, string description, Action<Story> apply, string? mergeKey = null) : IDocumentCommand
+{
+    sealed record Snapshot(List<(Paragraph Paragraph, ParagraphFormat Format, (string Text, CharacterFormat Format)[] Runs)> Items);
+
+    Snapshot? before, after;
+    public string Description => description;
+    public ObjectId StoryId => storyId;
+    /// <summary>Non-null when the next edit with the same key may join this undo step (e.g. "typing").</summary>
+    public string? MergeKey { get; private set; } = mergeKey;
+
+    static Snapshot Take(Story s) =>
+        new(s.Paragraphs.Select(p => (p, p.Format, p.Runs.Select(r => (r.Text, r.Format)).ToArray())).ToList());
+
+    static void Restore(Story s, Snapshot snap)
+    {
+        s.Paragraphs.Clear();
+        foreach (var (p, f, runs) in snap.Items)
+        {
+            p.Format = f;
+            p.Runs.Clear();
+            p.Runs.AddRange(runs.Select(r => new TextRun(r.Text, r.Format)));
+            s.Paragraphs.Add(p);
+        }
+    }
+
+    public void Execute(Publication doc)
+    {
+        var story = doc.Stories[storyId];
+        if (after is not null) { Restore(story, after); return; }
+        before = Take(story);
+        apply(story);
+        after = Take(story);
+    }
+
+    public void Undo(Publication doc) => Restore(doc.Stories[storyId], before!);
+
+    public bool TryMerge(IDocumentCommand next)
+    {
+        if (next is not StoryEditCommand n || MergeKey is null || n.MergeKey != MergeKey || n.StoryId != storyId || n.after is null) return false;
+        after = n.after;
+        return true;
+    }
+}

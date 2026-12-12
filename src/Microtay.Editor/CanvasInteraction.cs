@@ -9,7 +9,7 @@ public enum PointerModifiers { None = 0, Shift = 1, Control = 2, Alt = 4 }
 /// <summary>Resize handle positions, plus the rotation handle above the top edge.</summary>
 public enum Handle { None, TopLeft, Top, TopRight, Right, BottomRight, Bottom, BottomLeft, Left, Rotate }
 
-public enum CursorKind { Arrow, Move, SizeNWSE, SizeNESW, SizeNS, SizeWE, Rotate, Cross }
+public enum CursorKind { Arrow, Move, SizeNWSE, SizeNESW, SizeNS, SizeWE, Rotate, Cross, Text }
 
 public enum NavigationKey { Left, Right, Up, Down, Delete, Escape, Tab }
 
@@ -23,12 +23,14 @@ public readonly record struct SnapLine(bool IsVertical, Emu Position, int PageIn
 /// </summary>
 public sealed class CanvasInteraction(EditorSession session)
 {
-    enum Mode { Idle, Pressed, Moving, Resizing, Rotating, Marquee, Creating }
+    enum Mode { Idle, Pressed, Moving, Resizing, Rotating, Marquee, Creating, SelectingText }
 
     public const double HandleSizePx = 8;
     public const double SnapDistancePx = 6;
     /// <summary>A press that moves less than this is a click, not a drag.</summary>
     public const double DragThresholdPx = 3;
+    /// <summary>Largest width of a text box's border band (screen pixels): pressing there selects and moves the box; inside it places the caret.</summary>
+    public const double TextBorderPx = 6;
 
     Mode mode;
     /// <summary>Placement of the active page: shapes' coordinates are relative to it.</summary>
@@ -47,8 +49,6 @@ public sealed class CanvasInteraction(EditorSession session)
     public EmuRect? RubberBand { get; private set; }
     public IReadOnlyList<SnapLine> SnapLines { get; private set; } = [];
     public CursorKind Cursor { get; private set; }
-    /// <summary>The user double-clicked a text frame (or a shape with text): the UI opens text editing for it.</summary>
-    public event Action<Shape, ObjectId>? EditTextRequested;
 
     Emu Px(double px) => Transform.PixelsToEmu(px);
 
@@ -77,6 +77,13 @@ public sealed class CanvasInteraction(EditorSession session)
             return;
         }
 
+        // While editing text, a press inside the edited shape places the caret or extends the selection.
+        if (session.TextEdit is { } edit && session.Document.FindShape(edit.HostId)?.Shape is { } host && IsInside(host, x, y, inset: false))
+        {
+            PlaceCaret(host, x, y, mods, clickCount);
+            return;
+        }
+
         var hit = HitTest(x, y);
         if (hit is null)
         {
@@ -86,11 +93,12 @@ public sealed class CanvasInteraction(EditorSession session)
             return;
         }
 
-        if (clickCount >= 2 && TextStoryOf(hit) is { } story)
+        // Publisher: a press inside a text box (not on its border) starts typing there; a double-click on a shape with text too.
+        bool modifier = (mods & (PointerModifiers.Shift | PointerModifiers.Control)) != 0;
+        if (!modifier && TextStoryOf(hit) is not null && (hit is TextFrame && IsInside(hit, x, y, inset: true) || clickCount >= 2))
         {
-            session.Select(hit.Id);
-            mode = Mode.Idle;
-            EditTextRequested?.Invoke(hit, story);
+            TextEditor.Begin(session, hit);
+            PlaceCaret(hit, x, y, PointerModifiers.None, clickCount);
             return;
         }
 
@@ -129,6 +137,11 @@ public sealed class CanvasInteraction(EditorSession session)
                 break;
             case Mode.Rotating:
                 Rotate(x, y, mods);
+                break;
+            case Mode.SelectingText:
+                if (session.TextEdit is { } e && session.TextGeometry?.HitTest(e.StoryId, e.HostId, page.ToPageX(x), page.ToPageY(y)) is { } pos)
+                    TextEditor.MoveTo(session, pos, extend: true);
+                Cursor = CursorKind.Text;
                 break;
             case Mode.Marquee:
             case Mode.Creating:
@@ -179,6 +192,16 @@ public sealed class CanvasInteraction(EditorSession session)
     /// <summary>Handles navigation keys. Returns false if the key was not used.</summary>
     public bool KeyDown(NavigationKey key, PointerModifiers mods)
     {
+        if (session.TextEdit is not null)
+        {
+            var tk = key switch
+            {
+                NavigationKey.Left => TextKey.Left, NavigationKey.Right => TextKey.Right, NavigationKey.Up => TextKey.Up,
+                NavigationKey.Down => TextKey.Down, NavigationKey.Delete => TextKey.Delete, NavigationKey.Tab => TextKey.Tab,
+                _ => TextKey.Escape,
+            };
+            return TextEditor.Key(session, tk, (mods & PointerModifiers.Shift) != 0, (mods & PointerModifiers.Control) != 0);
+        }
         switch (key)
         {
             case NavigationKey.Escape:
@@ -270,6 +293,11 @@ public sealed class CanvasInteraction(EditorSession session)
     CursorKind HoverCursor(Emu x, Emu y)
     {
         if (session.Tool != EditorTool.Select) return CursorKind.Cross;
+        if (HandleAt(x, y) == Handle.None)
+        {
+            if (session.TextEdit is { } e && session.Document.FindShape(e.HostId)?.Shape is { } host && IsInside(host, x, y, inset: false)) return CursorKind.Text;
+            if (HitTest(x, y) is TextFrame tf && IsInside(tf, x, y, inset: true)) return CursorKind.Text;
+        }
         return HandleAt(x, y) switch
         {
             Handle.TopLeft or Handle.BottomRight => CursorKind.SizeNWSE,
@@ -384,7 +412,40 @@ public sealed class CanvasInteraction(EditorSession session)
         };
         session.Tool = EditorTool.Select;
         session.Select(shape.Id);
-        if (shape is TextFrame tf) EditTextRequested?.Invoke(tf, tf.StoryId);
+        // A new text box is ready for typing, as in Publisher.
+        if (shape is TextFrame tf) TextEditor.Begin(session, tf);
+    }
+
+    /// <summary>True if the point is inside the shape; with <paramref name="inset"/>, inside its border band.</summary>
+    bool IsInside(Shape s, Emu x, Emu y, bool inset)
+    {
+        var (lx, ly) = Unrotate(s, page.ToPageX(x), page.ToPageY(y));
+        var b = s.Bounds;
+        long d = 0;
+        if (inset)
+        {
+            // The band never covers text: it is at most the frame's inner margin (but at least 3 px, to stay grabbable).
+            d = Px(TextBorderPx).Value;
+            if (s is TextFrame t)
+                d = Math.Min(d, Math.Max(Px(3).Value, new[] { t.MarginLeft, t.MarginRight, t.MarginTop, t.MarginBottom }.Min(m => m.Value)));
+            d = Math.Min(d, Math.Min(b.Width.Value, b.Height.Value) / 4);
+        }
+        return lx.Value >= b.X.Value + d && lx.Value <= b.Right.Value - d && ly.Value >= b.Y.Value + d && ly.Value <= b.Bottom.Value - d;
+    }
+
+    /// <summary>Puts the caret at the point (Shift extends; double-click selects a word, triple-click a paragraph).</summary>
+    void PlaceCaret(Shape host, Emu x, Emu y, PointerModifiers mods, int clickCount)
+    {
+        var e = session.TextEdit!;
+        var pos = session.TextGeometry?.HitTest(e.StoryId, host.Id, page.ToPageX(x), page.ToPageY(y));
+        if (pos is { } p)
+        {
+            if (clickCount == 2) TextEditor.SelectWord(session, p);
+            else if (clickCount >= 3) TextEditor.SelectParagraph(session, p);
+            else TextEditor.MoveTo(session, p, extend: (mods & PointerModifiers.Shift) != 0);
+        }
+        mode = clickCount >= 2 ? Mode.Idle : Mode.SelectingText;
+        Cursor = CursorKind.Text;
     }
 
     /// <summary>

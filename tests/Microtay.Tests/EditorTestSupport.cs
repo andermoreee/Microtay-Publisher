@@ -21,6 +21,9 @@ sealed class FakeHost : IEditorHost
     public string? Prompt(string title, string label, string initial) => Prompts.Dequeue();
     public (int Width, int Height, double DpiX, double DpiY)? ProbeImage(byte[] bytes) => bytes.Length > 0 ? (200, 100, 96, 96) : null;
     public void ShowImportReport(EditorSession session) => ReportsShown++;
+    public string? Clipboard { get; set; }
+    public string? GetClipboardText() => Clipboard;
+    public void SetClipboardText(string text) => Clipboard = text;
 }
 
 static class Ed

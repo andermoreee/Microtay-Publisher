@@ -58,6 +58,20 @@ sealed class WpfHost(Window owner) : IEditorHost
     }
 
     public void ShowImportReport(EditorSession session) => Dialogs.ImportReport(owner, session);
+
+    public string? GetClipboardText()
+    {
+        try { return Clipboard.ContainsText() ? Clipboard.GetText() : null; }
+        catch (System.Runtime.InteropServices.ExternalException) { return null; } // clipboard held by another program
+    }
+
+    public void SetClipboardText(string text)
+    {
+        // Paragraph breaks become Windows line ends; line breaks inside a paragraph too, so other programs see them.
+        var t = text.Replace("\n", "\r\n").Replace("\u2028", "\r\n");
+        try { Clipboard.SetText(t); }
+        catch (System.Runtime.InteropServices.ExternalException) { }
+    }
 }
 
 static class Dialogs
@@ -90,32 +104,6 @@ static class Dialogs
         w.Content = root;
         w.Loaded += (_, _) => { box.Focus(); box.SelectAll(); };
         return w.ShowDialog() == true ? box.Text : null;
-    }
-
-    /// <summary>Plain text editing of a story until in-place editing arrives (Phase 4). Returns the new text or null.</summary>
-    public static string? EditText(Window owner, string initial, bool rtl, string fontFamily)
-    {
-        var w = Make(owner, "עריכת טקסט", 560);
-        w.SizeToContent = SizeToContent.Manual; w.Height = 420; w.ResizeMode = ResizeMode.CanResizeWithGrip;
-        var box = new TextBox
-        {
-            Text = initial, AcceptsReturn = true, AcceptsTab = true, TextWrapping = TextWrapping.Wrap,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Auto, FlowDirection = rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight,
-            FontFamily = new FontFamily(fontFamily + ", David, Arial"), FontSize = 15,
-        };
-        var note = new TextBlock
-        {
-            Text = "שורה חדשה (Enter) פותחת פסקה חדשה. העיצוב של פסקאות שלא שונו נשמר. עריכה ישירות על העמוד תתווסף בשלב 4.",
-            TextWrapping = TextWrapping.Wrap, Foreground = Brushes.DimGray, Margin = new Thickness(0, 0, 0, 6),
-        };
-        var root = new DockPanel { Margin = new Thickness(12) };
-        DockPanel.SetDock(note, Dock.Top);
-        var buttons = Buttons(w);
-        DockPanel.SetDock(buttons, Dock.Bottom);
-        root.Children.Add(note); root.Children.Add(buttons); root.Children.Add(box);
-        w.Content = root;
-        w.Loaded += (_, _) => { box.Focus(); box.CaretIndex = box.Text.Length; };
-        return w.ShowDialog() == true ? box.Text.Replace("\r\n", "\n") : null;
     }
 
     /// <summary>The compatibility report of an imported .pub: what came in, what did not, and why (ADR-0004).</summary>

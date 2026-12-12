@@ -241,11 +241,11 @@ public static class EditorActions
 
     // ------------------------------------------------------------------ text (whole selected frames)
 
-    static IEnumerable<CharacterFormat> SelectedRunFormats(EditorSession s) =>
+    static IEnumerable<CharacterFormat> SelectedRunFormats(EditorSession s) => s.TextEdit is not null ? TextEditor.SelectedFormats(s) :
         s.SelectedStories.Where(s.Document.Stories.ContainsKey)
             .SelectMany(id => s.Document.Stories[id].Paragraphs).SelectMany(p => p.Runs).Select(r => r.Format);
 
-    static IEnumerable<Paragraph> SelectedParagraphs(EditorSession s) =>
+    static IEnumerable<Paragraph> SelectedParagraphs(EditorSession s) => s.TextEdit is not null ? TextEditor.SelectedParagraphs(s) :
         s.SelectedStories.Where(s.Document.Stories.ContainsKey).SelectMany(id => s.Document.Stories[id].Paragraphs);
 
     public static bool HasText(EditorSession s) => SelectedParagraphs(s).Any();
@@ -271,6 +271,7 @@ public static class EditorActions
 
     public static bool FormatText(EditorSession s, string description, Func<CharacterFormat, CharacterFormat> change)
     {
+        if (s.TextEdit is not null) return TextEditor.Format(s, description, change);
         if (!HasText(s)) return false;
         s.Execute(new FormatStoriesCommand(s.SelectedStories, description, change, null));
         return true;

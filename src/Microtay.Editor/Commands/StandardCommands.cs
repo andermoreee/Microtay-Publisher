@@ -16,6 +16,7 @@ public static class StandardCommands
 
     static EditorSession S(EditorApp a) => a.Session;
     static bool HasSelection(EditorApp a) => a.Session.HasSelection;
+    static bool CanCopy(EditorApp a) => a.Session.TextEdit is { } e ? e.HasRange : a.Session.HasSelection;
     static bool HasText(EditorApp a) => EditorActions.HasText(a.Session);
     static bool Single<T>(EditorApp a) where T : Shape => a.Session.SelectedShapes is [T];
 
@@ -53,13 +54,14 @@ public static class StandardCommands
             Execute = (a, _) => S(a).History.Redo() });
 
         // ---------------------------------------------------------------- Home: clipboard
-        Add(new() { Id = "PasteMenu", Label = "הדבקה", Shortcut = "Ctrl+V", Icon = "paste", CanExecute = _ => EditorClipboard.Content is not null,
-            Execute = (a, _) => Paste(S(a)) });
-        Add(new() { Id = "Cut", Label = "גזירה", Shortcut = "Ctrl+X", Icon = "cut", CanExecute = HasSelection, Execute = (a, _) => EditorActions.Cut(S(a)) });
-        Add(new() { Id = "Copy", Label = "העתקה", Shortcut = "Ctrl+C", Icon = "copy", CanExecute = HasSelection, Execute = (a, _) => EditorActions.Copy(S(a)) });
-        Add(new() { Id = "MtpDuplicate", Label = "שכפול", Shortcut = "Ctrl+D", Icon = "copy", CanExecute = HasSelection, Execute = (a, _) => Duplicate(S(a)) });
+        Add(new() { Id = "PasteMenu", Label = "הדבקה", Shortcut = "Ctrl+V", Icon = "paste",
+            CanExecute = a => S(a).TextEdit is not null || EditorClipboard.Content is not null, Execute = (a, _) => a.Paste() });
+        Add(new() { Id = "Cut", Label = "גזירה", Shortcut = "Ctrl+X", Icon = "cut", CanExecute = CanCopy, Execute = (a, _) => a.Cut() });
+        Add(new() { Id = "Copy", Label = "העתקה", Shortcut = "Ctrl+C", Icon = "copy", CanExecute = CanCopy, Execute = (a, _) => a.Copy() });
+        Add(new() { Id = "MtpDuplicate", Label = "שכפול", Shortcut = "Ctrl+D", Icon = "copy", CanExecute = a => a.Session.TextEdit is null && a.Session.HasSelection, Execute = (a, _) => Duplicate(S(a)) });
         Planned("FormatPainter", "מברשת עיצוב", Phase4, icon: "painter");
-        Add(new() { Id = "MtpDelete", Label = "מחיקה", ShortcutText = "Delete", Icon = "delete", CanExecute = HasSelection, Execute = (a, _) => DeleteSelection(S(a)) });
+        Add(new() { Id = "MtpDelete", Label = "מחיקה", ShortcutText = "Delete", Icon = "delete", CanExecute = CanCopy,
+            Execute = (a, _) => { if (S(a).TextEdit is not null) TextEditor.DeleteSelection(S(a)); else DeleteSelection(S(a)); } });
 
         // ---------------------------------------------------------------- Home: font
         Add(new() { Id = "Font", Label = "גופן", Kind = ControlKind.ComboBox, CanExecute = HasText,
@@ -174,7 +176,9 @@ public static class StandardCommands
             } });
         Planned("ReplaceDialog", "החלפה", Phase4, icon: "replace");
         Planned("MtpFind", "חיפוש", Phase4, icon: "find");
-        Add(new() { Id = "SelectMenu", Label = "בחירת הכול", Shortcut = "Ctrl+A", Icon = "selectall", Execute = (a, _) => SelectAll(S(a)) });
+        Add(new() { Id = "SelectMenu", Label = "בחירת הכול", Shortcut = "Ctrl+A", Icon = "selectall",
+            Description = "בעת עריכת טקסט: כל הטקסט של התיבה; אחרת כל האובייקטים בעמוד.",
+            Execute = (a, _) => { if (S(a).TextEdit is not null) TextEditor.SelectAll(S(a)); else SelectAll(S(a)); } });
 
         // ---------------------------------------------------------------- Insert
         Add(new() { Id = "PageInsertMenu", Label = "עמוד", Kind = ControlKind.Menu, Shortcut = "Ctrl+Shift+N", Icon = "page",
@@ -337,9 +341,9 @@ public static class StandardCommands
         Planned("PictureRecolorGallery", "צביעה מחדש", Phase4);
         Planned("PictureStylesGallery", "סגנונות תמונה", Phase4, ControlKind.Gallery);
         Add(new() { Id = "MtpEditText", Label = "עריכת טקסט", Shortcut = "F2", Icon = "edittext",
-            Description = "עריכת הטקסט של התיבה הנבחרת (עריכה בתוך העמוד מתוכננת לשלב 4).",
-            CanExecute = a => S(a).SelectedShapes is [TextFrame] or [AutoShape { StoryId: not null }],
-            Execute = (a, _) => a.RequestTextEdit() });
+            Description = "הקלדה בתוך התיבה הנבחרת (אפשר גם ללחוץ בתוך התיבה).",
+            CanExecute = a => S(a).TextEdit is null && S(a).SelectedShapes is [TextFrame] or [AutoShape { StoryId: not null }],
+            Execute = (a, _) => a.BeginTextEdit() });
         return r;
     }
 

@@ -19,10 +19,40 @@ public sealed class LaidOutRun
     public required float Width { get; init; }
 }
 
+/// <summary>Horizontal extent of one character on its line (page points). Characters of one cluster (a letter and its niqqud) share a box.</summary>
+public readonly record struct CharBox(float X0, float X1, bool Rtl);
+
+/// <summary>One laid-out line: which characters of which paragraph it holds, and where (for the caret, selection and hit testing).</summary>
+public sealed class TextLine
+{
+    public required ObjectId FrameId { get; init; }
+    public required int Paragraph { get; init; }
+    /// <summary>First character (offset in the paragraph) and the offset after the last, including trailing spaces and a line break.</summary>
+    public required int Start { get; init; }
+    public required int End { get; init; }
+    public required float Top { get; set; }
+    public required float Bottom { get; set; }
+    public required float Baseline { get; set; }
+    /// <summary>Paragraph direction.</summary>
+    public required bool Rtl { get; init; }
+    /// <summary>Caret x when the line has no visible characters (empty paragraph).</summary>
+    public required float EmptyCaretX { get; init; }
+    /// <summary>Column the line belongs to.</summary>
+    public required SKRect Column { get; init; }
+    /// <summary>Box of each character Start..End-1.</summary>
+    public required CharBox[] Boxes { get; init; }
+    /// <summary>True when this is the paragraph's last line.</summary>
+    public required bool LastOfParagraph { get; init; }
+
+    internal void Shift(float dy) { Top += dy; Bottom += dy; Baseline += dy; }
+}
+
 /// <summary>Text laid out in one text frame (all its columns).</summary>
 public sealed class FrameText
 {
     public List<LaidOutRun> Runs { get; } = new();
+    /// <summary>Lines in story order (for editing).</summary>
+    public List<TextLine> TextLines { get; } = new();
     /// <summary>Story text continues beyond this frame and there is no next frame to show it.</summary>
     public bool Overflows { get; set; }
     /// <summary>Number of lines placed in this frame.</summary>
@@ -86,10 +116,12 @@ public static class TextLayoutEngine
         float y = boxes[0].Rect.Top;
         bool boxEmpty = true;
         var boxRuns = boxes.Select(_ => new List<LaidOutRun>()).ToList();
+        var boxLines = boxes.Select(_ => new List<TextLine>()).ToList();
         var boxBottom = new float[boxes.Count];
 
-        foreach (var para in story.Paragraphs)
+        for (int paraIndex = 0; paraIndex < story.Paragraphs.Count; paraIndex++)
         {
+            var para = story.Paragraphs[paraIndex];
             var p = Prepare(doc, para, fonts);
             float spaceBefore = (float)p.Format.SpaceBefore.ToPoints();
             if (!boxEmpty) y += spaceBefore;
@@ -115,7 +147,12 @@ public static class TextLayoutEngine
                 }
                 float baseline = y + height - desc; // extra line spacing goes above the text
                 bool lastLineOfParagraph = end >= p.Text.Length || p.Text[end - 1] == '\u2028';
-                PlaceLine(p, pos, end, rect, startIndent, endIndent, fli, baseline, lastLineOfParagraph, fonts, boxRuns[box]);
+                var line = PlaceLine(p, pos, end, rect, startIndent, endIndent, fli, baseline, lastLineOfParagraph, fonts, boxRuns[box]);
+                boxLines[box].Add(new TextLine
+                {
+                    FrameId = boxes[box].Area.FrameId, Paragraph = paraIndex, Start = pos, End = end, Top = y, Bottom = y + height, Baseline = baseline,
+                    Rtl = p.Rtl, EmptyCaretX = line.EmptyCaretX, Column = rect, Boxes = line.Boxes, LastOfParagraph = end >= p.Text.Length,
+                });
                 result[boxes[box].Area.FrameId].Lines++;
                 y += height;
                 boxEmpty = false;
@@ -145,6 +182,11 @@ public static class TextLayoutEngine
                 {
                     if (shift != 0) r.Origin = new SKPoint(r.Origin.X, r.Origin.Y + shift);
                     result[area.FrameId].Runs.Add(r);
+                }
+                foreach (var l in boxLines[i])
+                {
+                    if (shift != 0) l.Shift(shift);
+                    result[area.FrameId].TextLines.Add(l);
                 }
             }
             return result;
@@ -279,12 +321,25 @@ public static class TextLayoutEngine
 
     // ---------------------------------------------------------------- placing a line
 
-    static void PlaceLine(Prepared p, int start, int end, SKRect col, float startIndent, float endIndent, float firstIndent,
+    static (CharBox[] Boxes, float EmptyCaretX) PlaceLine(Prepared p, int start, int end, SKRect col, float startIndent, float endIndent, float firstIndent,
         float baseline, bool lastLine, FontCache fonts, List<LaidOutRun> output)
     {
         int visibleEnd = end;
         while (visibleEnd > start && (IsSpace(p.Text[visibleEnd - 1]) || p.Text[visibleEnd - 1] == '\u2028')) visibleEnd--;
-        if (visibleEnd <= start) return;
+        var boxes = new CharBox[end - start];
+        if (visibleEnd <= start)
+        {
+            float l0 = col.Left + (p.Rtl ? endIndent : startIndent + firstIndent);
+            float r0 = col.Right - (p.Rtl ? startIndent + firstIndent : endIndent);
+            float cx = p.Format.Alignment switch
+            {
+                ParagraphAlignment.Center => (l0 + r0) / 2,
+                ParagraphAlignment.End => p.Rtl ? l0 : r0,
+                _ => p.Rtl ? r0 : l0,
+            };
+            for (int i = 0; i < boxes.Length; i++) boxes[i] = new CharBox(cx, cx, p.Rtl);
+            return (boxes, cx);
+        }
         string lineText = p.Text[start..visibleEnd];
 
         // Visual order of the line (UAX #9 L1–L2), then each visual run split by font segments.
@@ -303,7 +358,7 @@ public static class TextLayoutEngine
             pieces.AddRange(parts);
         }
 
-        var shaped = pieces.Select(x => (x.Seg, Shaped: fonts.Shaper(x.Seg.Typeface).Shape(p.Text[x.Start..x.End], x.Seg.Size, x.Rtl, x.Seg.Language))).ToList();
+        var shaped = pieces.Select(x => (x.Seg, Shaped: fonts.Shaper(x.Seg.Typeface).Shape(p.Text[x.Start..x.End], x.Seg.Size, x.Rtl, x.Seg.Language), x.Start)).ToList();
         float width = shaped.Sum(x => x.Shaped.Advance);
         float avail = col.Width - startIndent - endIndent - firstIndent;
         var align = p.Format.Alignment;
@@ -324,8 +379,30 @@ public static class TextLayoutEngine
         };
 
         float shift = 0;
-        foreach (var (seg, sh) in shaped)
+        float textLeft = x;
+        foreach (var (seg, sh, pieceStart) in shaped)
         {
+            // Character boxes: each cluster spans its glyphs' advances (plus justification space).
+            {
+                var starts = sh.CharIndex.Distinct().Order().ToArray();
+                float pen = x + shift;
+                int g = 0;
+                while (g < sh.Glyphs.Length)
+                {
+                    int ci = sh.CharIndex[g];
+                    float x0 = pen;
+                    bool space = IsSpace(sh.Text[ci]);
+                    while (g < sh.Glyphs.Length && sh.CharIndex[g] == ci)
+                    {
+                        pen += sh.PenAdvances[g];
+                        g++;
+                    }
+                    if (extra > 0 && space) pen += extra;
+                    int next = Array.FindIndex(starts, v => v > ci);
+                    int ce = next < 0 ? sh.Text.Length : starts[next];
+                    for (int k = ci; k < ce; k++) boxes[pieceStart + k - start] = new CharBox(x0, pen, sh.Text.Length > 0 && seg.Rtl);
+                }
+            }
             var positions = new SKPoint[sh.Glyphs.Length];
             float runShiftStart = shift;
             for (int g = 0; g < sh.Glyphs.Length; g++)
@@ -341,5 +418,10 @@ public static class TextLayoutEngine
             });
             x += sh.Advance;
         }
+        // Trailing spaces and a line break sit at the line's logical end.
+        float textRight = x + shift;
+        float endX = p.Rtl ? textLeft : textRight;
+        for (int i = visibleEnd; i < end; i++) boxes[i - start] = new CharBox(endX, endX, p.Rtl);
+        return (boxes, p.Rtl ? textRight : textLeft);
     }
 }

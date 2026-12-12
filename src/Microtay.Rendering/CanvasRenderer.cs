@@ -70,6 +70,7 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
         foreach (var tf in visible.OfType<TextFrame>())
             if (pages.LayoutFor(tf) is { Overflows: true }) OverflowMarker(c, t, active, tf);
 
+        DrawTextEditing(c, t, active, pxPerPt);
         DrawSelection(c, interaction, t, active);
         if (interaction.RubberBand is { } band)
         {
@@ -94,6 +95,48 @@ public sealed class CanvasRenderer(EditorSession session, PageRenderer pages)
                 var (_, y) = t.ToScreen(pl.X, pl.Y + line.Position);
                 c.DrawLine(0, (float)y, (float)viewportWidth, (float)y, p);
             }
+        }
+    }
+
+    /// <summary>Blink phase of the caret, toggled by the UI's timer.</summary>
+    public bool CaretVisible { get; set; } = true;
+    static readonly SKColor TextHighlight = new(0x33, 0x88, 0xEE, 0x60);
+
+    TextGeometry? ownGeometry;
+    ITextGeometry Geometry => session.TextGeometry ?? (ownGeometry ??= new TextGeometry(pages, session));
+
+    /// <summary>Selection highlight and caret of in-place text editing, in the host shape's rotation.</summary>
+    void DrawTextEditing(SKCanvas c, ViewTransform t, PagePlacement pl, float pxPerPt)
+    {
+        if (session.TextEdit is not { } e) return;
+        var g = Geometry;
+        var (ox, oy) = t.ToScreen(pl.X, pl.Y);
+        void InHost(ObjectId hostId, Action draw)
+        {
+            if (session.Document.FindShape(hostId)?.Shape is not { } host) return;
+            int save = c.Save();
+            c.Translate((float)ox, (float)oy);
+            c.Scale(pxPerPt);
+            var b = PageRenderer.Pt(host.Bounds);
+            if (host.Rotation != 0) c.RotateDegrees((float)host.Rotation, b.MidX, b.MidY);
+            draw();
+            c.RestoreToCount(save);
+        }
+        if (e.HasRange)
+        {
+            using var fill = new SKPaint { Color = TextHighlight };
+            foreach (var (hostId, r) in g.SelectionRects(e.StoryId, e.From, e.To))
+                InHost(hostId, () => c.DrawRect(PageRenderer.Pt(r), fill));
+        }
+        else if (CaretVisible && g.Caret(e.StoryId, e.Caret) is { } caret)
+        {
+            InHost(caret.HostId, () =>
+            {
+                float w = Math.Max(1.5f / pxPerPt, 0.5f);
+                using var p = new SKPaint { Color = SKColors.Black, IsAntialias = false };
+                float x = PageRenderer.Pt(caret.X);
+                c.DrawRect(SKRect.Create(x - w / 2, PageRenderer.Pt(caret.Top), w, PageRenderer.Pt(caret.Bottom - caret.Top)), p);
+            });
         }
     }
 

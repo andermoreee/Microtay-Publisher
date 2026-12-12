@@ -19,6 +19,9 @@ public interface IEditorHost
     (int Width, int Height, double DpiX, double DpiY)? ProbeImage(byte[] bytes);
     /// <summary>Shows the import report of a .pub (compatibility warnings, ADR-0004).</summary>
     void ShowImportReport(EditorSession session);
+    /// <summary>Plain text on the system clipboard; null if there is none.</summary>
+    string? GetClipboardText();
+    void SetClipboardText(string text);
 }
 
 /// <summary>
@@ -163,12 +166,27 @@ public sealed class EditorApp(IEditorHost host)
         return true;
     }
 
-    /// <summary>Raised when the user asks to edit the text of the selected frame (F2, double-click).</summary>
-    public event Action<EditorSession, Shape>? TextEditRequested;
+    /// <summary>Starts in-place editing of the selected frame's text, caret at the end (F2).</summary>
+    public bool BeginTextEdit() => Session.SelectedShapes is [var shape] && TextEditor.Begin(Session, shape);
 
-    public void RequestTextEdit()
+    /// <summary>Copies the selected text (while editing) or the selected objects.</summary>
+    public bool Copy()
     {
-        if (Session.SelectedShapes is [var shape]) TextEditRequested?.Invoke(Session, shape);
+        if (Session.TextEdit is { HasRange: true }) { Host.SetClipboardText(TextEditor.SelectedText(Session)); return true; }
+        return Session.TextEdit is null && EditorActions.Copy(Session);
+    }
+
+    public bool Cut()
+    {
+        if (Session.TextEdit is { HasRange: true }) { Host.SetClipboardText(TextEditor.SelectedText(Session)); return TextEditor.DeleteSelection(Session, "גזירה"); }
+        return Session.TextEdit is null && EditorActions.Cut(Session);
+    }
+
+    /// <summary>While editing, pastes clipboard text at the caret; otherwise pastes copied objects.</summary>
+    public bool Paste()
+    {
+        if (Session.TextEdit is not null) return Host.GetClipboardText() is { Length: > 0 } t && TextEditor.Paste(Session, t);
+        return EditorActions.Paste(Session);
     }
 
     /// <summary>Replaces the image of the selected picture frame, keeping the frame's position and size.</summary>

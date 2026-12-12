@@ -37,7 +37,7 @@ sealed class CanvasView : Grid
     public CanvasViewport? Viewport => viewport;
     /// <summary>Raised after any pointer or key action that may have changed the document or selection.</summary>
     public event Action? Changed;
-    public event Action<Shape, ObjectId>? EditTextRequested;
+    readonly System.Windows.Threading.DispatcherTimer caretTimer = new() { Interval = TimeSpan.FromMilliseconds(530) };
 
     public CanvasView()
     {
@@ -61,7 +61,16 @@ sealed class CanvasView : Grid
         surface.MouseUp += OnMouseUp;
         surface.MouseWheel += OnWheel;
         surface.KeyDown += OnKeyDown;
-        surface.LostMouseCapture += (_, _) => { };
+        surface.TextInput += OnTextInput;
+        // Lets keyboard layouts and input methods deliver text to the canvas (the composition itself is not shown yet).
+        InputMethod.SetIsInputMethodEnabled(surface, true);
+        caretTimer.Tick += (_, _) =>
+        {
+            if (renderer is null || session?.TextEdit is null) return;
+            renderer.CaretVisible = !renderer.CaretVisible;
+            surface.InvalidateVisual();
+        };
+        caretTimer.Start();
         hScroll.Scroll += (_, _) => OnScroll();
         vScroll.Scroll += (_, _) => OnScroll();
     }
@@ -72,11 +81,11 @@ sealed class CanvasView : Grid
     {
         session = s;
         interaction = new CanvasInteraction(s);
-        interaction.EditTextRequested += (shape, story) => EditTextRequested?.Invoke(shape, story);
         viewport = new CanvasViewport(s, interaction);
         pages?.Dispose();
         pages = new PageRenderer(s.Document);
         renderer = new CanvasRenderer(s, pages);
+        s.TextGeometry = new TextGeometry(pages, s);
         Redraw();
     }
 
@@ -205,6 +214,7 @@ sealed class CanvasView : Grid
             CursorKind.SizeWE => Cursors.SizeWE,
             CursorKind.Rotate => Cursors.Hand,
             CursorKind.Cross => Cursors.Cross,
+            CursorKind.Text => Cursors.IBeam,
             _ => Cursors.Arrow,
         };
         if (e.LeftButton == MouseButtonState.Pressed) Repaint();
@@ -243,8 +253,25 @@ sealed class CanvasView : Grid
 
     void OnKeyDown(object sender, KeyEventArgs e)
     {
-        if (interaction is null) return;
+        if (interaction is null || session is null) return;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (session.TextEdit is not null)
+        {
+            TextKey? tk = key switch
+            {
+                Key.Left => TextKey.Left, Key.Right => TextKey.Right, Key.Up => TextKey.Up, Key.Down => TextKey.Down,
+                Key.Home => TextKey.Home, Key.End => TextKey.End, Key.Back => TextKey.Backspace, Key.Delete => TextKey.Delete,
+                Key.Enter => TextKey.Enter, Key.Escape => TextKey.Escape, Key.Tab => TextKey.Tab,
+                _ => null,
+            };
+            var m = Keyboard.Modifiers;
+            if (tk is { } k && TextEditor.Key(session, k, m.HasFlag(ModifierKeys.Shift), m.HasFlag(ModifierKeys.Control)))
+            {
+                AfterTextInput();
+                e.Handled = true;
+            }
+            return;
+        }
         NavigationKey? nav = key switch
         {
             Key.Left => NavigationKey.Left, Key.Right => NavigationKey.Right, Key.Up => NavigationKey.Up, Key.Down => NavigationKey.Down,
@@ -256,6 +283,24 @@ sealed class CanvasView : Grid
             AfterInput();
             e.Handled = true;
         }
+    }
+
+    void OnTextInput(object sender, TextCompositionEventArgs e)
+    {
+        if (session?.TextEdit is null || string.IsNullOrEmpty(e.Text)) return;
+        // Ctrl+letter arrives as a control character: shortcuts handle those, they are not text.
+        var text = new string(e.Text.Where(ch => ch >= ' ' || ch == '\t').ToArray());
+        if (text.Length == 0) return;
+        if (TextEditor.Type(session, text)) AfterTextInput();
+        e.Handled = true;
+    }
+
+    /// <summary>After typing or caret movement: show the caret at once (restart its blink).</summary>
+    void AfterTextInput()
+    {
+        if (renderer is not null) renderer.CaretVisible = true;
+        caretTimer.Stop(); caretTimer.Start();
+        AfterInput();
     }
 
     void AfterInput()
