@@ -2,13 +2,26 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
 using System.Windows.Threading;
+using Microtay.IO.Pub;
 
 namespace Microtay.App;
 
 public partial class App : Application
 {
+    const string PubWorkerArg = "--pub-worker";
+
     protected override void OnStartup(StartupEventArgs e)
     {
+        // Worker mode: this same .exe, started by itself, reads one .pub with libmspub and exits (see PubWorker).
+        // No window, no settings; a crash here ends only the worker.
+        if (e.Args.Length == 1 && e.Args[0] == PubWorkerArg)
+        {
+            Shutdown(PubWorker.Serve(Console.OpenStandardInput(), Console.OpenStandardOutput()));
+            return;
+        }
+        // Every .pub is read in a separate process, so a file that crashes the native reader cannot close the editor.
+        if (Environment.ProcessPath is { } exe) PubImporter.Worker = new PubWorkerCommand(exe, [PubWorkerArg], PubWorkerCommand.DefaultTimeout);
+
         // Hebrew UI culture: Fluent.Ribbon ships Hebrew strings for its own controls (minimise, customise QAT ...).
         var he = new CultureInfo("he-IL");
         CultureInfo.DefaultThreadCurrentCulture = he;

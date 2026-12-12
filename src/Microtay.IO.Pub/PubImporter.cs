@@ -62,10 +62,17 @@ public sealed class PubImportReport
 /// </summary>
 public static class PubImporter
 {
+    /// <summary>
+    /// When set, libmspub runs in a separate process (<see cref="PubWorker"/>): the application sets it at start-up.
+    /// When null, it runs in this process (tests, tools).
+    /// </summary>
+    public static PubWorkerCommand? Worker { get; set; }
+
     public static (Publication Doc, PubImportReport Report) Import(byte[] pubFile)
     {
         var report = new PubImportReport();
-        var json = PubBridge.ToJson(pubFile, out var status);
+        PubBridgeStatus status;
+        var json = Worker is { } w ? w.ToJson(pubFile, out status) : PubBridge.ToJson(pubFile, out status);
         report.BridgeStatus = status;
         if (json is null)
             throw new InvalidDataException(status == PubBridgeStatus.Unsupported
@@ -708,6 +715,7 @@ public static class PubImporter
             byte[] bytes;
             try { bytes = Convert.FromBase64String(base64); }
             catch (FormatException) { report.Approximate("תמונה שלא ניתן היה לפענח"); return null; }
+            if (bytes.Length == 0) { report.Approximate("תמונה ריקה (ללא נתונים)"); return null; }
             var id = "pub-image-" + (assetsByData.Count + 1);
             doc.Assets[id] = bytes;
             assetsByData[base64] = id;

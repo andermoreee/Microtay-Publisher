@@ -484,9 +484,17 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         if (images.TryGetValue(assetId, out var img)) return img;
         img = !doc.Assets.TryGetValue(assetId, out var bytes) ? null
             : Wmf.IsWmf(bytes) ? Wmf.ToImage(bytes) // Windows Metafile (Publisher clip art): played, then rasterized
-            : SKImage.FromEncodedData(bytes);
+            : Decode(bytes);
         images[assetId] = img;
         return img;
+    }
+
+    /// <summary>A picture that cannot be decoded (empty, damaged, unknown format) is null: it is drawn as a marked frame.</summary>
+    static SKImage? Decode(byte[] bytes)
+    {
+        if (bytes.Length == 0) return null;
+        try { return SKImage.FromEncodedData(bytes); }
+        catch (ArgumentException) { return null; }
     }
 
     void DrawPicture(SKCanvas c, PictureFrame p, SKRect r, bool screen)

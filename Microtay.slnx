@@ -10,6 +10,7 @@
     <Project Path="src/Microtay.Text/Microtay.Text.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Microtay.PubWorkerHost/Microtay.PubWorkerHost.csproj" />
     <Project Path="tests/Microtay.Tests/Microtay.Tests.csproj" />
   </Folder>
 </Solution>

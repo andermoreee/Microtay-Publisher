@@ -217,3 +217,10 @@
 - Inno Setup installer (per-user, Hebrew wizard; .mtp association opt-out, .pub only in "Open with" and opt-in), portable zip.
 - `--smoke-test` mode and a CI step that starts the real window on Windows and uploads screenshots.
 - 305 tests pass on Linux. Nothing in Phase 6 has run on Windows yet: see `docs/phase6_windows_integration_status.md`.
+
+### 2026-12-12: Phase 7 (QA hardening)
+- The .pub reader runs in a separate process (`--pub-worker`) with a 60 s timeout; crashes and hangs are reported, the editor goes on.
+- Mutation fuzzing: 2000 .pub and 20000 WMF mutations, 0 crashes after fixing one bug the fuzzer found (empty picture made the renderer throw).
+- 100-page performance test (all operations under 1.5 s; typing in a 200-box story takes 0.43 s per key: known issue).
+- Golden-image tests with Linux references and a font fingerprint.
+- 322 tests pass. Details: `docs/phase7_qa_status.md`.
