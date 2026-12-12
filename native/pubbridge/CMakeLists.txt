@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.16)
+project(pubbridge CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MSPUB REQUIRED IMPORTED_TARGET libmspub-0.1 librevenge-0.0 librevenge-stream-0.0)
+add_library(pubbridge SHARED pubbridge.cpp)
+target_link_libraries(pubbridge PRIVATE PkgConfig::MSPUB)
