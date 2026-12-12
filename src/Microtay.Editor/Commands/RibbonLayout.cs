@@ -39,7 +39,7 @@ public static class RibbonLayout
                 Sm("TextDirectionRightToLeft"), Sm("TextDirectionLeftToRight"), Sm("TableColumnsGallery"), Sm("ParagraphMarks"),
                 Sm("AlignRight"), Sm("AlignCenter"), Sm("AlignLeft"), Sm("AlignJustify"), Sm("DistributeAllLinesParagraph"),
                 Sm("LineSpacingGalleryPowerPoint"), Sm("ParagraphSpacing"), Sm("ParagraphDialog")),
-            G("GroupStyles", "סגנונות", L("ParagraphStylesGallery")),
+            G("GroupStyles", "סגנונות", L("ParagraphStylesGallery"), Sm("MtpNewStyle"), Sm("MtpUpdateStyle")),
             G("GroupObjects", "אובייקטים", L("TextBoxInsert"), L("InsertPictureDialog"), L("TableInsertGallery"), L("ShapesInsertGallery")),
             Arrange,
             G("GroupEditing", "עריכה", M("MtpFind"), M("ReplaceDialog"), M("SelectMenu")),

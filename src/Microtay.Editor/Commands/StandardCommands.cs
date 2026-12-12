@@ -122,7 +122,22 @@ public static class StandardCommands
             Execute = (a, arg) => { if (Catalogs.TryParseNumber(arg, out var v)) SetLineSpacing(S(a), v); } });
         Planned("ParagraphSpacing", "מרווח פסקאות", Phase4, ControlKind.Gallery);
         Planned("ParagraphDialog", "פסקה (תיבת דו-שיח)", Phase4);
-        Planned("ParagraphStylesGallery", "סגנונות", Phase4, ControlKind.Gallery, "styles");
+        Add(new() { Id = "ParagraphStylesGallery", Label = "סגנונות", Kind = ControlKind.Gallery, Icon = "styles", CanExecute = a => EditorActions.HasText(S(a)),
+            Description = "החלת סגנון על הפסקאות הנבחרות (או על כל הטקסט בתיבות הנבחרות).",
+            Choices = a => StyleActions.Available(S(a).Document).Select(st => new UiChoice(st.Name, st.Name)).ToList(),
+            CurrentValue = a => StyleActions.Current(S(a)),
+            Execute = (a, arg) => { if (arg is not null) StyleActions.Apply(S(a), arg); } });
+        Add(new() { Id = "MtpNewStyle", Label = "סגנון חדש", Icon = "styles", CanExecute = a => EditorActions.HasText(S(a)),
+            Description = "יצירת סגנון מהעיצוב של הטקסט הנבחר.",
+            Execute = (a, _) =>
+            {
+                var name = a.Host.Prompt("סגנון חדש", "שם הסגנון:", "");
+                if (name is null) return;
+                if (!StyleActions.NewFromSelection(S(a), name)) a.Host.ShowMessage("סגנון חדש", "יש לתת שם שאינו קיים כבר בפרסום.", isError: true);
+            } });
+        Add(new() { Id = "MtpUpdateStyle", Label = "עדכון סגנון לפי הבחירה", Icon = "styles", CanExecute = a => StyleActions.Current(S(a)) is not null,
+            Description = "הגדרת הסגנון הנוכחי מחדש לפי עיצוב הטקסט הנבחר, ועדכון כל הפסקאות שמשתמשות בו.",
+            Execute = (a, _) => StyleActions.UpdateFromSelection(S(a)) });
 
         // ---------------------------------------------------------------- Home/Insert: objects
         Add(new() { Id = "TextBoxInsert", Label = "תיבת טקסט", Kind = ControlKind.ToggleButton, Icon = "textbox",

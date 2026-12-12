@@ -249,6 +249,8 @@ public static class EditorActions
         s.SelectedStories.Where(s.Document.Stories.ContainsKey).SelectMany(id => s.Document.Stories[id].Paragraphs);
 
     public static bool HasText(EditorSession s) => SelectedParagraphs(s).Any();
+    internal static IEnumerable<Paragraph> SelectedParagraphsOf(EditorSession s) => SelectedParagraphs(s);
+    internal static CharacterFormat? FirstSelectedFormat(EditorSession s) => SelectedRunFormats(s).FirstOrDefault();
 
     /// <summary>True if every run of the selected frames satisfies the predicate (for toggle-button state).</summary>
     public static bool AllRuns(EditorSession s, Func<CharacterFormat, bool> predicate)

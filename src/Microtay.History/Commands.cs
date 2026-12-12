@@ -358,3 +358,22 @@ public sealed class StoryEditCommand(ObjectId storyId, string description, Actio
         return true;
     }
 }
+
+/// <summary>Adds a text style, or replaces the definition of the style with the same name.</summary>
+public sealed class SetStyleCommand(TextStyle style, string description = "סגנון") : IDocumentCommand
+{
+    TextStyle? previous;
+    int index = -1;
+    public string Description => description;
+    public void Execute(Publication doc)
+    {
+        index = doc.Styles.FindIndex(s => s.Name == style.Name);
+        if (index >= 0) { previous = doc.Styles[index]; doc.Styles[index] = style; }
+        else doc.Styles.Add(style);
+    }
+    public void Undo(Publication doc)
+    {
+        if (previous is not null) doc.Styles[index] = previous;
+        else doc.Styles.RemoveAll(s => ReferenceEquals(s, style));
+    }
+}

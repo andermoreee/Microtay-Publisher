@@ -40,6 +40,7 @@ public sealed class TextEditState(ObjectId storyId, ObjectId hostId)
     internal TextPosition? TypingEnd { get; set; }
 
     public bool HasRange => Anchor != Caret;
+    internal void ClearPending() => Pending = null;
     public TextPosition From => TextPosition.Min(Anchor, Caret);
     public TextPosition To => TextPosition.Max(Anchor, Caret);
 }

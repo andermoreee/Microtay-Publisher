@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**82 of 137 commands implemented.**
+**85 of 139 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -58,7 +58,9 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `LineSpacingGalleryPowerPoint` | מרווח שורות | implemented |  |
 | `ParagraphSpacing` | מרווח פסקאות | planned (שלב 4 (מנוע המסמך)) |  |
 | `ParagraphDialog` | פסקה (תיבת דו-שיח) | planned (שלב 4 (מנוע המסמך)) |  |
-| `ParagraphStylesGallery` | סגנונות | planned (שלב 4 (מנוע המסמך)) |  |
+| `ParagraphStylesGallery` | סגנונות | implemented |  |
+| `MtpNewStyle` | סגנון חדש | implemented |  |
+| `MtpUpdateStyle` | עדכון סגנון לפי הבחירה | implemented |  |
 | `TextBoxInsert` | תיבת טקסט | implemented |  |
 | `InsertPictureDialog` | תמונות | implemented |  |
 | `TableInsertGallery` | טבלה | planned (שלב 4 (מנוע המסמך)) |  |

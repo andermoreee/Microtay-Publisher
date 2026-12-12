@@ -60,6 +60,9 @@ public sealed class Publication
     /// <summary>Asset id → original image or font bytes.</summary>
     public Dictionary<string, byte[]> Assets { get; init; } = new();
     public ColorScheme ColorScheme { get; set; } = DefaultScheme;
+    /// <summary>Text styles defined in this publication, in gallery order.</summary>
+    public List<TextStyle> Styles { get; init; } = new();
+    public TextStyle? FindStyle(string name) => Styles.FirstOrDefault(s => s.Name == name);
     public Dictionary<string, string> Metadata { get; init; } = new();
     public List<ForeignData> Foreign { get; init; } = new();
 
