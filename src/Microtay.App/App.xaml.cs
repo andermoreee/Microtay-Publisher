@@ -18,6 +18,7 @@ public partial class App : Application
             new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(he.IetfLanguageTag)));
         DispatcherUnhandledException += OnUnhandled;
         base.OnStartup(e);
+        if (e.Args.Length >= 2 && e.Args[0] == "--smoke-test") { SmokeTest.Run(this, e.Args[1], e.Args.Length > 2 ? e.Args[2] : null); return; }
 
         var window = new MainWindow();
         MainWindow = window;

@@ -8,6 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\microtay.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Fluent.Ribbon" Version="11.0.2" />
     <PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
   </ItemGroup>
@@ -22,6 +26,11 @@
     <!-- Allows the Windows-only app to compile (not run) on Linux CI and dev containers. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyTitle>Microtay's Publisher</AssemblyTitle>
+    <Product>Microtay's Publisher</Product>
+    <AssemblyName>MicrotayPublisher</AssemblyName>
+    <Version>0.6.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\microtay.ico</ApplicationIcon>
   </PropertyGroup>
 
 </Project>

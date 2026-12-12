@@ -210,3 +210,10 @@
 - Importer maps crop, arrowheads, superscript, scaling, outline/shadow text, underline types, exact line spacing; drop caps, relief and brightness are reported.
 - Renderer draws arrowheads on open shapes.
 - 301 tests pass; Release build has 0 warnings. Crop and arrowheads are tested with synthetic events only (no corpus file uses them).
+
+### 2026-12-12: Phase 6 (Windows integration), session 7
+- Settings and portable mode (`AppSettings`); recent files saved across restarts; a missing recent file is offered for removal; command-line opening resolves quoted/relative paths.
+- Taskbar jump list, application manifest (PerMonitorV2 DPI, long paths, asInvoker), icon, `MicrotayPublisher.exe` 0.6.0.
+- Inno Setup installer (per-user, Hebrew wizard; .mtp association opt-out, .pub only in "Open with" and opt-in), portable zip.
+- `--smoke-test` mode and a CI step that starts the real window on Windows and uploads screenshots.
+- 305 tests pass on Linux. Nothing in Phase 6 has run on Windows yet: see `docs/phase6_windows_integration_status.md`.

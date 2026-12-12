@@ -27,6 +27,10 @@ public partial class MainWindow : RibbonWindow
     readonly DispatcherTimer autoSaveTimer = new() { Interval = TimeSpan.FromSeconds(30) };
     /// <summary>The editor application behind this window.</summary>
     public EditorApp Editor => app;
+    readonly AppSettings settings;
+    /// <summary>Used by the smoke test so that it leaves no settings or recent files behind.</summary>
+    public static AppSettings? SettingsOverride { get; set; }
+    public int CommandCount => registry.All.Count();
     readonly DispatcherTimer thumbnailTimer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     EditorSession? boundSession;
     long thumbnailsVersion = -1;
@@ -57,8 +61,13 @@ public partial class MainWindow : RibbonWindow
             e.Cancel = !app.ConfirmDiscard();
             if (!e.Cancel) { autoSaveTimer.Stop(); app.Shutdown(); }
         };
+        // Settings: %APPDATA%\Microtay, or a Data folder beside the .exe in the portable version.
+        settings = SettingsOverride ?? AppSettings.For(AppContext.BaseDirectory);
+        app.RecentFiles.AddRange(settings.LoadRecent());
+        app.RecentFilesChanged += (_, _) => { settings.SaveRecent(app.RecentFiles); TaskbarJumpList.Update(app.RecentFiles); };
+        TaskbarJumpList.Update(app.RecentFiles);
         // AutoRecover: a copy of unsaved work every few minutes, in the user's local app data (never over their file).
-        app.EnableRecovery(new AutoRecovery(AutoRecovery.DefaultDirectory));
+        app.EnableRecovery(new AutoRecovery(settings.RecoveryDirectory));
         autoSaveTimer.Tick += (_, _) => { if (app.AutoSaveTick() || app.Recovery?.LastError is not null) Refresh(); };
         autoSaveTimer.Start();
         BindSession();
@@ -68,10 +77,8 @@ public partial class MainWindow : RibbonWindow
     /// <summary>Offers AutoRecover copies left by a session that did not close normally.</summary>
     public void OfferRecovery() => app.OfferRecovery();
 
-    public void OpenFromCommandLine(string path)
-    {
-        if (File.Exists(path)) app.Open(path);
-    }
+    /// <summary>A file named on the command line: Explorer's Open / Open with, a file dropped on the .exe, the jump list.</summary>
+    public void OpenFromCommandLine(string path) => app.OpenFromCommandLine(path);
 
     // ------------------------------------------------------------------ session
 
@@ -226,7 +233,8 @@ public partial class MainWindow : RibbonWindow
             b.Click += (_, _) =>
             {
                 if (Ribbon.Menu is Backstage bs) bs.IsOpen = false;
-                app.Open(path);
+                app.OpenRecent(path);
+                FillRecent(panel);
                 Refresh();
             };
             panel.Children.Add(b);

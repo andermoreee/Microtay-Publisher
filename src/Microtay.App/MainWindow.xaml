@@ -4,7 +4,7 @@
         xmlns:fluent="urn:fluent-ribbon"
         Title="המוציא לאור של מיקרוטיי" Height="860" Width="1360" MinWidth="720" MinHeight="480"
         FlowDirection="RightToLeft" FontFamily="Segoe UI" FontSize="12"
-        WindowStartupLocation="CenterScreen">
+        WindowStartupLocation="CenterScreen" Icon="pack://application:,,,/Assets/microtay.ico">
     <!-- The ribbon, backstage, page navigator and status bar are built in code from the editor's command registry
          (Microtay.Editor.Commands), so every control is backed by a command. -->
     <DockPanel>

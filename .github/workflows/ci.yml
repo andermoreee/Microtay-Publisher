@@ -76,10 +76,39 @@ jobs:
         run: |
           dotnet publish src/Microtay.App -c Release -r win-x64 --self-contained -o artifacts/MicrotayPublisher
           Copy-Item native/build/win-x64/* artifacts/MicrotayPublisher/
+      - name: Smoke test (start the real window, open a .pub, take screenshots)
+        shell: pwsh
+        run: |
+          $out = "artifacts/smoke"
+          $p = Start-Process artifacts/MicrotayPublisher/MicrotayPublisher.exe -ArgumentList "--smoke-test", "$PWD/$out", "$PWD/tests/corpus/public/Sample.pub" -PassThru
+          if (-not $p.WaitForExit(150000)) { $p.Kill(); throw "smoke test did not finish" }
+          Get-Content "$out/smoke-report.txt"
+          if ($p.ExitCode -ne 0) { throw "smoke test failed with exit code $($p.ExitCode)" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-test-windows
+          path: artifacts/smoke
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = Get-Command iscc -ErrorAction SilentlyContinue
+          if (-not $iscc) { choco install innosetup --no-progress -y; $env:PATH += ";${env:ProgramFiles(x86)}\Inno Setup 6" }
+          iscc /DAppVersion=0.6.0 /DSourceDir=..\artifacts\MicrotayPublisher installer\MicrotayPublisher.iss
+      - name: Portable zip (data kept beside the .exe)
+        shell: pwsh
+        run: |
+          Copy-Item -Recurse artifacts/MicrotayPublisher artifacts/MicrotayPublisher-portable
+          "Microtay's Publisher - portable. Settings and AutoRecover copies are kept in the Data folder beside the program. Delete this file to use the user profile instead." | Out-File -Encoding utf8 artifacts/MicrotayPublisher-portable/portable.txt
+          Compress-Archive -Path artifacts/MicrotayPublisher-portable/* -DestinationPath artifacts/installer/MicrotayPublisher-0.6.0-portable-x64.zip
       - uses: actions/upload-artifact@v4
         with:
           name: MicrotayPublisher-win-x64
           path: artifacts/MicrotayPublisher
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MicrotayPublisher-installer-and-portable
+          path: artifacts/installer
       - uses: actions/upload-artifact@v4
         if: always()
         with:

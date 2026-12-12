@@ -45,6 +45,14 @@ public sealed class EditorApp(IEditorHost host)
     /// <summary>Raised when a different publication becomes the current one.</summary>
     public event EventHandler? SessionChanged;
     public List<string> RecentFiles { get; } = new();
+    /// <summary>Raised when the recent-files list changes (the UI saves it and updates the taskbar jump list).</summary>
+    public event EventHandler? RecentFilesChanged;
+
+    /// <summary>Removes a path from the recent list (a recent file that no longer exists).</summary>
+    public void ForgetRecent(string path)
+    {
+        if (RecentFiles.RemoveAll(p => p.Equals(path, StringComparison.OrdinalIgnoreCase)) > 0) RecentFilesChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     static EditorSession NewSession(PageSetup setup)
     {
@@ -130,6 +138,31 @@ public sealed class EditorApp(IEditorHost host)
 
     public bool Open() =>
         Host.PickFileToOpen("פתיחת פרסום", OpenFilter) is { } path && Open(path);
+
+    /// <summary>Opens a file from the recent list or the taskbar jump list. A file that is gone is offered for removal from the list.</summary>
+    public bool OpenRecent(string path)
+    {
+        if (!File.Exists(path))
+        {
+            var remove = Host.Ask("פתיחת פרסום", $"הקובץ \"{Path.GetFileName(path)}\" לא נמצא (ייתכן שהועבר או נמחק).\nלהסיר אותו מרשימת הקבצים האחרונים?");
+            if (remove == true) ForgetRecent(path);
+            return false;
+        }
+        return Open(path);
+    }
+
+    /// <summary>Opens a file named on the command line (Explorer "Open with", a file dropped on the .exe, the jump list).</summary>
+    public bool OpenFromCommandLine(string arg)
+    {
+        string path;
+        try { path = Path.GetFullPath(arg.Trim('"')); }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            Host.ShowMessage("פתיחת פרסום", $"שם הקובץ אינו תקין:\n{arg}", isError: true);
+            return false;
+        }
+        return Open(path);
+    }
 
     public bool Open(string path)
     {
@@ -345,6 +378,7 @@ public sealed class EditorApp(IEditorHost host)
     {
         RecentFiles.RemoveAll(p => p.Equals(path, StringComparison.OrdinalIgnoreCase));
         RecentFiles.Insert(0, path);
-        if (RecentFiles.Count > 20) RecentFiles.RemoveRange(20, RecentFiles.Count - 20);
+        if (RecentFiles.Count > AppSettings.MaxRecent) RecentFiles.RemoveRange(AppSettings.MaxRecent, RecentFiles.Count - AppSettings.MaxRecent);
+        RecentFilesChanged?.Invoke(this, EventArgs.Empty);
     }
 }

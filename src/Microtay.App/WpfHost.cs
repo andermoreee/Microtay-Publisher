@@ -26,7 +26,10 @@ sealed class WpfHost(Window owner) : IEditorHost
         return d.ShowDialog(owner) == true ? d.FileName : null;
     }
 
-    public bool? Ask(string title, string message) =>
+    /// <summary>Set in the unattended smoke test (<see cref="SmokeTest"/>): dialogs are logged, not shown; questions are cancelled.</summary>
+    public static List<string>? Unattended { get; set; }
+
+    public bool? Ask(string title, string message) => Unattended is { } log ? Log(log, "ask", title, message, null) :
         MessageBox.Show(owner, message, title, MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Cancel, Rtl) switch
         {
             MessageBoxResult.Yes => true,
@@ -34,8 +37,17 @@ sealed class WpfHost(Window owner) : IEditorHost
             _ => null,
         };
 
-    public void ShowMessage(string title, string message, bool isError = false) =>
+    static bool? Log(List<string> log, string kind, string title, string message, bool? answer)
+    {
+        log.Add($"[{kind}] {title}: {message.Replace('\n', ' ')}");
+        return answer;
+    }
+
+    public void ShowMessage(string title, string message, bool isError = false)
+    {
+        if (Unattended is { } log) { Log(log, isError ? "error" : "message", title, message, null); return; }
         MessageBox.Show(owner, message, title, MessageBoxButton.OK, isError ? MessageBoxImage.Error : MessageBoxImage.Information, MessageBoxResult.OK, Rtl);
+    }
 
     public string? Prompt(string title, string label, string initial) => Dialogs.Prompt(owner, title, label, initial);
 
@@ -57,7 +69,11 @@ sealed class WpfHost(Window owner) : IEditorHost
         }
     }
 
-    public void ShowImportReport(EditorSession session) => Dialogs.ImportReport(owner, session);
+    public void ShowImportReport(EditorSession session)
+    {
+        if (Unattended is { } log) { foreach (var line in session.ImportReport?.SummaryLines() ?? []) log.Add("[import] " + line); return; }
+        Dialogs.ImportReport(owner, session);
+    }
 
     public string? GetClipboardText()
     {
