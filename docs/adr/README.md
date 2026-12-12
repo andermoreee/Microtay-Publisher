@@ -12,4 +12,4 @@ Each record states one decision, why it was made, what was rejected, and its con
 | [0006](0006-text-engine.md) | Text engine: ICU bidi + HarfBuzz + Skia, with our own font fallback and line breaking | Accepted |
 | [0007](0007-command-based-history.md) | All edits are reversible commands on one history stack | Accepted |
 | [0008](0008-pdf-export.md) | PDF writer for production output | Proposed (Phase 4) |
-| [0009](0009-native-format.md) | Native format `.mtp` (zip package) | Proposed (Phase 4) |
+| [0009](0009-native-format.md) | Native format `.mtp` (zip package) | Accepted for v0.1 (Phase 3); rest in Phase 4 |
