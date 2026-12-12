@@ -292,7 +292,9 @@ public static class PubImporter
                     default: Count(d.Op); break;
                 }
             }
-            if (obj.Flag("microtay:arrows")) report.Approximate("ראשי חץ בקווים (הקו מוצג בלי ראש החץ)");
+            if (line is not null && Arrow(obj, "begin") is { } a0) line = line with { StartArrow = a0 };
+            if (line is not null && Arrow(obj, "end") is { } a1) line = line with { EndArrow = a1 };
+            if (obj.Flag("microtay:picture-brightness")) report.Approximate("בהירות או ניגודיות של תמונה (מוצגת כמקור)");
             if (obj.Flag("microtay:clip-path")) report.Approximate("תמונה החתוכה לצורה (מוצגת כמלבן)");
 
             Shape? main;
@@ -309,7 +311,7 @@ public static class PubImporter
             }
             else if (fill is { Kind: FillKind.Picture } && obj["microtay:image-index"] is not null)
             {
-                main = new PictureFrame(doc.Ids.Next(), frame, fill.AssetId) { Line = line ?? LineStyle.None };
+                main = new PictureFrame(doc.Ids.Next(), frame, fill.AssetId) { Line = line ?? LineStyle.None, Crop = CropOf(obj) };
                 if (rotated) { main.Rotation = NormalizeDegrees(-rotation); rotationSeen = true; }
                 if (Bool(obj["microtay:flip-horizontal"])) main.FlipHorizontal = true;
                 if (Bool(obj["microtay:flip-vertical"])) main.FlipVertical = true;
@@ -349,6 +351,28 @@ public static class PubImporter
             if (parts.Count == 1) return parts[0];
             report.Groups++;
             return new GroupShape(doc.Ids.Next(), Union(parts.Select(p => p.Bounds))) { Children = parts };
+        }
+
+        /// <summary>
+        /// Picture crop from [MS-ODRAW] cropFromTop/Bottom/Left/Right (patch 0003), as fractions of the picture.
+        /// libmspub draws the whole picture into the frame, so the crop is applied here.
+        /// </summary>
+        static (double, double, double, double) CropOf(Node obj)
+        {
+            double C(string side) => Math.Clamp(Double(obj["microtay:crop-" + side]) ?? 0, -1, 0.99);
+            double l = Math.Max(0, C("left")), t = Math.Max(0, C("top")), r = Math.Max(0, C("right")), b = Math.Max(0, C("bottom"));
+            if (l + r >= 0.99) l = r = 0;
+            if (t + b >= 0.99) t = b = 0;
+            return (l, t, r, b);
+        }
+
+        /// <summary>libmspub's arrow (patch 0003): style TRIANGLE=1, STEALTH=2, ROTATED_SQUARE=3, CIRCLE=4, LINE=5; size SMALL/MEDIUM/LARGE.</summary>
+        static ArrowHead? Arrow(Node obj, string end)
+        {
+            if (Int(obj["microtay:arrow-" + end]) is not { } style || style == 0) return null;
+            double Size(string key) => (Int(obj[$"microtay:arrow-{end}-{key}"]) ?? 1) switch { 0 => 2, 2 => 5, _ => 3 };
+            var kind = style switch { 2 => ArrowKind.Stealth, 3 => ArrowKind.Diamond, 4 => ArrowKind.Oval, 5 => ArrowKind.Open, _ => ArrowKind.Triangle };
+            return new ArrowHead(kind, Size("width"), Size("length"));
         }
 
         static IEnumerable<Node> Flatten(Node n) =>
@@ -506,6 +530,7 @@ public static class PubImporter
                     case "openParagraph":
                     {
                         var para = new Paragraph(ParagraphFrom(n.P));
+                        if (n["style:drop-cap"] is not null) report.Approximate("אות פתיח (Drop Cap) – מוצגת כטקסט רגיל");
                         AddRuns(n.Kids, para, new CharacterFormat(), null);
                         if (para.Runs.Count == 0) para.Runs.Add(new TextRun("", new CharacterFormat()));
                         FixDirection(para, report);
@@ -536,7 +561,11 @@ public static class PubImporter
             {
                 switch (n.Op)
                 {
-                    case "openSpan": Flush(); AddRuns(n.Kids, para, SpanFrom(n.P), link); break;
+                    case "openSpan":
+                        Flush();
+                        if (n["style:font-relief"] is not null) report.Approximate("טקסט מובלט או חרוט (מוצג כטקסט רגיל)");
+                        AddRuns(n.Kids, para, SpanFrom(n.P), link);
+                        break;
                     case "openLink": Flush(); AddRuns(n.Kids, para, format, n["xlink:href"] ?? link); break;
                     case "insertText": AppendText(text, n.Text); break;
                     case "insertSpace": text.Append(' '); break;
@@ -765,6 +794,7 @@ public static class PubImporter
         SpaceAfter = Length(p, "fo:margin-bottom") ?? Emu.Zero,
         LineSpacingMultiple = Str(p, "fo:line-height") is { } lh && lh.EndsWith('%')
             && double.TryParse(lh.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out var pct) ? pct / 100 : 1.0,
+        ExactLineSpacing = Str(p, "fo:line-height") is { } lp && !lp.EndsWith('%') ? ParseLength(lp) : null,
     };
 
     static CharacterFormat SpanFrom(JsonElement p)
@@ -779,11 +809,30 @@ public static class PubImporter
             LatinFont = font, ComplexScriptFont = font,
             SizePoints = size, ComplexScriptSizePoints = size,
             Bold = bold, ComplexScriptBold = bold, Italic = italic, ComplexScriptItalic = italic,
-            Underline = Str(p, "style:text-underline-type") is null or "none" ? UnderlineStyle.None : UnderlineStyle.Single,
+            Underline = UnderlineFrom(p),
             Color = ParseColor(Str(p, "fo:color")) ?? ColorRef.Black,
             Language = lang,
             SmallCaps = Str(p, "fo:font-variant") == "small-caps",
             AllCaps = Str(p, "fo:text-transform") == "uppercase",
+            Superscript = Str(p, "style:text-position") switch { { } tp when tp.StartsWith("-") => -0.33, { } => 0.33, null => 0 },
+            ScalingPercent = Percent(Str(p, "fo:text-scale")) is { } sc ? sc * 100 : 100,
+            OutlineColor = Str(p, "style:text-outline") == "true" ? ParseColor(Str(p, "fo:color")) ?? ColorRef.Black : null,
+            OutlineWidthPoints = Str(p, "style:text-outline") == "true" ? 0.5 : 0,
+            ShadowColor = Str(p, "fo:text-shadow") is not null ? new RgbColor(128, 128, 128) : null,
+        };
+    }
+
+    static UnderlineStyle UnderlineFrom(JsonElement p)
+    {
+        if (Str(p, "style:text-underline-type") is null or "none") return UnderlineStyle.None;
+        if (Str(p, "style:text-underline-type") == "double") return UnderlineStyle.Double;
+        if (Str(p, "style:text-underline-mode") == "skip-white-space") return UnderlineStyle.Words;
+        return Str(p, "style:text-underline-style") switch
+        {
+            "dotted" => UnderlineStyle.Dotted,
+            "dash" or "long-dash" or "dot-dash" or "dot-dot-dash" => UnderlineStyle.Dashed,
+            "wave" => UnderlineStyle.Wavy,
+            _ => Str(p, "style:text-underline-width") is "bold" or "thick" ? UnderlineStyle.Thick : UnderlineStyle.Single,
         };
     }
 

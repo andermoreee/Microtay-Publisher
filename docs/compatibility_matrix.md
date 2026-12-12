@@ -29,7 +29,7 @@ The Microtay columns were updated at the end of Phase 5 (2026-12-12) and give wh
 | **Paragraph direction RTL** | Home › Paragraph | **✖ UNKNOWN** | ✖ | **Heuristic (first strong character) + warning** | ✔ | ✔ | ✖ | ✔ |
 | Language tag | Review › Language | ✔ | ✔ | ✔ | ✔ | ✔ | ✖ | — |
 | Font family, size, bold, italic | Home › Font | ✔ | ✔ | ✔ (one font for Latin and Hebrew) | ✔ | ✔ | ✖ | ✔ |
-| Underline types, caps, emboss/engrave/outline/shadow text | Font dialog | ✔ | ✔ | ◐ single underline, caps | ◐ | ✔ | ✖ | ✔ |
+| Underline types, caps, emboss/engrave/outline/shadow text | Font dialog | ✔ | ✔ | ◐ underline types, outline, shadow, superscript, scaling (synthetic test; no corpus file uses them) | ◐ | ✔ | ✖ | ✔ |
 | Text colour (RGB / scheme) | Font colour | ✔ | ✔ | ◐ RGB (scheme link lost) | ✔ | ✔ | ✖ | ✔ |
 | Character spacing (tracking, kerning, scaling) | Font › Character spacing | ◐ (scaling only) | ◐ | ✖ | ✔ | ✔ | ✖ | ✔ |
 | OpenType features (ligatures, stylistic sets) | Typography | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
@@ -49,15 +49,15 @@ The Microtay columns were updated at the end of Phase 5 (2026-12-12) and give wh
 | Hyperlinks, bookmarks | Insert › Links | ✖ | ✖ | ◐ links (synthetic test); bookmarks ✖ | ✔ | ✔ | ✖ | ✔ |
 | Pictures (PNG/JPEG/TIFF/DIB/WMF/EMF/PICT) | Insert › Pictures | ✔ | ✔ | ◐ corpus: PNG, JPEG, GIF, WMF drawn; EMF/TIFF/PICT kept, shown as marked box | ✔ | ✔ | ✖ | ✔ |
 | Linked (external) pictures | Graphics Manager | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
-| Picture crop (rect) | Picture › Crop | ✔ | ✔ | ◐ as drawn by libmspub (crop values not kept) | ✔ | ✔ | ✖ | ✔ |
+| Picture crop (rect) | Picture › Crop | ✔ | ✔ | ◐ crop values read by patch 0003 (synthetic test; no corpus file is cropped) | ✔ | ✔ | ✖ | ✔ |
 | Crop to shape | Picture › Crop to Shape | ◐ (crop type) | ◐ | ◐ shown as rectangle + report | ✖ | ✖ | ✖ | ◐ |
-| Brightness, contrast, recolour | Picture › Adjust | ✔ | ✔ | ✖ report | ◐ recolor presets | ✔ | ✖ | ✔ |
+| Brightness, contrast, recolour | Picture › Adjust | ✔ | ✔ | ✖ report (brightness value read, not applied) | ◐ recolor presets | ✔ | ✖ | ✔ |
 | Transparent colour | Set Transparent Colour | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
 | Picture placeholder (empty frame) | Insert | UNKNOWN | ✖ | UNKNOWN | ✔ | ✔ | ✖ | — |
 | Picture captions | Picture Styles › Caption | ✖ (a group?) | — | ◐ as separate text boxes | ✖ | ✔ | ✖ | ✔ |
 | Preset AutoShapes + adjust handles | Shapes | ✔ (Escher) | ✔ | ◐ rectangle/ellipse as presets, others as exact outlines | ◐ presets | ✔ | ✖ | ✔ |
 | Freeform / custom geometry | Edit Points | ✔ | ✔ | ✔ exact outline (corpus) | ◐ move/resize only | ✔ | ✖ | ✔ |
-| Lines, arrowheads, dashes | Shape Outline | ✔ | ✔ | ◐ lines, dashes; arrowheads ✖ + report | ◐ | ✔ | ✖ | ✔ |
+| Lines, arrowheads, dashes | Shape Outline | ✔ | ✔ | ◐ lines, dashes, arrowheads (arrowheads: synthetic test only) | ◐ | ✔ | ✖ | ✔ |
 | Connectors | Reroute Connectors | ◐ | ◐ | ◐ as outlines | ✖ | ✔ | ✖ | ✔ |
 | Solid / gradient fill | Shape Fill | ✔ (gradient improved by Pubwork patch) | ◐ | ◐ solid ✔; gradient → first colour + report | ◐ solid | ✔ | ✖ | ✔ |
 | Texture / pattern / picture fill | Shape Fill | ◐ | ◐ | ◐ picture and tiled picture fills | ✔ picture | ✔ | ✖ | ✔ |

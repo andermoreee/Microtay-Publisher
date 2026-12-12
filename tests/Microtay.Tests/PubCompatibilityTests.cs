@@ -386,4 +386,65 @@ public class PubCompatibilityTests(ITestOutputHelper output)
         Assert.NotSame(custom.CustomPath![1].Points, c2.CustomPath[1].Points);
         Assert.True(c2.IsOpenPath);
     }
+
+    [Fact]
+    public void CropArrowsAndTextPropertiesFromPatch0003()
+    {
+        var page = E("startPage", new Dictionary<string, string> { ["svg:width"] = "8.5in", ["svg:height"] = "11in" });
+        var png = Convert.ToBase64String(TinyPng());
+        var json = Events([E("startDocument"), page,
+            // A picture cropped 10% left and 25% top.
+            E("startLayer", new Dictionary<string, string> { ["microtay:object"] = "true", ["microtay:shape-type"] = "75", ["microtay:x"] = "1in", ["microtay:y"] = "1in",
+                ["microtay:width"] = "2in", ["microtay:height"] = "1in", ["microtay:image-index"] = "1", ["microtay:crop-left"] = "0.1000", ["microtay:crop-top"] = "0.2500" }),
+            E("setStyle", new Dictionary<string, string> { ["draw:fill"] = "bitmap", ["draw:fill-image"] = png, ["librevenge:mime-type"] = "image/png", ["draw:stroke"] = "none" }),
+            E("drawPolygon", new Dictionary<string, object> { ["svg:points"] = new object[] { new Dictionary<string, string> { ["svg:x"] = "1in", ["svg:y"] = "1in" } } }),
+            E("endLayer"),
+            // A line with a large triangle at its end.
+            E("startLayer", new Dictionary<string, string> { ["microtay:object"] = "true", ["microtay:shape-type"] = "20", ["microtay:x"] = "1in", ["microtay:y"] = "4in",
+                ["microtay:width"] = "4in", ["microtay:height"] = "0in", ["microtay:arrow-end"] = "1", ["microtay:arrow-end-width"] = "2", ["microtay:arrow-end-length"] = "2" }),
+            E("setStyle", new Dictionary<string, string> { ["draw:fill"] = "none", ["draw:stroke"] = "solid", ["svg:stroke-color"] = "#000000", ["svg:stroke-width"] = "0.0278in" }),
+            E("drawPolygon", new Dictionary<string, object> { ["svg:points"] = new object[]
+            {
+                new Dictionary<string, string> { ["svg:x"] = "1in", ["svg:y"] = "4in" }, new Dictionary<string, string> { ["svg:x"] = "5in", ["svg:y"] = "4in" },
+            } }),
+            E("endLayer"),
+            // Text: exact line spacing, superscript, 80% scale, outline, double underline, a drop cap.
+            E("startLayer", new Dictionary<string, string> { ["microtay:object"] = "true", ["microtay:shape-type"] = "202", ["microtay:x"] = "1in", ["microtay:y"] = "6in", ["microtay:width"] = "3in", ["microtay:height"] = "1in" }),
+            E("startTextObject", new Dictionary<string, string> { ["svg:x"] = "1in", ["svg:y"] = "6in", ["svg:width"] = "3in", ["svg:height"] = "1in" }),
+            E("openParagraph", new Dictionary<string, string> { ["fo:line-height"] = "18pt", ["style:drop-cap"] = "2" }),
+            E("openSpan", new Dictionary<string, string> { ["style:text-position"] = "50% 67%", ["fo:text-scale"] = "80%", ["style:text-outline"] = "true",
+                ["style:text-underline-type"] = "double", ["fo:color"] = "#ff0000" }),
+            E("insertText", text: "x"), E("closeSpan"), E("closeParagraph"), E("endTextObject"), E("endLayer"),
+            E("endPage"), E("endDocument")]);
+        var (doc, r) = PubImporter.FromEvents(json, [0]);
+        var pic = doc.Pages[0].Shapes.OfType<PictureFrame>().Single();
+        Assert.Equal((0.1, 0.25, 0.0, 0.0), pic.Crop);
+        var line = doc.Pages[0].Shapes.OfType<AutoShape>().Single();
+        Assert.True(line.IsOpenPath);
+        Assert.Equal(new ArrowHead(ArrowKind.Triangle, 5, 5), line.Line.EndArrow);
+        Assert.Null(line.Line.StartArrow);
+        var para = doc.Stories.Values.Single(st => st.PlainText == "x").Paragraphs[0];
+        Assert.Equal(18, para.Format.ExactLineSpacing!.Value.ToPoints(), 3);
+        var f = para.Runs[0].Format;
+        Assert.True(f.Superscript > 0);
+        Assert.Equal(80, f.ScalingPercent, 3);
+        Assert.Equal(new RgbColor(255, 0, 0), f.OutlineColor);
+        Assert.Equal(UnderlineStyle.Double, f.Underline);
+        Assert.Contains(r.Approximated.Keys, k => k.Contains("Drop Cap"));
+        Assert.DoesNotContain(r.Approximated.Keys, k => k.Contains("ראשי חץ"));
+
+        // The arrowhead is drawn: pixels beside the line, just before its end, are dark.
+        using var pr = new PageRenderer(doc);
+        using var bmp = pr.RenderPage(doc.Pages[0], 850); // 100 px per inch
+        Assert.True(bmp.GetPixel(491, 403).Red < 128, "arrowhead missing beside the line end");
+        Assert.True(bmp.GetPixel(300, 403).Red > 200, "the line itself should be thin");
+    }
+
+    static byte[] TinyPng()
+    {
+        using var b = new SKBitmap(4, 4);
+        b.Erase(SKColors.Blue);
+        using var img = SKImage.FromBitmap(b);
+        return img.Encode(SKEncodedImageFormat.Png, 100).ToArray();
+    }
 }

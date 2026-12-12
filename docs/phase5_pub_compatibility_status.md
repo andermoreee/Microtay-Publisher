@@ -45,7 +45,6 @@ file.pub ─► libmspub (+ patch 0002) ─► pubbridge JSON events ─► even
 - counts of pages, master pages, text boxes, pictures, shapes, tables, groups, linked stories and characters;
 - **Approximated**: content that came in but looks different from Publisher, in Hebrew, with counts. For example:
   - a gradient shown in its first colour;
-  - arrowheads not drawn;
   - a picture cropped to a shape shown as a rectangle;
   - recolour not applied;
   - table borders not read;
@@ -90,8 +89,8 @@ The WPF report dialog (File → Compatibility report, and after opening a .pub) 
 - **Linked box order** is inferred from position. Publisher's stored order is not read.
 - **Rotation** of text boxes and pictures uses libmspub's angle with the sign turned to Microtay's clockwise convention. No corpus file has a rotated text box or picture, so this is unverified, and the report says so. Rotated shapes are exact, because their drawn outline is used.
 - Not read:
-  - picture crop values (the picture comes as libmspub draws it), crop to shape, brightness, contrast, recolour;
-  - arrowheads; table borders and cell fills; gradients (first colour only);
+  - crop to shape, brightness, contrast, recolour;
+  - table borders and cell fills; gradients (first colour only);
   - fields; lists and numbering; tab stops; drop caps; text styles; autofit; embedded fonts;
   - the complex-script (Hebrew) font, which is separate from the Latin font;
   - colour-scheme links (colours arrive as RGB).
@@ -114,3 +113,14 @@ The WPF report dialog (File → Compatibility report, and after opening a .pub) 
 - WMF window mapping, as GDI does it, checked with a hand-made metafile; broken WMFs rejected without a crash; all corpus WMFs play with no skipped record;
 - cloning keeps effects, recolour, corners, vertical text and custom outlines;
 - every corpus page renders.
+
+## Patch 0003 (crop, arrowheads, text effects)
+
+- `libmspub-0003-microtay-crop-and-arrows.patch` reads the MS-ODRAW crop properties (cropFromTop, cropFromBottom, cropFromLeft, cropFromRight; 16.16 fixed point) and passes them, with the arrowhead styles and sizes libmspub already parsed, on the object layer.
+- The importer now maps:
+  - crop → `PictureFrame.Crop`;
+  - arrowheads → `LineStyle.StartArrow`/`EndArrow`, drawn by the renderer;
+  - superscript/subscript, character scaling, outline and shadow text, underline types, exact line spacing.
+- Drop caps, font relief (emboss/engrave) and picture brightness are reported as approximations.
+- None of the 23 corpus files uses crop or arrowheads, so these are covered only by a synthetic-event test (`CropArrowsAndTextPropertiesFromPatch0003`). They are marked ◐ until checked against a file saved by Publisher.
+- The arrowhead size mapping (small/medium/large → 2/3/5 times the line width) is our choice, not a documented Publisher measurement: UNKNOWN how Publisher sizes them exactly.

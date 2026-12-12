@@ -1,0 +1,101 @@
+diff --git a/src/lib/MSPUBCollector.cpp b/src/lib/MSPUBCollector.cpp
+index 7aa2d4b..4659618 100644
+--- a/src/lib/MSPUBCollector.cpp
++++ b/src/lib/MSPUBCollector.cpp
+@@ -384,6 +384,11 @@ void MSPUBCollector::setShapePictureRecolor(unsigned seqNum,
+   m_shapeInfosBySeqNum[seqNum].m_pictureRecolor = recolor;
+ }
+ 
++void MSPUBCollector::setShapeMicrotayCrop(unsigned seqNum, int top, int bottom, int left, int right)
++{
++  m_shapeInfosBySeqNum[seqNum].m_microtayCrop = {top, bottom, left, right};
++}
++
+ void MSPUBCollector::setShapePictureBrightness(unsigned seqNum,
+                                                int brightness)
+ {
+@@ -755,6 +760,27 @@ std::function<void(void)> MSPUBCollector::paintShape(const ShapeInfo &info, cons
+       objectProps.insert("microtay:shadow", true);
+     if ((bool(info.m_beginArrow) && info.m_beginArrow.get().m_style != NO_ARROW) || (bool(info.m_endArrow) && info.m_endArrow.get().m_style != NO_ARROW))
+       objectProps.insert("microtay:arrows", true);
++    if (bool(info.m_beginArrow) && info.m_beginArrow.get().m_style != NO_ARROW)
++    {
++      objectProps.insert("microtay:arrow-begin", int(info.m_beginArrow.get().m_style));
++      objectProps.insert("microtay:arrow-begin-width", int(info.m_beginArrow.get().m_width));
++      objectProps.insert("microtay:arrow-begin-length", int(info.m_beginArrow.get().m_height));
++    }
++    if (bool(info.m_endArrow) && info.m_endArrow.get().m_style != NO_ARROW)
++    {
++      objectProps.insert("microtay:arrow-end", int(info.m_endArrow.get().m_style));
++      objectProps.insert("microtay:arrow-end-width", int(info.m_endArrow.get().m_width));
++      objectProps.insert("microtay:arrow-end-length", int(info.m_endArrow.get().m_height));
++    }
++    if (info.m_microtayCrop.size() == 4)
++    {
++      objectProps.insert("microtay:crop-top", info.m_microtayCrop[0] / 65536.0, librevenge::RVNG_GENERIC);
++      objectProps.insert("microtay:crop-bottom", info.m_microtayCrop[1] / 65536.0, librevenge::RVNG_GENERIC);
++      objectProps.insert("microtay:crop-left", info.m_microtayCrop[2] / 65536.0, librevenge::RVNG_GENERIC);
++      objectProps.insert("microtay:crop-right", info.m_microtayCrop[3] / 65536.0, librevenge::RVNG_GENERIC);
++    }
++    if (bool(info.m_pictureBrightness))
++      objectProps.insert("microtay:picture-brightness", true);
+     if (!info.m_clipPath.empty())
+       objectProps.insert("microtay:clip-path", true);
+     m_painter->startLayer(objectProps);
+diff --git a/src/lib/MSPUBCollector.h b/src/lib/MSPUBCollector.h
+index eb7f05a..deba448 100644
+--- a/src/lib/MSPUBCollector.h
++++ b/src/lib/MSPUBCollector.h
+@@ -71,6 +71,7 @@ public:
+   void setShapeCropType(unsigned seqNum, unsigned cropType);
+   void setShapePictureRecolor(unsigned seqNum, const ColorReference &recolor);
+   void setShapePictureBrightness(unsigned seqNum, int brightness);
++  void setShapeMicrotayCrop(unsigned seqNum, int top, int bottom, int left, int right);
+   void setShapePictureContrast(unsigned seqNum, int contrast);
+   void setShapeTableInfo(unsigned seqNum, const TableInfo &ti);
+   void setShapeBorderImageId(unsigned seqNum, unsigned borderImageId);
+diff --git a/src/lib/MSPUBParser.cpp b/src/lib/MSPUBParser.cpp
+index a958b1b..1340084 100644
+--- a/src/lib/MSPUBParser.cpp
++++ b/src/lib/MSPUBParser.cpp
+@@ -1785,6 +1785,18 @@ void MSPUBParser::parseEscherShape(librevenge::RVNGInputStream *input, const Esc
+             {
+               m_collector->setShapePictureBrightness(*shapeSeqNum, (int)(*ptr_pictureBrightness));
+             }
++            // Microtay: picture crop, [MS-ODRAW] 2.3.23.1-4 (cropFromTop 0x0100, cropFromBottom 0x0101,
++            // cropFromLeft 0x0102, cropFromRight 0x0103), FixedPoint fractions of the picture size.
++            {
++              const unsigned *cropTop = getIfExists_const(foptValues.m_scalarValues, 0x0100);
++              const unsigned *cropBottom = getIfExists_const(foptValues.m_scalarValues, 0x0101);
++              const unsigned *cropLeft = getIfExists_const(foptValues.m_scalarValues, 0x0102);
++              const unsigned *cropRight = getIfExists_const(foptValues.m_scalarValues, 0x0103);
++              if (cropTop || cropBottom || cropLeft || cropRight)
++                m_collector->setShapeMicrotayCrop(*shapeSeqNum,
++                                                  cropTop ? int(*cropTop) : 0, cropBottom ? int(*cropBottom) : 0,
++                                                  cropLeft ? int(*cropLeft) : 0, cropRight ? int(*cropRight) : 0);
++            }
+             unsigned *ptr_pictureContrast = getIfExists(foptValues.m_scalarValues, FIELDID_PICTURE_CONTRAST);
+             if (ptr_pictureContrast)
+             {
+diff --git a/src/lib/ShapeInfo.h b/src/lib/ShapeInfo.h
+index d69628d..b5bfade 100644
+--- a/src/lib/ShapeInfo.h
++++ b/src/lib/ShapeInfo.h
+@@ -67,6 +67,8 @@ struct ShapeInfo
+   std::vector<libmspub::Vertex> m_clipPath;
+   boost::optional<int> m_pictureBrightness;
+   boost::optional<int> m_pictureContrast;
++  // Microtay: cropFromTop/Bottom/Left/Right ([MS-ODRAW] 2.3.23), as 16.16 fixed-point fractions.
++  std::vector<int> m_microtayCrop;
+   ShapeInfo() : m_type(), m_cropType(), m_imgIndex(), m_borderImgIndex(),
+     m_coordinates(), m_lines(), m_pageSeqNum(),
+     m_textId(), m_adjustValuesByIndex(), m_adjustValues(),
+@@ -75,7 +77,7 @@ struct ShapeInfo
+     m_lineBackColor(), m_dash(), m_tableInfo(),
+     m_numColumns(),
+     m_columnSpacing(0), m_beginArrow(), m_endArrow(),
+-    m_verticalAlign(), m_pictureRecolor(), m_shadow(), m_innerRotation(), m_clipPath(), m_pictureBrightness(), m_pictureContrast()
++    m_verticalAlign(), m_pictureRecolor(), m_shadow(), m_innerRotation(), m_clipPath(), m_pictureBrightness(), m_pictureContrast(), m_microtayCrop()
+   {
+   }
+   std::shared_ptr<const CustomShape> getCustomShape() const

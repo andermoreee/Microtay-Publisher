@@ -16,7 +16,16 @@ public sealed record Fill(FillKind Kind, ColorRef? Color = null, double Opacity 
 public sealed record LineStyle(ColorRef? Color, Emu Width, string Dash = "solid")
 {
     public static LineStyle None { get; } = new(null, Emu.Zero);
+    /// <summary>Arrowhead at the start of an open line (lines, polylines). Null: none.</summary>
+    public ArrowHead? StartArrow { get; init; }
+    /// <summary>Arrowhead at the end of an open line. Null: none.</summary>
+    public ArrowHead? EndArrow { get; init; }
 }
+
+public enum ArrowKind { Triangle, Stealth, Diamond, Oval, Open }
+
+/// <summary>An arrowhead; Width and Length are multiples of the line width (Office's small/medium/large are 2, 3 and 5).</summary>
+public sealed record ArrowHead(ArrowKind Kind, double Width = 3, double Length = 3);
 
 /// <summary>Base of every object on a page, master page or the scratch area.</summary>
 public abstract class Shape

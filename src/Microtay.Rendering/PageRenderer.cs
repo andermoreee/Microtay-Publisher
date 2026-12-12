@@ -155,6 +155,7 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
                 {
                     if (!ShapeGeometry.IsOpen(a)) FillPath(c, path, s.Fill);
                     StrokePath(c, path, s.Line, defaultForOpen: ShapeGeometry.IsOpen(a));
+                    if (ShapeGeometry.IsOpen(a)) DrawArrowHeads(c, path, s.Line);
                 }
                 if (a.StoryId is { } sid) DrawText(c, TextFor(sid, [AreaOf(a)])[a.Id], s, screen);
                 break;
@@ -201,6 +202,53 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         if (fill is not { Kind: FillKind.Solid, Color: { } color }) return;
         using var paint = new SKPaint { Color = Color(color, fill.Opacity), IsAntialias = true, Style = SKPaintStyle.Fill };
         c.DrawPath(path, paint);
+    }
+
+    /// <summary>Arrowheads at the ends of an open line, pointing along the line's first and last segments.</summary>
+    void DrawArrowHeads(SKCanvas c, SKPath path, LineStyle line)
+    {
+        if (line.StartArrow is null && line.EndArrow is null) return;
+        var pts = path.Points;
+        if (pts.Length < 2) return;
+        var color = line.Color ?? ColorRef.Black;
+        float w = line.Width > Emu.Zero ? Pt(line.Width) : 1;
+        if (line.StartArrow is { } sa) Head(sa, pts[0], pts.Skip(1).FirstOrDefault(p => p != pts[0], pts[1]));
+        if (line.EndArrow is { } ea) Head(ea, pts[^1], pts.Reverse().Skip(1).FirstOrDefault(p => p != pts[^1], pts[^2]));
+
+        void Head(ArrowHead a, SKPoint tip, SKPoint from)
+        {
+            var d = tip - from;
+            float len = d.Length;
+            if (len < 1e-3f) return;
+            var u = new SKPoint(d.X / len, d.Y / len);
+            var n = new SKPoint(-u.Y, u.X);
+            float hl = (float)(a.Length * Math.Max(w, 1)), hw = (float)(a.Width * Math.Max(w, 1)) / 2;
+            var back = tip - new SKPoint(u.X * hl, u.Y * hl);
+            using var b = new SKPathBuilder();
+            switch (a.Kind)
+            {
+                case ArrowKind.Oval:
+                    b.AddOval(new SKRect(back.X + u.X * hl / 2 - hw, back.Y + u.Y * hl / 2 - hw, back.X + u.X * hl / 2 + hw, back.Y + u.Y * hl / 2 + hw), SKPathDirection.Clockwise);
+                    break;
+                case ArrowKind.Diamond:
+                    var mid = tip - new SKPoint(u.X * hl / 2, u.Y * hl / 2);
+                    b.MoveTo(tip); b.LineTo(mid + new SKPoint(n.X * hw, n.Y * hw)); b.LineTo(back); b.LineTo(mid - new SKPoint(n.X * hw, n.Y * hw)); b.Close();
+                    break;
+                case ArrowKind.Stealth:
+                    var notch = tip - new SKPoint(u.X * hl * 0.7f, u.Y * hl * 0.7f);
+                    b.MoveTo(tip); b.LineTo(back + new SKPoint(n.X * hw, n.Y * hw)); b.LineTo(notch); b.LineTo(back - new SKPoint(n.X * hw, n.Y * hw)); b.Close();
+                    break;
+                case ArrowKind.Open:
+                    b.MoveTo(back + new SKPoint(n.X * hw, n.Y * hw)); b.LineTo(tip); b.LineTo(back - new SKPoint(n.X * hw, n.Y * hw));
+                    break;
+                default:
+                    b.MoveTo(tip); b.LineTo(back + new SKPoint(n.X * hw, n.Y * hw)); b.LineTo(back - new SKPoint(n.X * hw, n.Y * hw)); b.Close();
+                    break;
+            }
+            using var head = b.Detach();
+            using var paint = new SKPaint { Color = Color(color), IsAntialias = true, Style = a.Kind == ArrowKind.Open ? SKPaintStyle.Stroke : SKPaintStyle.Fill, StrokeWidth = w };
+            c.DrawPath(head, paint);
+        }
     }
 
     void StrokePath(SKCanvas c, SKPath path, LineStyle line, bool defaultForOpen = false)

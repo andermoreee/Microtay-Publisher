@@ -204,3 +204,9 @@
 4. Phase 2 may start in parallel with the spikes listed in the roadmap, but Phase 1 stays formally open until R1 has been attempted.
 5. Phase 3 and 4 state: read `docs/phase3_ui_status.md` and `docs/phase4_document_engine_status.md`. Everything except `src/Microtay.App` is tested on Linux; the app needs Windows.
 6. Development setup (Linux): `sudo apt-get install librevenge-dev libboost-dev libicu-dev zlib1g-dev autoconf automake libtool cmake pkg-config` and the .NET 10 SDK, then `native/build-native.sh` and `dotnet test Microtay.slnx`.
+
+### 2026-12-12: Phase 5 continued (P5-4)
+- libmspub patch 0003: picture crop values and arrowheads reach the importer.
+- Importer maps crop, arrowheads, superscript, scaling, outline/shadow text, underline types, exact line spacing; drop caps, relief and brightness are reported.
+- Renderer draws arrowheads on open shapes.
+- 301 tests pass; Release build has 0 warnings. Crop and arrowheads are tested with synthetic events only (no corpus file uses them).
