@@ -154,6 +154,41 @@
 1. Push to GitHub and run the app on Windows (Phase 3 and Phase 4 checklists, plus the dialogs list in the status doc).
 2. Phase 5: deeper .pub compatibility (frame chains, masters, tables from libmspub).
 
+## 2026-12-12: Phase 5 started, session 6
+**Done** (commit `9f10b3d`, docs in the commit after it). Details in [phase5_pub_compatibility_status.md](phase5_pub_compatibility_status.md).
+- **libmspub patch 0002**: libmspub now marks each Publisher object (type, unrotated frame, rotation, story id), each group, master page and background in its output. pubbridge is version 3.
+- The **importer was rewritten** around those marks. It now brings in:
+  - text boxes with fill and line;
+  - pictures;
+  - shapes, with their exact outline (new custom outline on `AutoShape`);
+  - tables;
+  - groups; master pages, with their objects kept once; page and master backgrounds;
+  - hyperlinks.
+- **Linked text boxes** are one story each now, so newsletter columns no longer repeat the story start. The box order is inferred from position, and the report says so.
+- **WMF player** written from [MS-WMF]: all 13 WMF clip-art pictures in the corpus draw. Shapes also take picture fills now.
+- The **import report** has counts per kind, an "approximated" list and Hebrew names for anything not imported. The WPF dialog shows them.
+- On the public corpus, **nothing is left unmapped**.
+- **Compatibility matrix** updated with what is built and measured (Microtay columns).
+- Fixed: copy and duplicate lost effects, recolour, rounded corners and vertical text (a Phase 4 bug).
+- **300 tests pass**; Release build with no warnings.
+
+**Not done / blocked**
+- **GitHub:** the account is now linked (`andermoreee`), but no repository for the project exists, and this session cannot create one. The work is still unpushed.
+- Not read from the file (UNKNOWN or not in libmspub's output):
+  - text wrap; paragraph direction; the order of linked boxes;
+  - picture crop and recolour; arrowheads; table borders.
+- The rotation sign of text boxes and pictures is unverified.
+- **Waiting on real Microsoft Publisher** (R1/R3):
+  - the visual regression against Publisher PDFs;
+  - the experimental .pub writer;
+  - our own `Contents`/`Quill` reader.
+- The WPF app has still never run.
+
+**Next**
+1. Create an empty GitHub repository, push, and let CI build on Windows.
+2. Get paired files from real Publisher (R1), including Hebrew (R3): they unblock direction, wrap, chain order and the writer.
+3. Remaining importer work that needs no Publisher: EMF pictures, fields, lists, the Hebrew (complex-script) font from libmspub, and table borders if libmspub can be patched to pass them on.
+
 ## How to resume
 1. Read `README.md`, then `pub_file_format_research.md` §8–10 and `implementation_roadmap.md` (R1–R5).
 2. Re-create the research workspace if the container was reset. Clone with `git clone --depth 1`:

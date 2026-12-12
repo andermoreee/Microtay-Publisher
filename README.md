@@ -12,7 +12,7 @@ A Hebrew-first, RTL-native desktop publishing application for Windows. It aims t
 
 | Path | Contents |
 |---|---|
-| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), Phase 4 status ([`phase4_document_engine_status.md`](docs/phase4_document_engine_status.md)), progress report |
+| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), Phase 4 status ([`phase4_document_engine_status.md`](docs/phase4_document_engine_status.md)), Phase 5 status ([`phase5_pub_compatibility_status.md`](docs/phase5_pub_compatibility_status.md)), compatibility matrix, progress report |
 | `docs/adr/` | Architecture decision records |
 | `src/` | Application source (.NET) |
 | `native/` | C/C++ bridge to libmspub |

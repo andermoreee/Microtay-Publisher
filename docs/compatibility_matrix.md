@@ -1,4 +1,4 @@
-# Compatibility matrix (Phase 1 baseline)
+# Compatibility matrix (updated at Phase 5)
 
 This tracks every major feature through four layers:
 1. **Publisher**: does Publisher have it, and where?
@@ -6,87 +6,87 @@ This tracks every major feature through four layers:
 3. **libmspub reads**: does today's open-source reader handle it? ✔ / ◐ / ✖
 4. **Microtay plan**: Import / Edit / Save as native / Save as .PUB / PDF
 
-Microtay columns are all **Planned** at this stage; nothing has been implemented yet. They will be updated as phases complete. *Pres* means "preserved through import, round-trip, even if not editable".
+The Microtay columns were updated at the end of Phase 5 (2026-12-12) and give what is **built and tested**, not plans. "corpus" means measured on the public .pub corpus (docs/test_corpus_manifest.md); "synthetic test" means tested with libmspub events written by hand, because no corpus file has the feature. ✔ done, ◐ partly (the note says how), ✖ not done. **No Microtay column is checked against real Microsoft Publisher yet**: that needs the paired files of milestone R1. The .PUB save column is ✖ throughout: no .pub writer exists (Phase 5 item 5 needs R1 to verify its output). In every case the original .pub bytes are kept unchanged inside the .mtp.
 
 | Feature | Publisher location | In .PUB | libmspub reads | Microtay import | Edit | Native save | .PUB save | PDF |
 |---|---|---|---|---|---|---|---|---|
-| Container (CFB/OLE) | — | ✔ [MS-CFB] | ✔ | Planned | — | — | Planned (patch) | — |
-| Version detection 97/98/2000/2002+ | — | ✔ | ✔ | Planned | — | — | — | — |
-| Publisher 1.0–95 files | — | ✖ | ✖ | Not planned | | | | |
-| Metadata (title, author) | File › Info | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Page size | Page Design › Size | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Orientation | Page Design | ◐ (implied by width/height) | ◐ | Planned | Planned | Planned | Research | Planned |
-| Page count and order | Page nav | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Margin / grid / baseline guides | Page Design › Guides | ✖ | ✖ | Defaults + warning | Planned | Planned | ✖ | n/a |
-| Ruler guides | rulers | ✖ | ✖ | Warning | Planned | Planned | ✖ | n/a |
-| Master pages (single) | View › Master Page | ◐ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Two-page masters / ignore master | Master Page tab | ✖ | ✖ | Warning | Planned | Planned | ✖ | Planned |
-| Sections, page-number formats | Page nav menu | ✖ | ✖ | Warning | Planned | Planned | ✖ | Planned |
-| Page background (colour/picture) | Page Design › Background | ✔ (background shape) | ✔ | Planned | Planned | Planned | Research | Planned |
-| Scratch-area objects | workspace | ◐ | UNKNOWN | Planned (Pres) | Planned | Planned | Research | n/a |
-| Text content (UTF-16) | text boxes | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Hebrew characters | — | ✔ (UTF-16) | ✔ | Planned | Planned | Planned | Research | Planned |
-| **Paragraph direction RTL** | Home › Paragraph | **✖ UNKNOWN** | ✖ | **Heuristic (auto from text) + warning** | Planned | Planned | ✖ | Planned |
-| Language tag | Review › Language | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Font family, size, bold, italic | Home › Font | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Underline types, caps, emboss/engrave/outline/shadow text | Font dialog | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Text colour (RGB / scheme) | Font colour | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Character spacing (tracking, kerning, scaling) | Font › Character spacing | ◐ (scaling only) | ◐ | Planned | Planned | Planned | ✖ | Planned |
-| OpenType features (ligatures, stylistic sets) | Typography | ✖ | ✖ | Warning | Later | Later | ✖ | Later |
-| Alignment, indents, spacing, line spacing | Paragraph | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Tabs | Paragraph › Tabs | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Bullets / numbering | Paragraph | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Drop caps | Typography | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Named text styles | Home › Styles | ◐ (STSH partly) | ◐ | Partial | Planned | Planned | ✖ | n/a |
-| Text box margins, vertical alignment | Text Box tab | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Columns in text box | Alignment › Columns | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Linked text boxes (story chains) | Linking group | ◐ (story → boxes known; break offsets via patch) | ◐ | Planned (own layout) | Planned | Planned | Research | Planned |
-| Overflow text | overflow indicator | ✔ (in story) | ◐ | Planned | Planned | Planned | Research | n/a |
-| Autofit setting | Text Fit | ✖ | ✖ | Warning | Planned | Planned | ✖ | — |
-| Continued on/from notices | Format Text Box | ✖ | ✖ | Warning | Later | Later | ✖ | Later |
-| Text wrap around objects | Arrange › Wrap Text | ◐ (wrap polygon) | ◐ | Planned | Planned | Planned | Research | Planned |
-| Fields: page number, date | Insert | ◐ | ◐ (rendered as text) | Partial | Planned | Planned | ✖ | Planned |
-| Hyperlinks, bookmarks | Insert › Links | ✖ | ✖ | Pres (if found) | Later | Later | ✖ | Later |
-| Pictures (PNG/JPEG/TIFF/DIB/WMF/EMF/PICT) | Insert › Pictures | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Linked (external) pictures | Graphics Manager | ✖ | ✖ | Warning | Later | Later | ✖ | — |
-| Picture crop (rect) | Picture › Crop | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Crop to shape | Picture › Crop to Shape | ◐ (crop type) | ◐ | Planned | Planned | Planned | Research | Planned |
-| Brightness, contrast, recolour | Picture › Adjust | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Transparent colour | Set Transparent Colour | ✖ | ✖ | Warning | Planned | Planned | ✖ | Planned |
-| Picture placeholder (empty frame) | Insert | UNKNOWN | ✖ | Planned | Planned | Planned | ✖ | — |
-| Picture captions | Picture Styles › Caption | ✖ (a group?) | — | Via groups | Later | Later | — | — |
-| Preset AutoShapes + adjust handles | Shapes | ✔ (Escher) | ✔ | Planned | Planned | Planned | Research | Planned |
-| Freeform / custom geometry | Edit Points | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Lines, arrowheads, dashes | Shape Outline | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Connectors | Reroute Connectors | ◐ | ◐ | Partial | Later | Later | ✖ | Planned |
-| Solid / gradient fill | Shape Fill | ✔ (gradient improved by Pubwork patch) | ◐ | Planned | Planned | Planned | Research | Planned |
-| Texture / pattern / picture fill | Shape Fill | ◐ | ◐ | Planned | Planned | Planned | Research | Planned |
-| Transparency (fill opacity) | Format › Colours and Lines | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Shadow (classic) | Shape Effects › Shadow | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Glow, reflection, soft edges, bevel, 3-D | Shape Effects | ✖ | ✖ | **Pres + warning** | Later | Later | ✖ | Later |
-| Rotation, flips | Arrange › Rotate | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Z-order | Arrange | ✔ (directory order) | ✔ | Planned | Planned | Planned | Research | Planned |
-| Groups (nested) | Arrange › Group | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Tables: grid, sizes | Insert › Table | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Tables: merged cells | Layout › Merge | ✔ | ✔ | Planned | Planned | Planned | Research | Planned |
-| Tables: cell borders, fills | Design › Borders | ◐ | ◐ | Partial | Planned | Planned | ✖ | Planned |
-| Tables: diagonal split, cell margins | Layout | ✖ | ✖ | Warning | Planned | Planned | ✖ | Planned |
-| Classic WordArt | Insert › WordArt | ◐ (gtext via Pubwork patch) | ✖ upstream | Planned | Planned | Planned | ✖ | Planned |
-| Text effects on text boxes (2010+) | WordArt Styles | ✖ | ✖ | Pres + warning | Later | Later | ✖ | Later |
-| BorderArt | Format › Colours and Lines › BorderArt | ✔ | ✔ | Planned | Later | Planned | Research | Planned |
-| Colour scheme (live references) | Page Design › Schemes | ◐ (scheme refs ✔, scheme name ✖) | ◐ (resolved to RGB) | Planned | Planned | Planned | ✖ | Planned |
-| Font scheme | Page Design › Schemes | ✖ | ✖ | Warning | Planned | Planned | ✖ | — |
-| CMYK / spot colours, separations | File › Info › Commercial Print | ✖ | ✖ | Warning | Later | Later | ✖ | Later (PDF/X) |
-| Embedded fonts (EOT) | Commercial Print / Save options | ✔ | ✔ | Planned | — | Planned | Research | Planned |
-| Business information sets | Insert › Business Info | ✖ | ✖ | Text only | Later | Later | ✖ | — |
-| Mail merge data source / fields | Mailings | ✖ | ✖ | Warning | Later | Later | ✖ | — |
-| Print settings, layout type (booklet…) | File › Print, Page Setup | ✖ | ✖ | Defaults + warning | Planned | Planned | ✖ | — |
-| Web publications, form controls | Web tab | ✖ | ✖ | Pres + warning | ✖ | Pres | ✖ | — |
-| OLE objects (Excel charts, etc.) | Insert › Object | ◐ (preview picture) | ◐ | Picture fallback | ✖ | Pres | ✖ | Planned (as picture) |
-| Alt text | Format › Alt Text | ✖ | ✖ | Warning | Planned | Planned | ✖ | Planned (tagged PDF) |
-| Building-block metadata | Insert › Building Blocks | ✖ | ✖ | — | Later | Later | ✖ | — |
+| Container (CFB/OLE) | — | ✔ [MS-CFB] | ✔ | ✔ (original kept byte for byte) | — | ✔ (original inside .mtp) | ✖ | — |
+| Version detection 97/98/2000/2002+ | — | ✔ | ✔ | ✔ corpus: 97, 98, 2000, 2002+, 2010 | — | — | ✖ | — |
+| Publisher 1.0–95 files | — | ✖ | ✖ | ✖ not planned |  |  | ✖ |  |
+| Metadata (title, author) | File › Info | ✔ | ✔ | ✔ | ✖ | ✔ | ✖ | ◐ |
+| Page size | Page Design › Size | ✔ | ✔ | ✔ | ✔ | ✔ | ✖ | ✔ |
+| Orientation | Page Design | ◐ (implied by width/height) | ◐ | ✔ (from size) | ✔ | ✔ | ✖ | ✔ |
+| Page count and order | Page nav | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Margin / grid / baseline guides | Page Design › Guides | ✖ | ✖ | ✖ defaults, report | ✔ | ✔ | ✖ | n/a |
+| Ruler guides | rulers | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | n/a |
+| Master pages (single) | View › Master Page | ◐ | ✔ | ◐ built (synthetic test); every corpus master is empty | ✔ | ✔ | ✖ | ✔ |
+| Two-page masters / ignore master | Master Page tab | ✖ | ✖ | ◐ pages without master → ignore | ◐ ignore only | ✔ | ✖ | ✔ |
+| Sections, page-number formats | Page nav menu | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Page background (colour/picture) | Page Design › Background | ✔ (background shape) | ✔ | ◐ solid, picture (no corpus sample) | ✔ | ✔ | ✖ | ✔ |
+| Scratch-area objects | workspace | ◐ | UNKNOWN | UNKNOWN (libmspub drops them?) | ✔ | ✔ | ✖ | n/a |
+| Text content (UTF-16) | text boxes | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Hebrew characters | — | ✔ (UTF-16) | ✔ | ✔ (no Hebrew .pub sample yet) | ✔ | ✔ | ✖ | ✔ |
+| **Paragraph direction RTL** | Home › Paragraph | **✖ UNKNOWN** | ✖ | **Heuristic (first strong character) + warning** | ✔ | ✔ | ✖ | ✔ |
+| Language tag | Review › Language | ✔ | ✔ | ✔ | ✔ | ✔ | ✖ | — |
+| Font family, size, bold, italic | Home › Font | ✔ | ✔ | ✔ (one font for Latin and Hebrew) | ✔ | ✔ | ✖ | ✔ |
+| Underline types, caps, emboss/engrave/outline/shadow text | Font dialog | ✔ | ✔ | ◐ single underline, caps | ◐ | ✔ | ✖ | ✔ |
+| Text colour (RGB / scheme) | Font colour | ✔ | ✔ | ◐ RGB (scheme link lost) | ✔ | ✔ | ✖ | ✔ |
+| Character spacing (tracking, kerning, scaling) | Font › Character spacing | ◐ (scaling only) | ◐ | ✖ | ✔ | ✔ | ✖ | ✔ |
+| OpenType features (ligatures, stylistic sets) | Typography | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Alignment, indents, spacing, line spacing | Paragraph | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Tabs | Paragraph › Tabs | ✔ | ✔ | ◐ tab characters; tab stops ✖ | ✖ | ✖ | ✖ | ◐ |
+| Bullets / numbering | Paragraph | ✔ | ✔ | ✖ (list events counted) | ✔ | ✔ | ✖ | ✔ |
+| Drop caps | Typography | ✔ | ✔ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Named text styles | Home › Styles | ◐ (STSH partly) | ◐ | ✖ | ✔ | ✔ | ✖ | n/a |
+| Text box margins, vertical alignment | Text Box tab | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Columns in text box | Alignment › Columns | ✔ | ✔ | ✔ | ✔ | ✔ | ✖ | ✔ |
+| Linked text boxes (story chains) | Linking group | ◐ (story → boxes known; break offsets via patch) | ◐ | ◐ corpus: chains by story id; order inferred + warning | ✔ | ✔ | ✖ | ✔ |
+| Overflow text | overflow indicator | ✔ (in story) | ◐ | ✔ (own layout) | ✔ | ✔ | ✖ | n/a |
+| Autofit setting | Text Fit | ✖ | ✖ | ✖ | ✔ | ✔ | ✖ | — |
+| Continued on/from notices | Format Text Box | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Text wrap around objects | Arrange › Wrap Text | ◐ (wrap polygon) | ◐ | ✖ not in libmspub output; warning | ✔ | ✔ | ✖ | ✔ |
+| Fields: page number, date | Insert | ◐ | ◐ (rendered as text) | ✖ (counted) | ✔ page number | ✔ | ✖ | ✔ |
+| Hyperlinks, bookmarks | Insert › Links | ✖ | ✖ | ◐ links (synthetic test); bookmarks ✖ | ✔ | ✔ | ✖ | ✔ |
+| Pictures (PNG/JPEG/TIFF/DIB/WMF/EMF/PICT) | Insert › Pictures | ✔ | ✔ | ◐ corpus: PNG, JPEG, GIF, WMF drawn; EMF/TIFF/PICT kept, shown as marked box | ✔ | ✔ | ✖ | ✔ |
+| Linked (external) pictures | Graphics Manager | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
+| Picture crop (rect) | Picture › Crop | ✔ | ✔ | ◐ as drawn by libmspub (crop values not kept) | ✔ | ✔ | ✖ | ✔ |
+| Crop to shape | Picture › Crop to Shape | ◐ (crop type) | ◐ | ◐ shown as rectangle + report | ✖ | ✖ | ✖ | ◐ |
+| Brightness, contrast, recolour | Picture › Adjust | ✔ | ✔ | ✖ report | ◐ recolor presets | ✔ | ✖ | ✔ |
+| Transparent colour | Set Transparent Colour | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Picture placeholder (empty frame) | Insert | UNKNOWN | ✖ | UNKNOWN | ✔ | ✔ | ✖ | — |
+| Picture captions | Picture Styles › Caption | ✖ (a group?) | — | ◐ as separate text boxes | ✖ | ✔ | ✖ | ✔ |
+| Preset AutoShapes + adjust handles | Shapes | ✔ (Escher) | ✔ | ◐ rectangle/ellipse as presets, others as exact outlines | ◐ presets | ✔ | ✖ | ✔ |
+| Freeform / custom geometry | Edit Points | ✔ | ✔ | ✔ exact outline (corpus) | ◐ move/resize only | ✔ | ✖ | ✔ |
+| Lines, arrowheads, dashes | Shape Outline | ✔ | ✔ | ◐ lines, dashes; arrowheads ✖ + report | ◐ | ✔ | ✖ | ✔ |
+| Connectors | Reroute Connectors | ◐ | ◐ | ◐ as outlines | ✖ | ✔ | ✖ | ✔ |
+| Solid / gradient fill | Shape Fill | ✔ (gradient improved by Pubwork patch) | ◐ | ◐ solid ✔; gradient → first colour + report | ◐ solid | ✔ | ✖ | ✔ |
+| Texture / pattern / picture fill | Shape Fill | ◐ | ◐ | ◐ picture and tiled picture fills | ✔ picture | ✔ | ✖ | ✔ |
+| Transparency (fill opacity) | Format › Colours and Lines | ✔ | ✔ | ✔ | ✖ | ✔ | ✖ | ✔ |
+| Shadow (classic) | Shape Effects › Shadow | ✔ | ✔ | ◐ offset shadows (no corpus sample) | ✔ | ✔ | ✖ | ✔ |
+| Glow, reflection, soft edges, bevel, 3-D | Shape Effects | ✖ | ✖ | ✖ | ◐ glow | ✔ glow | ✖ | ◐ glow |
+| Rotation, flips | Arrange › Rotate | ✔ | ✔ | ◐ exact for shapes; text boxes and pictures unverified + warning | ✔ | ✔ | ✖ | ✔ |
+| Z-order | Arrange | ✔ (directory order) | ✔ | ✔ | ✔ | ✔ | ✖ | ✔ |
+| Groups (nested) | Arrange › Group | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Tables: grid, sizes | Insert › Table | ✔ | ✔ | ✔ corpus | ✔ | ✔ | ✖ | ✔ |
+| Tables: merged cells | Layout › Merge | ✔ | ✔ | ◐ (no corpus sample) | ✔ | ✔ | ✖ | ✔ |
+| Tables: cell borders, fills | Design › Borders | ◐ | ◐ | ✖ report | ◐ fills | ✔ | ✖ | ✔ |
+| Tables: diagonal split, cell margins | Layout | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Classic WordArt | Insert › WordArt | ◐ (gtext via Pubwork patch) | ✖ upstream | ✖ | ◐ styles | ✔ | ✖ | ✔ |
+| Text effects on text boxes (2010+) | WordArt Styles | ✖ | ✖ | ✖ | ◐ outline, shadow | ✔ | ✖ | ✔ |
+| BorderArt | Format › Colours and Lines › BorderArt | ✔ | ✔ | ◐ pieces as pictures in a group + report | ✖ | ✔ | ✖ | ✔ |
+| Colour scheme (live references) | Page Design › Schemes | ◐ (scheme refs ✔, scheme name ✖) | ◐ (resolved to RGB) | ◐ resolved to RGB | ✔ | ✔ | ✖ | ✔ |
+| Font scheme | Page Design › Schemes | ✖ | ✖ | ✖ | ✔ | ✔ | ✖ | — |
+| CMYK / spot colours, separations | File › Info › Commercial Print | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ |
+| Embedded fonts (EOT) | Commercial Print / Save options | ✔ | ✔ | ✖ (counted) | — | ✖ | ✖ | ✖ |
+| Business information sets | Insert › Business Info | ✖ | ✖ | ✖ | ✔ (per publication) | ✔ | ✖ | — |
+| Mail merge data source / fields | Mailings | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
+| Print settings, layout type (booklet…) | File › Print, Page Setup | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
+| Web publications, form controls | Web tab | ✖ | ✖ | ✖ (original kept) | ✖ | ✔ original | ✖ | — |
+| OLE objects (Excel charts, etc.) | Insert › Object | ◐ (preview picture) | ◐ | ◐ preview picture if libmspub draws one | ✖ | ✔ original | ✖ | ◐ |
+| Alt text | Format › Alt Text | ✖ | ✖ | ✖ | ✖ | ✔ | ✖ | ✖ |
+| Building-block metadata | Insert › Building Blocks | ✖ | ✖ | ✖ | ✖ | ✖ | ✖ | — |
 
-## Summary counts (Phase 1)
+## Summary counts (Phase 1 research columns)
 - Feature rows: 75.
 - Storage in .PUB known (✔): 35. Partly known (◐): 15. **UNKNOWN (✖): 25**, mostly layout guides, schemes, print settings, Office-2010 effects, and **RTL direction**.
 - The UNKNOWN items are resolvable only with **paired test files made in real Microsoft Publisher**, the top requirement in implementation_roadmap.md (milestone R1).

@@ -5,7 +5,7 @@ Status: **Phase 2 design, 2026-12-12.** This replaces the Phase 1 feasibility as
 ## 1. Stack (ADR-0001)
 | Layer | Choice | Verified by |
 |---|---|---|
-| Runtime | C# / **.NET 10 LTS**, self-contained win-x64 | solution builds; 286 tests pass on Linux (end of Phase 4) |
+| Runtime | C# / **.NET 10 LTS**, self-contained win-x64 | solution builds; 300 tests pass on Linux (Phase 5, first session) |
 | Shell | **WPF**, `FlowDirection=RightToLeft`, Hebrew resources | `src/Microtay.App` compiles (Linux, `EnableWindowsTargeting`); run on Windows in CI |
 | Ribbon | Fluent.Ribbon 11.0.2 (MIT) | ribbon built from the command registry; compiles, not yet run on Windows |
 | Document rendering | **SkiaSharp** 4.159 (screen, raster, print), one renderer; canvas via SkiaSharp.Views.WPF | Spike C; `Microtay.Rendering` + screenshot tests |
@@ -64,7 +64,7 @@ file.pub ──bytes──► pubbridge (libmspub, native) ──JSON events─�
    │                                                                   │
    └───────── stored unchanged as ForeignData("pub","original") ◄──────┘     + PubImportReport (Hebrew)
 ```
-Phase 5 adds a second path: OpenMcdf → our structure reader of `Contents`/`Quill`/`Escher` → stories, chains, masters, guides. It is cross-checked against the libmspub path on the corpus. libmspub runs out-of-process with a timeout, so a malformed file can't crash the app.
+Phase 5 (first session) added libmspub patch 0002, which marks objects, groups, masters, backgrounds and story ids in the event stream, so the importer rebuilds pictures, shapes, tables, groups, masters and linked text (docs/phase5_pub_compatibility_status.md). A second path is still planned, once paired Publisher files can verify it: OpenMcdf → our structure reader of `Contents`/`Quill`/`Escher` → stories, chains, masters, guides. It is cross-checked against the libmspub path on the corpus. libmspub runs out-of-process with a timeout, so a malformed file can't crash the app.
 
 ## 5. Safety rules built into the architecture
 1. Imported originals are kept byte-for-byte and never become the save target (ADR-0004).
@@ -82,6 +82,6 @@ Phase 5 adds a second path: OpenMcdf → our structure reader of `Contents`/`Qui
 |---|---|
 | Production PDF writer (CFF embedding, `/ActualText`, PDF/X, tagged PDF) | After Phase 5, ADR-0008 (decided) |
 | `.mtp` master pages (styles, fields, wrap and AutoRecover done in Phase 4) | ADR-0009 |
-| EMF/WMF rendering: GDI+ to bitmap or vector conversion | Phase 4 |
+| EMF/WMF rendering | WMF: Microtay's own player from [MS-WMF] (Phase 5). EMF: open |
 | How .pub stores paragraph direction (**UNKNOWN**) | Phase 5, needs Hebrew .pub samples made in real Publisher |
 | Whether a rewritten compound file opens in Microsoft Publisher | Phase 5, needs a Windows machine with Publisher |
