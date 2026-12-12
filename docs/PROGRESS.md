@@ -107,6 +107,53 @@
 2. Finish the remaining Phase 4 commands, starting with text box linking, find and replace, bullets and numbering, crop, and master pages with headers and footers.
 3. Phase 5: deeper .pub compatibility (frame chains, masters, tables from libmspub).
 
+## 2026-12-12: Phase 4 remaining commands, session 5
+**Done** (commits `b79d8b8`, `b83a79f`, `d59d2fb`, `711c9d7`). Details in [phase4_document_engine_status.md](phase4_document_engine_status.md) § "The remaining Phase 4 commands".
+- All 32 commands planned for Phase 4 are implemented, plus the Phase 5 master-page gallery and master view, which headers and footers need.
+- New commands of our own:
+  - Find Next;
+  - Paste Format;
+  - Break Link;
+  - Vertical Text toggle.
+- **147 of 163 ribbon commands are implemented.** The other 16 are Phase 6 or later: print, templates, page parts, mail merge, spelling, thesaurus, fields, online pictures.
+- Text formatting:
+  - font and paragraph dialogs (only changed fields apply);
+  - tracking and horizontal scaling in layout;
+  - change case;
+  - bullets and numbering with Hebrew numerals;
+  - Format Painter; formatting marks; language.
+- Find and replace, ignoring niqqud by default.
+- Insert text items:
+  - symbols and date/time (with the Hebrew calendar);
+  - text from file; business information;
+  - hyperlinks and bookmarks, both active in PDF;
+  - WordArt styles.
+- Masters and pages:
+  - master pages drawn under every page;
+  - header and footer, with page numbers in them;
+  - Page Setup dialog;
+  - grid guides with snapping;
+  - baseline guides, honoured by layout;
+  - font schemes; picture backgrounds.
+- Objects:
+  - linked text boxes (create and break);
+  - vertical text;
+  - crop mode with panning, plus Fill, Fit and percentages;
+  - recolor, picture styles, shadow and glow.
+- Fixed:
+  - "align to baseline guides" was offered in the paragraph dialog but did nothing; layout now honours it.
+  - Ctrl+D was assigned to both Duplicate and the Font dialog; the Font dialog is now Ctrl+Shift+F.
+- **286 tests pass**; Release build with no warnings.
+
+**Not done / blocked**
+- **Still not pushed to GitHub**: no GitHub account is linked to this session, so CI has never run.
+- **The WPF app has never been run** (no Windows), so none of the new dialogs has been seen on screen.
+- Production PDF writer: decided, not built.
+
+**Next**
+1. Push to GitHub and run the app on Windows (Phase 3 and Phase 4 checklists, plus the dialogs list in the status doc).
+2. Phase 5: deeper .pub compatibility (frame chains, masters, tables from libmspub).
+
 ## How to resume
 1. Read `README.md`, then `pub_file_format_research.md` §8–10 and `implementation_roadmap.md` (R1–R5).
 2. Re-create the research workspace if the container was reset. Clone with `git clone --depth 1`:

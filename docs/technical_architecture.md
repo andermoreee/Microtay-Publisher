@@ -5,7 +5,7 @@ Status: **Phase 2 design, 2026-12-12.** This replaces the Phase 1 feasibility as
 ## 1. Stack (ADR-0001)
 | Layer | Choice | Verified by |
 |---|---|---|
-| Runtime | C# / **.NET 10 LTS**, self-contained win-x64 | solution builds; 143 tests pass on Linux (Phase 3) |
+| Runtime | C# / **.NET 10 LTS**, self-contained win-x64 | solution builds; 286 tests pass on Linux (end of Phase 4) |
 | Shell | **WPF**, `FlowDirection=RightToLeft`, Hebrew resources | `src/Microtay.App` compiles (Linux, `EnableWindowsTargeting`); run on Windows in CI |
 | Ribbon | Fluent.Ribbon 11.0.2 (MIT) | ribbon built from the command registry; compiles, not yet run on Windows |
 | Document rendering | **SkiaSharp** 4.159 (screen, raster, print), one renderer; canvas via SkiaSharp.Views.WPF | Spike C; `Microtay.Rendering` + screenshot tests |
