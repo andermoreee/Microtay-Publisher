@@ -60,7 +60,7 @@ public sealed class Paragraph
 {
     public Paragraph(ParagraphFormat? format = null) => Format = format ?? new ParagraphFormat();
     public ParagraphFormat Format { get; set; }
-    public List<TextRun> Runs { get; } = new();
+    public List<TextRun> Runs { get; init; } = new();
     public string PlainText => string.Concat(Runs.Select(r => r.Text));
 }
 
@@ -72,8 +72,8 @@ public sealed class Story
 {
     public Story(ObjectId id) => Id = id;
     public ObjectId Id { get; }
-    public List<Paragraph> Paragraphs { get; } = new();
+    public List<Paragraph> Paragraphs { get; init; } = new();
     /// <summary>The frames this story flows through, in reading order. Empty for table-cell stories.</summary>
-    public List<ObjectId> FrameChain { get; } = new();
+    public List<ObjectId> FrameChain { get; init; } = new();
     public string PlainText => string.Join("\n", Paragraphs.Select(p => p.PlainText));
 }

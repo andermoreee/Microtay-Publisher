@@ -1,0 +1,17 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Microtay.Document\Microtay.Document.csproj" />
+    <ProjectReference Include="..\Microtay.History\Microtay.History.csproj" />
+    <ProjectReference Include="..\Microtay.Text\Microtay.Text.csproj" />
+    <ProjectReference Include="..\Microtay.IO.Pub\Microtay.IO.Pub.csproj" />
+    <ProjectReference Include="..\Microtay.IO.Native\Microtay.IO.Native.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

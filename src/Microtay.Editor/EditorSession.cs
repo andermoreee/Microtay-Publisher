@@ -1,0 +1,147 @@
+using Microtay.Document;
+using Microtay.History;
+using Microtay.IO.Pub;
+
+namespace Microtay.Editor;
+
+/// <summary>Where the open publication came from. Decides what Save does (ADR-0004).</summary>
+public enum DocumentOrigin
+{
+    /// <summary>Created in Microtay, never saved.</summary>
+    New,
+    /// <summary>Opened from or saved as a .mtp file: Save writes to that file.</summary>
+    Native,
+    /// <summary>Imported from a .pub: Save never writes to the .pub; it asks for a new .mtp name.</summary>
+    ImportedPub,
+}
+
+/// <summary>What a pointer drag on the canvas does.</summary>
+public enum EditorTool { Select, TextBox, Shape, PicturePlaceholder }
+
+/// <summary>View settings of one document window (View tab). Not saved in the publication.</summary>
+public sealed class ViewOptions
+{
+    public bool ShowBoundaries { get; set; } = true;
+    public bool ShowGuides { get; set; } = true;
+    public bool ShowRulers { get; set; } = true;
+    public bool ShowPageNavigation { get; set; } = true;
+    public bool ShowScratchArea { get; set; } = true;
+    public bool TwoPageSpread { get; set; }
+    public bool SnapToGuides { get; set; } = true;
+    public bool SnapToObjects { get; set; } = true;
+    /// <summary>1.0 = 100 %.</summary>
+    public double Zoom { get; set; } = 1.0;
+    public ZoomMode ZoomMode { get; set; } = ZoomMode.WholePage;
+    public const double MinZoom = 0.1, MaxZoom = 10.0;
+    /// <summary>Size of the canvas in device-independent pixels; set by the UI, used by zoom commands.</summary>
+    public double ViewportWidth { get; set; } = 1000;
+    public double ViewportHeight { get; set; } = 700;
+    /// <summary>A request to scroll so that this world point is centred; the canvas clears it after scrolling.</summary>
+    public (Emu X, Emu Y)? CenterOn { get; set; }
+}
+
+public enum ZoomMode { Custom, WholePage, PageWidth }
+
+/// <summary>
+/// One open publication and its editing state: history, selection, active page, tool and view settings.
+/// The UI talks to this class only; it has no dependency on WPF so that all of it is testable.
+/// </summary>
+public sealed class EditorSession
+{
+    readonly List<ObjectId> selection = new();
+    long savedVersion;
+    int activePage;
+
+    public EditorSession(Publication doc, DocumentOrigin origin, string? path = null, PubImportReport? importReport = null)
+    {
+        Document = doc;
+        Origin = origin;
+        if (origin == DocumentOrigin.Native) FilePath = path;
+        else SourcePath = path;
+        ImportReport = importReport;
+        History = new HistoryStack(doc);
+        History.Changed += (_, _) => { ClampActivePage(); PruneSelection(); OnChanged(); };
+        if (doc.Pages.Count == 0) doc.AddPage();
+    }
+
+    public Publication Document { get; }
+    public HistoryStack History { get; }
+    public DocumentOrigin Origin { get; private set; }
+    /// <summary>The .mtp file Save writes to; null until the publication has been saved in Microtay.</summary>
+    public string? FilePath { get; private set; }
+    /// <summary>For an imported publication: the .pub it came from. Never written to.</summary>
+    public string? SourcePath { get; }
+    public PubImportReport? ImportReport { get; }
+    public ViewOptions View { get; } = new();
+    public EditorTool Tool { get; set; }
+    /// <summary>Preset used when Tool is Shape (OOXML preset name).</summary>
+    public string ShapePreset { get; set; } = "rect";
+    /// <summary>A number that tells untitled windows apart ("פרסום1", "פרסום2").</summary>
+    public int UntitledNumber { get; init; } = 1;
+
+    public bool IsDirty => History.Version != savedVersion;
+    public string DisplayName => FilePath is not null ? Path.GetFileNameWithoutExtension(FilePath)
+        : SourcePath is not null ? Path.GetFileName(SourcePath) : $"פרסום{UntitledNumber}";
+
+    public void MarkSaved(string path)
+    {
+        FilePath = path;
+        Origin = DocumentOrigin.Native;
+        savedVersion = History.Version;
+        OnChanged();
+    }
+
+    /// <summary>Raised after any change to the document, selection, page or view.</summary>
+    public event EventHandler? Changed;
+    public void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
+
+    // ---- pages ----
+    public int ActivePageIndex
+    {
+        get => activePage;
+        set
+        {
+            var v = Math.Clamp(value, 0, Document.Pages.Count - 1);
+            if (v == activePage) return;
+            activePage = v;
+            selection.Clear();
+            OnChanged();
+        }
+    }
+    public Page ActivePage => Document.Pages[activePage];
+    void ClampActivePage() => activePage = Math.Clamp(activePage, 0, Document.Pages.Count - 1);
+
+    // ---- selection ----
+    public IReadOnlyList<ObjectId> Selection => selection;
+    public bool HasSelection => selection.Count > 0;
+
+    /// <summary>The selected shapes that still exist, in z-order of their owner list.</summary>
+    public IReadOnlyList<Shape> SelectedShapes =>
+        selection.Select(id => Document.FindShape(id)).Where(h => h is not null).Select(h => h!.Value.Shape).ToList();
+
+    public void Select(IEnumerable<ObjectId> ids)
+    {
+        selection.Clear();
+        selection.AddRange(ids.Distinct());
+        OnChanged();
+    }
+    public void Select(ObjectId id) => Select([id]);
+    public void ClearSelection() { if (selection.Count == 0) return; selection.Clear(); OnChanged(); }
+    public void ToggleSelection(ObjectId id)
+    {
+        if (!selection.Remove(id)) selection.Add(id);
+        OnChanged();
+    }
+    void PruneSelection() => selection.RemoveAll(id => Document.FindShape(id) is null);
+
+    /// <summary>The shapes that are visible and editable with the active page: the page's own shapes and the scratch area.</summary>
+    public IEnumerable<(Shape Shape, IList<Shape> Owner)> EditableShapes(int pageIndex) =>
+        Document.Pages[pageIndex].Shapes.Select(s => (s, (IList<Shape>)Document.Pages[pageIndex].Shapes))
+            .Concat(View.ShowScratchArea ? Document.ScratchArea.Select(s => (s, (IList<Shape>)Document.ScratchArea)) : []);
+
+    /// <summary>Stories of the selected shapes (for text formatting applied to whole frames).</summary>
+    public IReadOnlyList<ObjectId> SelectedStories =>
+        SelectedShapes.SelectMany(ShapeOps.StoryIds).Distinct().ToList();
+
+    public void Execute(IDocumentCommand command) => History.Execute(command);
+}

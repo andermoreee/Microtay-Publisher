@@ -32,6 +32,19 @@ public readonly record struct EmuRect(Emu X, Emu Y, Emu Width, Emu Height)
     public Emu Right => X + Width;
     public Emu Bottom => Y + Height;
     public EmuRect Offset(Emu dx, Emu dy) => this with { X = X + dx, Y = Y + dy };
+    public Emu CenterX => new(X.Value + Width.Value / 2);
+    public Emu CenterY => new(Y.Value + Height.Value / 2);
+    public bool Contains(Emu x, Emu y) => x >= X && x <= Right && y >= Y && y <= Bottom;
+    public bool IntersectsWith(EmuRect o) => o.X <= Right && o.Right >= X && o.Y <= Bottom && o.Bottom >= Y;
+    /// <summary>Rectangle through two corner points in any order.</summary>
+    public static EmuRect FromPoints(Emu x1, Emu y1, Emu x2, Emu y2) =>
+        new(x1 < x2 ? x1 : x2, y1 < y2 ? y1 : y2, new(Math.Abs(x2.Value - x1.Value)), new(Math.Abs(y2.Value - y1.Value)));
+    public static EmuRect Union(IEnumerable<EmuRect> rects)
+    {
+        long l = long.MaxValue, t = long.MaxValue, r = long.MinValue, b = long.MinValue;
+        foreach (var x in rects) { l = Math.Min(l, x.X.Value); t = Math.Min(t, x.Y.Value); r = Math.Max(r, x.Right.Value); b = Math.Max(b, x.Bottom.Value); }
+        return l == long.MaxValue ? default : new(new(l), new(t), new(r - l), new(b - t));
+    }
     public bool Contains(EmuRect other) =>
         other.X >= X && other.Y >= Y && other.Right <= Right && other.Bottom <= Bottom;
 }

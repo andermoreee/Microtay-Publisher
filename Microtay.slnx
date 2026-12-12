@@ -2,7 +2,9 @@
   <Folder Name="/src/">
     <Project Path="src/Microtay.App/Microtay.App.csproj" />
     <Project Path="src/Microtay.Document/Microtay.Document.csproj" />
+    <Project Path="src/Microtay.Editor/Microtay.Editor.csproj" />
     <Project Path="src/Microtay.History/Microtay.History.csproj" />
+    <Project Path="src/Microtay.IO.Native/Microtay.IO.Native.csproj" />
     <Project Path="src/Microtay.IO.Pub/Microtay.IO.Pub.csproj" />
     <Project Path="src/Microtay.Text/Microtay.Text.csproj" />
   </Folder>

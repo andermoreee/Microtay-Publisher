@@ -62,7 +62,7 @@ public sealed class AutoShape : Shape
 {
     public AutoShape(ObjectId id, EmuRect bounds, string preset) : base(id, bounds) => Preset = preset;
     public string Preset { get; set; }
-    public Dictionary<string, long> Adjustments { get; } = new();
+    public Dictionary<string, long> Adjustments { get; init; } = new();
     /// <summary>Optional text inside the shape.</summary>
     public ObjectId? StoryId { get; set; }
 }
@@ -70,7 +70,7 @@ public sealed class AutoShape : Shape
 public sealed class GroupShape : Shape
 {
     public GroupShape(ObjectId id, EmuRect bounds) : base(id, bounds) { }
-    public List<Shape> Children { get; } = new();
+    public List<Shape> Children { get; init; } = new();
 }
 
 public sealed class TableCell
@@ -87,10 +87,10 @@ public sealed class TableCell
 public sealed class TableShape : Shape
 {
     public TableShape(ObjectId id, EmuRect bounds) : base(id, bounds) { }
-    public List<Emu> ColumnWidths { get; } = new();
-    public List<Emu> RowHeights { get; } = new();
+    public List<Emu> ColumnWidths { get; init; } = new();
+    public List<Emu> RowHeights { get; init; } = new();
     /// <summary>Row-major cells: Cells[row][column].</summary>
-    public List<List<TableCell>> Cells { get; } = new();
+    public List<List<TableCell>> Cells { get; init; } = new();
     /// <summary>Right-to-left table: column 0 is drawn at the right.</summary>
     public bool RightToLeft { get; set; }
 }

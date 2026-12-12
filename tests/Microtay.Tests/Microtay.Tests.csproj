@@ -23,6 +23,8 @@
     <ProjectReference Include="..\..\src\Microtay.History\Microtay.History.csproj" />
     <ProjectReference Include="..\..\src\Microtay.Text\Microtay.Text.csproj" />
     <ProjectReference Include="..\..\src\Microtay.IO.Pub\Microtay.IO.Pub.csproj" />
+    <ProjectReference Include="..\..\src\Microtay.IO.Native\Microtay.IO.Native.csproj" />
+    <ProjectReference Include="..\..\src\Microtay.Editor\Microtay.Editor.csproj" />
   </ItemGroup>
 
   <!-- The native libmspub bridge built by native/build-native.sh. Tests that need it fail with a clear message if it is missing. -->

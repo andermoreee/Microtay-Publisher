@@ -25,23 +25,34 @@ public sealed class DeleteShapeCommand(ObjectId id) : IDocumentCommand
     public void Undo(Publication doc) => owner!.Insert(index, shape!);
 }
 
-/// <summary>Moves and/or resizes shapes. Consecutive changes to the same set of shapes merge (one drag = one undo step).</summary>
+/// <summary>
+/// Moves and/or resizes shapes (groups scale their children). Consecutive changes to the same set of shapes
+/// merge, so one drag is one undo step. Undo restores the exact earlier bounds of every affected shape.
+/// </summary>
 public sealed class SetBoundsCommand : IDocumentCommand
 {
-    readonly Dictionary<ObjectId, (EmuRect Before, EmuRect After)> changes;
-    public SetBoundsCommand(Publication doc, IReadOnlyDictionary<ObjectId, EmuRect> newBounds)
+    readonly Dictionary<ObjectId, EmuRect> after;
+    Dictionary<ObjectId, EmuRect>? before; // snapshot of the shapes and all their descendants
+    public SetBoundsCommand(Publication doc, IReadOnlyDictionary<ObjectId, EmuRect> newBounds, string? description = null)
     {
-        changes = newBounds.ToDictionary(kv => kv.Key,
-            kv => ((doc.FindShape(kv.Key) ?? throw new InvalidOperationException($"shape {kv.Key} not found")).Shape.Bounds, kv.Value));
+        foreach (var id in newBounds.Keys)
+            if (doc.FindShape(id) is null) throw new InvalidOperationException($"shape {id} not found");
+        after = new(newBounds);
+        Description = description ?? "הזזה או שינוי גודל";
     }
-    public string Description => "הזזה או שינוי גודל";
-    public void Execute(Publication doc) { foreach (var (id, c) in changes) doc.FindShape(id)!.Value.Shape.Bounds = c.After; }
-    public void Undo(Publication doc) { foreach (var (id, c) in changes) doc.FindShape(id)!.Value.Shape.Bounds = c.Before; }
+    public string Description { get; }
+    public void Execute(Publication doc)
+    {
+        before ??= after.Keys.SelectMany(id => ShapeOps.SelfAndDescendants(doc.FindShape(id)!.Value.Shape))
+            .ToDictionary(s => s.Id, s => s.Bounds);
+        foreach (var (id, r) in after) ShapeOps.SetBounds(doc.FindShape(id)!.Value.Shape, r);
+    }
+    public void Undo(Publication doc) { foreach (var (id, r) in before!) doc.FindShape(id)!.Value.Shape.Bounds = r; }
     public bool TryMerge(IDocumentCommand next)
     {
-        if (next is not SetBoundsCommand n || !n.changes.Keys.ToHashSet().SetEquals(changes.Keys)) return false;
-        foreach (var id in changes.Keys) changes[id] = (changes[id].Before, n.changes[id].After);
-        return true;
+        if (next is not SetBoundsCommand n || !n.after.Keys.ToHashSet().SetEquals(after.Keys) || n.Description != Description) return false;
+        foreach (var id in after.Keys) after[id] = n.after[id];
+        return true; // 'before' keeps the snapshot from the first step; the shapes already show n's result
     }
 }
 
@@ -111,4 +122,189 @@ public sealed class MovePageCommand(int from, int to) : IDocumentCommand
     public void Execute(Publication doc) => Move(doc, from, to);
     public void Undo(Publication doc) => Move(doc, to, from);
     static void Move(Publication doc, int a, int b) { var p = doc.Pages[a]; doc.Pages.RemoveAt(a); doc.Pages.Insert(b, p); }
+}
+
+/// <summary>
+/// Changes one property of several shapes (rotation, flip, fill, line, name ...). With <paramref name="mergeable"/>,
+/// consecutive changes with the same description to the same shapes become one undo step (e.g. a rotation drag).
+/// </summary>
+public sealed class SetShapePropertyCommand<T>(IReadOnlyList<ObjectId> ids, string description,
+    Func<Shape, T> get, Action<Shape, T> set, Func<T, T> change, bool mergeable = false) : IDocumentCommand
+{
+    readonly Dictionary<ObjectId, T> old = new();
+    readonly IReadOnlyList<ObjectId> targetIds = ids;
+    readonly bool canMerge = mergeable;
+    Dictionary<ObjectId, T>? applied; // values set by the first Execute (or absorbed from merged commands); redo uses them
+    public string Description => description;
+    public void Execute(Publication doc)
+    {
+        if (applied is not null) { foreach (var (id, v) in applied) set(Find(doc, id), v); return; }
+        applied = new();
+        foreach (var id in targetIds)
+        {
+            var s = Find(doc, id);
+            old[id] = get(s);
+            applied[id] = change(old[id]);
+            set(s, applied[id]);
+        }
+    }
+    public void Undo(Publication doc) { foreach (var (id, v) in old) set(Find(doc, id), v); }
+    public bool TryMerge(IDocumentCommand next)
+    {
+        if (!canMerge || next is not SetShapePropertyCommand<T> n || !n.canMerge || n.Description != description || !n.targetIds.SequenceEqual(targetIds)) return false;
+        applied = new(n.applied!);
+        return true;
+    }
+    static Shape Find(Publication doc, ObjectId id) => (doc.FindShape(id) ?? throw new InvalidOperationException($"shape {id} not found")).Shape;
+}
+
+/// <summary>Groups shapes that share one owner list. The group takes the z-position of the topmost member.</summary>
+public sealed class GroupCommand(IReadOnlyList<ObjectId> ids) : IDocumentCommand
+{
+    IList<Shape>? owner; List<(Shape Shape, int Index)>? members; GroupShape? group;
+    public string Description => "קיבוץ";
+    public GroupShape? Group => group;
+    public void Execute(Publication doc)
+    {
+        if (ids.Count < 2) throw new InvalidOperationException("grouping needs at least two objects");
+        if (members is null)
+        {
+            var hits = ids.Select(id => doc.FindShape(id) ?? throw new InvalidOperationException($"shape {id} not found")).ToList();
+            owner = hits[0].Owner;
+            if (hits.Any(h => !ReferenceEquals(h.Owner, owner))) throw new InvalidOperationException("objects are on different pages");
+            members = hits.Select(h => (h.Shape, owner.IndexOf(h.Shape))).OrderBy(m => m.Item2).ToList();
+            group = new GroupShape(doc.Ids.Next(), EmuRect.Union(members.Select(m => m.Shape.Bounds)));
+            group.Children.AddRange(members.Select(m => m.Shape));
+        }
+        int top = members.Max(m => m.Index);
+        foreach (var m in members.OrderByDescending(m => m.Index)) owner!.RemoveAt(m.Index);
+        owner!.Insert(top - (members.Count - 1), group!);
+    }
+    public void Undo(Publication doc)
+    {
+        owner!.Remove(group!);
+        foreach (var m in members!) owner.Insert(m.Index, m.Shape);
+    }
+}
+
+public sealed class UngroupCommand(ObjectId groupId) : IDocumentCommand
+{
+    IList<Shape>? owner; GroupShape? group; int index;
+    public string Description => "פירוק קבוצה";
+    public void Execute(Publication doc)
+    {
+        var (s, o) = doc.FindShape(groupId) ?? throw new InvalidOperationException($"shape {groupId} not found");
+        group = s as GroupShape ?? throw new InvalidOperationException("not a group");
+        owner = o; index = o.IndexOf(group);
+        o.RemoveAt(index);
+        for (int i = 0; i < group.Children.Count; i++) o.Insert(index + i, group.Children[i]);
+    }
+    public void Undo(Publication doc)
+    {
+        foreach (var c in group!.Children) owner!.Remove(c);
+        owner!.Insert(index, group);
+    }
+}
+
+/// <summary>Adds stories with the shapes that show them (insert text box, paste). Undo removes both.</summary>
+public sealed class AddStoriesCommand(IReadOnlyList<Story> stories) : IDocumentCommand
+{
+    public string Description => "הוספת טקסט";
+    public void Execute(Publication doc) { foreach (var s in stories) doc.Stories.Add(s.Id, s); }
+    public void Undo(Publication doc) { foreach (var s in stories) doc.Stories.Remove(s.Id); }
+}
+
+/// <summary>Applies a character and/or paragraph format change to all text of the given stories.</summary>
+public sealed class FormatStoriesCommand(IReadOnlyList<ObjectId> storyIds, string description,
+    Func<CharacterFormat, CharacterFormat>? character, Func<ParagraphFormat, ParagraphFormat>? paragraph) : IDocumentCommand
+{
+    readonly List<(Paragraph P, ParagraphFormat F, CharacterFormat[] Runs)> old = new();
+    public string Description => description;
+    public void Execute(Publication doc)
+    {
+        bool first = old.Count == 0;
+        foreach (var id in storyIds)
+        {
+            if (!doc.Stories.TryGetValue(id, out var story)) continue;
+            foreach (var p in story.Paragraphs)
+            {
+                if (first) old.Add((p, p.Format, p.Runs.Select(r => r.Format).ToArray()));
+                if (paragraph is not null) p.Format = paragraph(p.Format);
+                if (character is not null) foreach (var r in p.Runs) r.Format = character(r.Format);
+            }
+        }
+    }
+    public void Undo(Publication doc)
+    {
+        foreach (var (p, f, runs) in old)
+        {
+            p.Format = f;
+            for (int i = 0; i < runs.Length && i < p.Runs.Count; i++) p.Runs[i].Format = runs[i];
+        }
+    }
+}
+
+/// <summary>
+/// Replaces a story's text, paragraph by paragraph ("\n" separates paragraphs). Unchanged paragraphs keep all
+/// their formatting; a changed paragraph keeps its paragraph format and the format of its first run.
+/// </summary>
+public sealed class ReplaceStoryTextCommand(ObjectId storyId, string newText) : IDocumentCommand
+{
+    List<Paragraph>? oldParagraphs;
+    List<Paragraph>? newParagraphs;
+    public string Description => "עריכת טקסט";
+    public void Execute(Publication doc)
+    {
+        var story = doc.Stories[storyId];
+        if (newParagraphs is null)
+        {
+            oldParagraphs = story.Paragraphs.ToList();
+            var lines = newText.Replace("\r\n", "\n").Split('\n');
+            var template = oldParagraphs.LastOrDefault() ?? new Paragraph(new ParagraphFormat { Direction = doc.DefaultDirection });
+            newParagraphs = new();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var src = i < oldParagraphs.Count ? oldParagraphs[i] : template;
+                if (i < oldParagraphs.Count && src.PlainText == lines[i]) { newParagraphs.Add(src); continue; }
+                var p = new Paragraph(src.Format);
+                var fmt = src.Runs.FirstOrDefault()?.Format ?? new CharacterFormat();
+                if (lines[i].Length > 0) p.Runs.Add(new TextRun(lines[i], fmt));
+                else p.Runs.Add(new TextRun("", fmt)); // keeps the format of an empty paragraph
+                newParagraphs.Add(p);
+            }
+        }
+        story.Paragraphs.Clear(); story.Paragraphs.AddRange(newParagraphs);
+    }
+    public void Undo(Publication doc)
+    {
+        var story = doc.Stories[storyId];
+        story.Paragraphs.Clear(); story.Paragraphs.AddRange(oldParagraphs!);
+    }
+}
+
+public sealed class SetPageSetupCommand(PageSetup setup) : IDocumentCommand
+{
+    PageSetup? old;
+    public string Description => "שינוי גודל העמוד";
+    public void Execute(Publication doc) { old ??= doc.PageSetup; doc.PageSetup = setup; }
+    public void Undo(Publication doc) => doc.PageSetup = old!;
+}
+
+public sealed class SetMarginsCommand(IReadOnlyList<ObjectId> pageIds, Margins margins) : IDocumentCommand
+{
+    readonly Dictionary<ObjectId, Margins> old = new();
+    public string Description => "שינוי שוליים";
+    public void Execute(Publication doc)
+    {
+        foreach (var p in doc.Pages.Where(p => pageIds.Contains(p.Id))) { old.TryAdd(p.Id, p.Margins); p.Margins = margins; }
+    }
+    public void Undo(Publication doc) { foreach (var p in doc.Pages) if (old.TryGetValue(p.Id, out var m)) p.Margins = m; }
+}
+
+public sealed class RenamePageCommand(ObjectId pageId, string? name) : IDocumentCommand
+{
+    string? old; bool done;
+    public string Description => "שינוי שם עמוד";
+    public void Execute(Publication doc) { var p = doc.Pages.First(p => p.Id == pageId); if (!done) { old = p.Name; done = true; } p.Name = name; }
+    public void Undo(Publication doc) => doc.Pages.First(p => p.Id == pageId).Name = old;
 }

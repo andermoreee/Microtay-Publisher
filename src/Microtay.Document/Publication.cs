@@ -19,7 +19,7 @@ public class PageBase
     public ObjectId Id { get; }
     public string? Name { get; set; }
     /// <summary>Objects in z-order: index 0 is at the back.</summary>
-    public List<Shape> Shapes { get; } = new();
+    public List<Shape> Shapes { get; init; } = new();
     public Fill Background { get; set; } = Fill.None;
     public Margins Margins { get; set; } = Margins.Default;
 }
@@ -48,20 +48,20 @@ public sealed record ForeignData(string SourceFormat, string Key, byte[] Bytes);
 
 public sealed class Publication
 {
-    public IdAllocator Ids { get; } = new();
+    public IdAllocator Ids { get; init; } = new();
     public PageSetup PageSetup { get; set; } = PageSetup.A4Portrait;
     public Binding Binding { get; set; } = Binding.RightToLeft;
     public TextDirection DefaultDirection { get; set; } = TextDirection.RightToLeft;
-    public List<Page> Pages { get; } = new();
-    public List<MasterPage> MasterPages { get; } = new();
+    public List<Page> Pages { get; init; } = new();
+    public List<MasterPage> MasterPages { get; init; } = new();
     /// <summary>Objects parked off the page; shared by all pages, never printed.</summary>
-    public List<Shape> ScratchArea { get; } = new();
-    public Dictionary<ObjectId, Story> Stories { get; } = new();
+    public List<Shape> ScratchArea { get; init; } = new();
+    public Dictionary<ObjectId, Story> Stories { get; init; } = new();
     /// <summary>Asset id → original image or font bytes.</summary>
-    public Dictionary<string, byte[]> Assets { get; } = new();
+    public Dictionary<string, byte[]> Assets { get; init; } = new();
     public ColorScheme ColorScheme { get; set; } = DefaultScheme;
-    public Dictionary<string, string> Metadata { get; } = new();
-    public List<ForeignData> Foreign { get; } = new();
+    public Dictionary<string, string> Metadata { get; init; } = new();
+    public List<ForeignData> Foreign { get; init; } = new();
 
     public Story NewStory()
     {
