@@ -35,7 +35,7 @@ public partial class MainWindow : RibbonWindow
     public MainWindow()
     {
         InitializeComponent();
-        app = new EditorApp(new WpfHost(this)) { PdfExporter = ExportPdf };
+        app = new EditorApp(new WpfHost(this)) { PdfExporter = ExportPdf, ImageExporter = ExportImage };
         Catalogs.Fonts = InstalledFonts();
         ribbon = new RibbonBuilder(() => app, registry, Run);
         ribbon.Build(Ribbon);
@@ -170,7 +170,7 @@ public partial class MainWindow : RibbonWindow
         tabs.Items.Add(openTab);
 
         var commandButtons = new List<(Button Button, UiCommand Command)>();
-        foreach (var id in new[] { "FileSave", "FileSaveAs", "MtpExportPdf", "FilePrint", "MtpImportReport" })
+        foreach (var id in new[] { "FileSave", "FileSaveAs", "MtpExportPdf", "MtpExportImage", "FilePrint", "MtpImportReport" })
         {
             var c = registry[id];
             var b = new Button { Header = c.Label, Icon = IconSource.Get(c.Icon, 16), ToolTip = RibbonBuilder.Tip(c) };
@@ -376,6 +376,12 @@ public partial class MainWindow : RibbonWindow
         var names = SkiaSharp.SKFontManager.Default.FontFamilies.Where(n => !string.IsNullOrWhiteSpace(n) && !n.StartsWith('@'))
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.CurrentCulture).ToList();
         return names.Count > 0 ? names : Catalogs.Fonts;
+    }
+
+    static void ExportImage(EditorApp a, int page, string path, int dpi)
+    {
+        using var renderer = new PageRenderer(a.Session.Document);
+        renderer.ExportImage(a.Session.Document.Pages[page], path, dpi);
     }
 
     static void ExportPdf(EditorApp a, string path)

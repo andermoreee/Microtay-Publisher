@@ -75,6 +75,38 @@
 1. Run the app on Windows and fix whatever the checklist finds; get CI green.
 2. Phase 4: in-place text editing (caret, selection, IME), text styles, tables, autosave and recovery, production PDF (ADR-0008).
 
+## 2026-12-12: Phase 4 document engine, session 4
+**Done** (commits `55bedc8`, `717de6b`, `03620c8`, `3c27edc`, `c8a489d` and the export/docs commit). Details in [phase4_document_engine_status.md](phase4_document_engine_status.md).
+- In-place text editing:
+  - caret and selection, including bidi-aware highlighting;
+  - keyboard, mouse and clipboard;
+  - IME input path;
+  - typing merged into single undo steps.
+- Styles: 8 built-in Hebrew styles; new and update from selection; saved in `.mtp`.
+- Tables:
+  - insert, plus rows and columns on physical sides of RTL tables;
+  - merge and split that keep text;
+  - cell alignment and fill; Tab navigation;
+  - "כלי טבלה" contextual tabs.
+- AutoRecover: periodic copies in local app data, never over the user's file; lock files; recovery offer on start; a copy saved on unexpected errors.
+- Text fit (Best Fit, Shrink, Grow Box); Square and Top-and-Bottom text wrap; page-number and page-count fields.
+- Save as picture (PNG and JPEG, 72–600 DPI, current page or all pages).
+- **ADR-0008 accepted.** Skia stays the draft PDF export for v0.1, with its limits measured and asserted in tests (CFF fonts become Type 3; brackets around Latin text in Hebrew extract wrongly). A production writer is planned for after Phase 5.
+- ADR-0009 updated: styles, fields, wrap, AutoRecover.
+- 109 of 159 ribbon commands implemented (was 82 of 137). **224 tests pass**; Release build with no warnings.
+
+**Not done / blocked**
+- 32 commands still marked "planned for Phase 4": find and replace, bullets, spacing, linking, crop, headers and footers, and others (listed in the status doc).
+- Master pages are not imported or drawn yet.
+- Production PDF writer: decided, not built.
+- **Still not pushed to GitHub**: no GitHub account is linked to this session, so CI has never run.
+- **The WPF app has never been run** (no Windows).
+
+**Next**
+1. Push to GitHub and run the app on Windows (Phase 3 and Phase 4 checklists).
+2. Finish the remaining Phase 4 commands, starting with text box linking, find and replace, bullets and numbering, crop, and master pages with headers and footers.
+3. Phase 5: deeper .pub compatibility (frame chains, masters, tables from libmspub).
+
 ## How to resume
 1. Read `README.md`, then `pub_file_format_research.md` §8–10 and `implementation_roadmap.md` (R1–R5).
 2. Re-create the research workspace if the container was reset. Clone with `git clone --depth 1`:
@@ -88,5 +120,5 @@
    - Write the block-diff tool (R2), starting from `../tools/research/quillchunks.py`.
    - Re-try the documentation sites if network access is granted (R4).
 4. Phase 2 may start in parallel with the spikes listed in the roadmap, but Phase 1 stays formally open until R1 has been attempted.
-5. Phase 3 state: read `docs/phase3_ui_status.md`. Everything except `src/Microtay.App` is tested on Linux; the app needs Windows.
+5. Phase 3 and 4 state: read `docs/phase3_ui_status.md` and `docs/phase4_document_engine_status.md`. Everything except `src/Microtay.App` is tested on Linux; the app needs Windows.
 6. Development setup (Linux): `sudo apt-get install librevenge-dev libboost-dev libicu-dev zlib1g-dev autoconf automake libtool cmake pkg-config` and the .NET 10 SDK, then `native/build-native.sh` and `dotnet test Microtay.slnx`.

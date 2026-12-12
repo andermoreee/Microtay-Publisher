@@ -13,7 +13,7 @@ Status: **Phase 2 design, 2026-12-12.** This replaces the Phase 1 feasibility as
 | Shaping | **HarfBuzz** (HarfBuzzSharp) | Spike C (niqqud, mirroring) |
 | .pub container | **OpenMcdf 3.4** (MPL-2.0) | Spike A: 23/23 stream-identical round-trip |
 | .pub content | **libmspub** `33709dc` + our patches, via the `pubbridge` C ABI | Spike B: 23/23 imports; `PubImportTests` |
-| PDF | Skia PDF for drafts; production writer **open** (ADR-0008) | Spike C: CFF fonts become Type 3 |
+| PDF | Skia PDF as the draft export for v0.1; own production writer later (ADR-0008, accepted) | Measured in `PdfExportTests`: CFF fonts become Type 3; brackets around Latin text in Hebrew extract wrongly |
 | Tests | xUnit; corpus-driven; golden images later | `tests/Microtay.Tests` |
 | CI | GitHub Actions: Linux (libs + native + tests), Windows (full solution + native via MSYS2) | `.github/workflows/ci.yml` |
 
@@ -45,7 +45,7 @@ Rules:
 | 3 | Ribbon | `Microtay.Editor/Commands` (registry, layout) + `Microtay.App` (Fluent.Ribbon) | ADR-0001, `publisher_ribbon_controls_full.md` | 3 | 137 commands, 82 implemented ([ui_commands.md](ui_commands.md)) |
 | 4 | Document engine | `Microtay.Document` | ADR-0002 | 2 ✔ / 4 | model + tests |
 | 5 | Page rendering | `Microtay.Rendering` | ADR-0006 | 3–4 | pages, canvas, thumbnails, rulers |
-| 6 | Text engine | `Microtay.Text` + `Microtay.Rendering/TextLayout.cs` | ADR-0006 | 3 / 4 | bidi, shaping, fallback, justify, columns, chains, overflow; in-place editing Phase 4 |
+| 6 | Text engine | `Microtay.Text` + `Microtay.Rendering/TextLayout.cs` | ADR-0006 | 3 / 4 | bidi, shaping, fallback, justify, columns, chains, overflow; in-place editing, text fit, wrap, fields (Phase 4) |
 | 7 | Image engine | `Microtay.Rendering` (decode, crop, recolour; EMF/WMF via Windows GDI+) | ADR-0001 | 4 | – |
 | 8 | Shapes | `Microtay.Document` (presets) + `Microtay.Rendering` (geometry) | ADR-0002 | 3 / 4 | 17 presets drawn and insertable |
 | 9 | Selection and transform | `Microtay.Editor` (`CanvasInteraction`, `CanvasViewport`) + `SetBoundsCommand` | ADR-0007 | 3 | move, resize, rotate, snap, marquee, nudge; tested |
@@ -53,7 +53,7 @@ Rules:
 | 11 | PUB compatibility layer | `Microtay.IO.Pub`, `native/pubbridge` | ADR-0003, ADR-0004 | 5 | bridge + patched libmspub; report |
 | 12 | Undo/redo | `Microtay.History` | ADR-0007 | 2 ✔ | implemented, 10 tests |
 | 13 | Printing | `Microtay.App` (WPF print dialog, `PrintTicket`) + `Microtay.Rendering` | ADR-0006 | 6 | – |
-| 14 | PDF export | `Microtay.Rendering` | ADR-0008 (open) | 3 / 4 | draft PDF via Skia (fonts may become Type 3) |
+| 14 | PDF export | `Microtay.Rendering` | ADR-0008 | 3 / 4 | draft PDF via Skia (CFF fonts become Type 3); image export; production writer after Phase 5 |
 | 15 | Templates | `templates/` (original Hebrew `.mtp`) + backstage gallery | ADR-0009 | 6 | – |
 | 16 | Autosave/recovery | `Microtay.IO.Native` | ADR-0004, ADR-0009 | 4 | – |
 | 17 | Preferences | `Microtay.App` (`%APPDATA%\Microtay\settings.json`) | – | 3 | – |
@@ -80,8 +80,8 @@ Phase 5 adds a second path: OpenMcdf → our structure reader of `Contents`/`Qui
 ## 7. Open questions
 | Question | Decided in |
 |---|---|
-| Production PDF writer (CFF embedding, PDF/X, tagged PDF) | Phase 4, ADR-0008 |
-| `.mtp` schema beyond v0.1 (styles, masters, autosave journal) | Phase 4, ADR-0009 |
+| Production PDF writer (CFF embedding, `/ActualText`, PDF/X, tagged PDF) | After Phase 5, ADR-0008 (decided) |
+| `.mtp` master pages (styles, fields, wrap and AutoRecover done in Phase 4) | ADR-0009 |
 | EMF/WMF rendering: GDI+ to bitmap or vector conversion | Phase 4 |
 | How .pub stores paragraph direction (**UNKNOWN**) | Phase 5, needs Hebrew .pub samples made in real Publisher |
 | Whether a rewritten compound file opens in Microsoft Publisher | Phase 5, needs a Windows machine with Publisher |

@@ -3,7 +3,7 @@
 Generated from `StandardCommands` and `RibbonLayout` by `CommandListDoc` (tests). Do not edit by hand.
 A command marked *planned* is shown disabled in the ribbon, with a tooltip saying it is not implemented yet.
 
-**108 of 158 commands implemented.**
+**109 of 159 commands implemented.**
 
 ## File tab (backstage) and quick access
 
@@ -15,6 +15,7 @@ A command marked *planned* is shown disabled in the ribbon, with a tooltip sayin
 | `FileSave` | שמירה | implemented | Ctrl+S |
 | `FileSaveAs` | שמירה בשם | implemented | F12 |
 | `MtpExportPdf` | ייצוא ל-PDF (טיוטה) | implemented |  |
+| `MtpExportImage` | שמירה כתמונה | implemented |  |
 | `FilePrint` | הדפסה | planned (שלב 6 (שילוב ב-Windows)) |  |
 | `MtpImportReport` | דוח תאימות | implemented |  |
 | `Undo` | ביטול | implemented | Ctrl+Z |

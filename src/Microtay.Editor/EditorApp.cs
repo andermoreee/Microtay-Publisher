@@ -266,6 +266,62 @@ public sealed class EditorApp(IEditorHost host)
     /// <summary>Exports the publication as a draft PDF through the page renderer. Set by the UI layer (needs fonts).</summary>
     public Action<EditorApp, string>? PdfExporter { get; set; }
 
+    public const string ImageFilter = "תמונת PNG (*.png)|*.png|תמונת JPEG (*.jpg)|*.jpg";
+
+    /// <summary>Writes one page (index) to an image file at a resolution in DPI. Set by the UI layer (needs the renderer).</summary>
+    public Action<EditorApp, int, string, int>? ImageExporter { get; set; }
+
+    /// <summary>The files "Save as picture" writes: the chosen file for one page, or name-1, name-2 ... for all pages.</summary>
+    public static IReadOnlyList<(int Page, string Path)> ImageTargets(string chosen, int pageCount, int currentPage, bool allPages)
+    {
+        if (!allPages || pageCount == 1) return [(currentPage, chosen)];
+        var dir = Path.GetDirectoryName(chosen) ?? "";
+        var name = Path.GetFileNameWithoutExtension(chosen);
+        var ext = Path.GetExtension(chosen);
+        return Enumerable.Range(0, pageCount).Select(i => (i, Path.Combine(dir, $"{name}-{i + 1}{ext}"))).ToList();
+    }
+
+    /// <summary>Save as picture: the current page or every page, as PNG or JPEG.</summary>
+    public bool ExportImages()
+    {
+        if (ImageExporter is null) { Host.ShowMessage("שמירה כתמונה", "שמירה כתמונה אינה זמינה בגרסה זו.", isError: true); return false; }
+        bool all = false;
+        if (Session.Document.Pages.Count > 1)
+        {
+            var answer = Host.Ask("שמירה כתמונה", "לשמור את כל העמודים?\n\nכן – כל העמודים (קובץ לכל עמוד)\nלא – העמוד הנוכחי בלבד");
+            if (answer is null) return false;
+            all = answer.Value;
+        }
+        var dpiText = Host.Prompt("שמירה כתמונה", "רזולוציה (נקודות לאינץ', 72–600):", "150");
+        if (dpiText is null) return false;
+        if (!int.TryParse(dpiText, out var dpi) || dpi is < 72 or > 600)
+        {
+            Host.ShowMessage("שמירה כתמונה", "יש לכתוב מספר בין 72 ל-600.", isError: true);
+            return false;
+        }
+        var name = Path.GetFileNameWithoutExtension(Session.FilePath ?? Session.SourcePath ?? Session.DisplayName) + ".png";
+        var path = Host.PickFileToSave("שמירה כתמונה", ImageFilter, name);
+        if (path is null) return false;
+        if (!Path.GetExtension(path).ToLowerInvariant().Equals(".png") && !Path.GetExtension(path).ToLowerInvariant().Equals(".jpg")
+            && !Path.GetExtension(path).ToLowerInvariant().Equals(".jpeg")) path += ".png";
+        var targets = ImageTargets(path, Session.Document.Pages.Count, Session.ActivePageIndex, all);
+        // The save dialog confirmed only the name it showed; numbered files that already exist are confirmed here.
+        var existing = targets.Where(t => t.Path != path && File.Exists(t.Path)).Select(t => Path.GetFileName(t.Path)).ToList();
+        if (existing.Count > 0 && Host.Ask("שמירה כתמונה", $"הקבצים הבאים כבר קיימים ויוחלפו:\n{string.Join("\n", existing.Take(10))}{(existing.Count > 10 ? "\n…" : "")}\n\nלהמשיך?") != true)
+            return false;
+        if (targets.Any(t => Session.SourcePath is { } src && Path.GetFullPath(t.Path).Equals(Path.GetFullPath(src), StringComparison.OrdinalIgnoreCase))) return false;
+        try
+        {
+            foreach (var (page, file) in targets) ImageExporter(this, page, file, dpi);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Host.ShowMessage("שמירה כתמונה", $"השמירה נכשלה.\n{Message(e)}", isError: true);
+            return false;
+        }
+    }
+
     public bool ExportPdf()
     {
         if (PdfExporter is null) { Host.ShowMessage("ייצוא ל-PDF", "ייצוא PDF אינו זמין בגרסה זו.", isError: true); return false; }

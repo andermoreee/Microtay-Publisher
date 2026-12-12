@@ -399,6 +399,38 @@ public sealed class PageRenderer(Publication doc, FontCache? fonts = null) : IDi
         pdf.Close();
     }
 
+    /// <summary>Largest image side written by <see cref="ExportImage"/>, in pixels.</summary>
+    public const int MaxImageSide = 16000;
+
+    /// <summary>
+    /// Writes one page as a PNG or JPEG at the given resolution (white paper, print appearance: no guides).
+    /// The file is written to a temporary name first, so a failure never leaves a damaged file in place of an existing one.
+    /// </summary>
+    public void ExportImage(Page page, string path, int dpi)
+    {
+        var fmt = Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg" ? SKEncodedImageFormat.Jpeg : SKEncodedImageFormat.Png;
+        double inches = doc.PageSetup.Width.Value / (double)Emu.PerInch;
+        int width = (int)Math.Clamp(Math.Round(inches * dpi), 1, MaxImageSide);
+        float scale = width / Pt(doc.PageSetup.Width);
+        int height = Math.Max(1, (int)Math.Round(Pt(doc.PageSetup.Height) * scale));
+        if (height > MaxImageSide) { scale *= MaxImageSide / (float)height; width = Math.Max(1, (int)(width * (MaxImageSide / (float)height))); height = MaxImageSide; }
+        using var bmp = new SKBitmap(width, height);
+        using (var c = new SKCanvas(bmp))
+        {
+            c.Clear(SKColors.White);
+            c.Scale(scale);
+            DrawPage(c, page, screen: false);
+        }
+        using var data = bmp.Encode(fmt, fmt == SKEncodedImageFormat.Jpeg ? 92 : 100);
+        var temp = path + ".tmp";
+        try
+        {
+            using (var fs = File.Create(temp)) data.SaveTo(fs);
+            File.Move(temp, path, overwrite: true);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
+
     public void Dispose()
     {
         foreach (var i in images.Values) i?.Dispose();

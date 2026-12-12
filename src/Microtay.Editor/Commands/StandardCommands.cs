@@ -53,7 +53,10 @@ public static class StandardCommands
             Description = "פרסום שיובא מ-‎.pub‎ נשמר כקובץ ‎.mtp‎ חדש; הקובץ המקורי אינו משתנה.", Execute = (a, _) => a.Save() });
         Add(new() { Id = "FileSaveAs", Label = "שמירה בשם", Shortcut = "F12", Icon = "saveas", Execute = (a, _) => a.SaveAs() });
         Add(new() { Id = "MtpExportPdf", Label = "ייצוא ל-PDF (טיוטה)", Icon = "pdf",
-            Description = "ייצוא טיוטה. גופני CFF מוטמעים כ-Type 3; ייצוא לדפוס מקצועי מתוכנן לשלב 4.", Execute = (a, _) => a.ExportPdf() });
+            Description = "ייצוא טיוטה: הטקסט נשאר בר-חיפוש, אבל גופני CFF (למשל David CLM) מוטמעים כ-Type 3, ואין CMYK או PDF/X. ייצוא לדפוס מקצועי מתוכנן (ADR-0008).",
+            Execute = (a, _) => a.ExportPdf() });
+        Add(new() { Id = "MtpExportImage", Label = "שמירה כתמונה", Icon = "picture",
+            Description = "שמירת העמוד הנוכחי או כל העמודים כקובצי PNG או JPEG.", Execute = (a, _) => a.ExportImages() });
         Planned("FilePrint", "הדפסה", Phase6, icon: "print");
         Add(new() { Id = "MtpImportReport", Label = "דוח תאימות", Icon = "report",
             Description = "מה יובא מקובץ ה-Publisher ומה עדיין לא נתמך.",

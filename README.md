@@ -4,7 +4,7 @@
 
 **Microtay's Publisher** היא תוכנת הוצאה לאור שולחנית עברית, שנועדה לפתוח, לערוך וליצור פרסומים שנוצרו ב-Microsoft Publisher, שהתמיכה בה הסתיימה באוקטובר 2026.
 
-מצב הפרויקט: **שלב 3, ממשק משתמש**. הממשק נבנה ונבדק בבדיקות אוטומטיות, אבל עדיין לא הופעל על Windows. עדיין אין גרסה שמישה.
+מצב הפרויקט: **שלב 4, מנוע המסמכים**. יש עריכת טקסט במקום, סגנונות, טבלאות, שמירה אוטומטית לשחזור, התאמת טקסט, גלישת טקסט ומספרי עמודים. הכול נבדק בבדיקות אוטומטיות, אבל התוכנה עדיין לא הופעלה על Windows. עדיין אין גרסה שמישה.
 
 </div>
 
@@ -12,7 +12,7 @@ A Hebrew-first, RTL-native desktop publishing application for Windows. It aims t
 
 | Path | Contents |
 |---|---|
-| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), progress report |
+| `docs/` | Phase 1 research, Phase 2 architecture, Phase 3 UI status ([`phase3_ui_status.md`](docs/phase3_ui_status.md), [`ui_commands.md`](docs/ui_commands.md)), Phase 4 status ([`phase4_document_engine_status.md`](docs/phase4_document_engine_status.md)), progress report |
 | `docs/adr/` | Architecture decision records |
 | `src/` | Application source (.NET) |
 | `native/` | C/C++ bridge to libmspub |
@@ -33,6 +33,6 @@ The WPF application (`src/Microtay.App`) runs on Windows only; on Linux it compi
 dotnet run --project src/Microtay.App
 ```
 
-Opening `.pub` files also needs the native `pubbridge.dll` built by the Windows CI job. Renderer test images are written to `artifacts/screenshots/`. After changing commands, regenerate `docs/ui_commands.md` with `MICROTAY_UPDATE_DOCS=1 dotnet test`. See `docs/technical_architecture.md` and `.github/workflows/ci.yml`.
+Opening `.pub` files also needs the native `pubbridge.dll` built by the Windows CI job. Renderer test images are written to `artifacts/screenshots/` and test PDFs to `artifacts/pdf/` (the PDF tests use poppler's `pdftotext`/`pdffonts` when installed). After changing commands, regenerate `docs/ui_commands.md` with `MICROTAY_UPDATE_DOCS=1 dotnet test`. See `docs/technical_architecture.md` and `.github/workflows/ci.yml`.
 
 Licence: **not yet chosen** (open decision for the project owner). Third-party components keep their own licences.

@@ -126,6 +126,6 @@ public static class RibbonLayout
 
     /// <summary>Commands on the File tab (backstage) and the quick access toolbar.</summary>
     public static IReadOnlyList<string> Backstage { get; } =
-        ["FileNewDefault", "MtpNewFromSize", "FileOpenUsingBackstage", "FileSave", "FileSaveAs", "MtpExportPdf", "FilePrint", "MtpImportReport"];
+        ["FileNewDefault", "MtpNewFromSize", "FileOpenUsingBackstage", "FileSave", "FileSaveAs", "MtpExportPdf", "MtpExportImage", "FilePrint", "MtpImportReport"];
     public static IReadOnlyList<string> QuickAccess { get; } = ["FileSave", "Undo", "Redo"];
 }
