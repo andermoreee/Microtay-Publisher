@@ -137,7 +137,7 @@ sealed class RibbonBuilder(Func<EditorApp> app, CommandRegistry registry, Action
     {
         if (choice.Icon is not null && Microtay.Rendering.Icons.Has(choice.Icon)) return new Image { Source = IconSource.Get(choice.Icon, 16), Width = 16, Height = 16 };
         // Colour choices get a swatch.
-        if (Catalogs.ParseColor(choice.Arg) is { } color)
+        if (Catalogs.TryParseColor(choice.Arg) is { } color)
         {
             var sk = colors.Color(color);
             return new Border

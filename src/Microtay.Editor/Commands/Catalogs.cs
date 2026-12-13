@@ -92,6 +92,14 @@ public static class Catalogs
         return list;
     }
 
+    /// <summary>Like <see cref="ParseColor"/>, but a choice that is not a colour (for example "fill", "tile", "crop") gives null instead of an error.</summary>
+    public static ColorRef? TryParseColor(string? arg)
+    {
+        if (arg is null || !(arg.StartsWith("rgb:", StringComparison.Ordinal) || arg.StartsWith("scheme:", StringComparison.Ordinal))) return null;
+        try { return ParseColor(arg); }
+        catch (FormatException) { return null; }
+    }
+
     public static ColorRef? ParseColor(string? arg)
     {
         if (arg is null || arg == "none") return null;

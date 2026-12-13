@@ -144,4 +144,23 @@ public class WindowsIntegrationTests
         Assert.Contains(host.Messages, m => m.Contains("no printer"));
         Assert.True(StandardCommands.Create()["FilePrint"].Implemented);
     }
+
+    [Fact]
+    public void EveryMenuChoiceCanBeShownWithoutAnError()
+    {
+        // The ribbon draws a swatch for colour choices only; "fill", "tile", "crop" ... are not colours and must not throw
+        // (opening such a menu used to show "bad colour 'fill'").
+        var app = new EditorApp(new FakeHost());
+        int choices = 0, colours = 0;
+        foreach (var c in StandardCommands.Create().All.Where(c => c.Choices is not null))
+            foreach (var choice in c.Choices!(app))
+            {
+                choices++;
+                if (Catalogs.TryParseColor(choice.Arg) is not null) colours++;
+            }
+        Assert.True(choices > 50 && colours > 10);
+        Assert.Null(Catalogs.TryParseColor("fill"));
+        Assert.Null(Catalogs.TryParseColor("rgb:zz"));
+        Assert.NotNull(Catalogs.TryParseColor("rgb:FF0000"));
+    }
 }
