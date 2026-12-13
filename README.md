@@ -2,9 +2,7 @@
 
 <div dir="rtl">
 
-**Microtay's Publisher** היא תוכנת הוצאה לאור שולחנית עברית, שנועדה לפתוח, לערוך וליצור פרסומים שנוצרו ב-Microsoft Publisher, שהתמיכה בה הסתיימה באוקטובר 2026.
-
-מצב הפרויקט: **גרסה 0.6.0, תצוגה מקדימה** (כל שמונת השלבים). יש פתיחת קובצי Publisher, עריכה, שמירה, ייצוא והדפסה, תוכנית התקנה וגרסה ניידת. הכול נבדק ב-325 בדיקות אוטומטיות. **החלון עצמו עדיין לא הופעל על Windows, והייבוא עוד לא הושווה ל-Publisher עצמה**, ולכן זו גרסה לבדיקה ולא לעבודה שוטפת.
+*Microtay's Publisher* is a desktop publishing application designed to open, edit, and create publications originally produced in Microsoft Publisher (support for which ended in October 2026). Project Status: Version 0.6.0, Preview (covering all eight planned stages). Features include opening Publisher files, editing, saving, exporting, and printing, along with an installer and a portable version. The software has been verified through 325 automated tests. However, the application window has not yet been fully implemented for the Windows environment, and the import functionality has not yet been benchmarked against Microsoft Publisher itself; therefore, this version is intended for testing purposes only, not for regular, ongoing work.
 
 - [מדריך למשתמש](docs/user_guide_he.md)
 - [הערות גרסה](docs/RELEASE_NOTES.md)
